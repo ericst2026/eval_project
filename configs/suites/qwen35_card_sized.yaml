@@ -1,0 +1,21 @@
+# qwen35_card with sampled large sets. Planned for ~3 hours from short pilot answers; the first
+# full run took 13.3 hours (2026-11-26: LongBench v2 4.6 h, HMMT 3.8 h, LiveCodeBench 1.9 h,
+# MMLU-Pro 1.0 h, the rest 2 h) on the local vLLM server at 64 parallel requests. Small benchmarks run in
+# full; large ones use a seeded random sample (the same questions in every run with the same
+# --seed), sized for a 95% interval of about +-2.5 points. Repeated runs differ only in
+# --sampling-seed. Reference: configs/references/qwen35_card.yaml.
+name: qwen35_card_sized
+description: Qwen3.5-4B model-card text benchmarks, sized samples (thinking mode)
+priority: 3
+tasks:
+  - {name: evalkit_q35_mmlu_pro, limit: 1000}        # of 12,032
+  - {name: evalkit_q35_mmlu_redux, limit: 600}       # of 5,330 (2.0, label-verified)
+  - {name: evalkit_q35_mmlu_redux_v1, limit: 400}    # of 2,722 (1.0, label-verified)
+  - {name: evalkit_q35_ceval, limit: 700}            # of 1,346 (validation)
+  - {name: evalkit_q35_supergpqa, limit: 1000}       # of 26,529
+  - {name: ifeval}                                   # 541, all
+  - {name: evalkit_q35_ifbench}                      # 300, all
+  - {name: evalkit_q35_longbench_v2}                 # 503, all
+  - {name: evalkit_q35_hmmt_feb25}                   # 30 x 4 answers
+  - {name: evalkit_q35_hmmt_nov25}                   # 30 x 4 answers
+  - {name: evalkit_q35_livecodebench_v6}             # 131, all (Feb-Apr 2025)

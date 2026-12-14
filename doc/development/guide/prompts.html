@@ -1,0 +1,3540 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Offline LLM evaluation platform built on lm-evaluation-harness">
+      
+      
+      
+      
+        <link rel="prev" href="data-loading.html">
+      
+      
+        <link rel="next" href="model-invocation.html">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.1">
+    
+    
+      
+        <title>Prompt construction - evalkit - offline LLM evaluation</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+        <script src="../../assets/vendor/iframe-worker-shim.js"></script>
+      
+    
+    
+      
+    
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#how-prompts-are-constructed" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../../index.html" title="evalkit - offline LLM evaluation" class="md-header__button md-logo" aria-label="evalkit - offline LLM evaluation" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            evalkit - offline LLM evaluation
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Prompt construction
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../../index.html" title="evalkit - offline LLM evaluation" class="md-nav__button md-logo" aria-label="evalkit - offline LLM evaluation" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    evalkit - offline LLM evaluation
+  </label>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../index.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    User guide
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    User guide
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/installation.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Installation (offline)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/docker.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Running in Docker
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/quickstart.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Quickstart
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/your-own-model.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Evaluate your own model
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/concepts.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Concepts
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/model-profiles.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Model profiles
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/generation-parameters.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Models and generation parameters
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/reproducing-published-scores.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reproducing published scores
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/backends.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Backends
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/suites.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Suites and benchmarks
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/benchmark-coverage.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Benchmark coverage
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/vision-language.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Vision-language evaluation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/running.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Running evaluations
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/partial-evaluation.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Partial evaluation and resume
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/results.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Results and storage
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/statistics.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Statistics
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/reports.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reports
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/code-execution.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Code execution
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/mt-bench.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    MT-Bench and judges
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/simpleqa.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    SimpleQA
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/datasets.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Datasets
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/troubleshooting.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Troubleshooting
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reference
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Reference
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/cli.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Commands
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../catalog/BENCHMARK_CATALOG.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Benchmark catalog
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../catalog/GENERATION_PARAMETERS.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Generation parameters per task
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../catalog/GENERATION_PARAMETERS_code_sampled.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Generation parameters (code_sampled)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../catalog/OFFLINE_AUDIT.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Offline audit
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Development
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Development
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_1" checked>
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="index.html" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Developer handbook
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_4_1" id="__nav_4_1_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_1_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_4_1">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Developer handbook
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="configuration.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Configuration
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="data-loading.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Loading datasets
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Prompt construction
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="prompts.html" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Prompt construction
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#1-the-tasks-prompt-fields" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. The task's prompt fields
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="1. The task&#39;s prompt fields">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#how-a-doc_to_-value-is-resolved" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        How a doc_to_* value is resolved
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-from-document-to-messages-fewshot_context" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. From document to messages: fewshot_context()
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="2. From document to messages: fewshot_context()">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#delimiter-rules-in-one-table" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Delimiter rules in one table
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-few-shot-examples-where-they-come-from-and-in-which-order" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. Few-shot examples: where they come from and in which order
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-generation-settings-that-travel-with-the-prompt" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. Generation settings that travel with the prompt
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5-requests-construct_requests-instance" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. Requests: construct_requests() -&gt; Instance
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#6-what-evalkit-decides" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6. What evalkit decides
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#7-chat-templates-who-renders-them" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7. Chat templates: who renders them
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="7. Chat templates: who renders them">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#qwen35-template-behaviour-measured-with-datatokenizersqwenqwen35-4b" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Qwen3.5 template behaviour (measured with data/tokenizers/Qwen/Qwen3.5-4B)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#8-thinking-mode-and-prompts" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        8. Thinking mode and prompts
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#9-images" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        9. Images
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#10-evalkits-own-prompt-conventions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        10. evalkit's own prompt conventions
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#worked-example-1-5-shot-mmlu-on-a-base-model-log-likelihood" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Worked example 1: 5-shot MMLU on a base model (log-likelihood)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#worked-example-2-a-thinking-chat-task-evalkit_q35_mmlu_pro" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Worked example 2: a thinking chat task (evalkit_q35_mmlu_pro)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#worked-example-3-an-image-task-on-the-chat-endpoint-evalkit_vl_mmstar" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Worked example 3: an image task on the chat endpoint (evalkit_vl_mmstar)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#changing-prompts-where-to-edit" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Changing prompts: where to edit
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="model-invocation.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Model invocation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="scoring.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Scoring against ground truth
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="results-storage.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Result storage
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="troubleshooting.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Troubleshooting evaluations
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="lm-eval-harness.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Inside lm-evaluation-harness
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="new-model.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    How to add a model
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="new-dataset.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    How to add a dataset
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="benchmark-types.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Building benchmarks by type
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../architecture.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Architecture
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../conventions.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Code conventions
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../testing.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Testing
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_5" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../extending/index.html" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Extending evalkit
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_4_5" id="__nav_4_5_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Extending evalkit
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../extending/benchmarks.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Add a benchmark
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../extending/qwen35-tasks.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Case study: Qwen3.5 card tasks
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../extending/backends.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Add a model backend
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../extending/storage.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Add a storage backend
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../extending/metrics.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Add a metric
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../extending/dataset-formats.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Add a dataset format
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../extending/custom-evaluations.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Judges and custom evaluations
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../LM_EVAL_CHANGES.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Changes to lm-eval
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../upgrading-lm-eval.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Upgrading lm-eval
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../offline-bundle.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Offline bundle
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../REQUIREMENTS.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Requirements
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../PROGRESS.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Project status
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#1-the-tasks-prompt-fields" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. The task's prompt fields
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="1. The task&#39;s prompt fields">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#how-a-doc_to_-value-is-resolved" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        How a doc_to_* value is resolved
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-from-document-to-messages-fewshot_context" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. From document to messages: fewshot_context()
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="2. From document to messages: fewshot_context()">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#delimiter-rules-in-one-table" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Delimiter rules in one table
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-few-shot-examples-where-they-come-from-and-in-which-order" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. Few-shot examples: where they come from and in which order
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-generation-settings-that-travel-with-the-prompt" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. Generation settings that travel with the prompt
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5-requests-construct_requests-instance" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. Requests: construct_requests() -&gt; Instance
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#6-what-evalkit-decides" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6. What evalkit decides
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#7-chat-templates-who-renders-them" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7. Chat templates: who renders them
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="7. Chat templates: who renders them">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#qwen35-template-behaviour-measured-with-datatokenizersqwenqwen35-4b" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Qwen3.5 template behaviour (measured with data/tokenizers/Qwen/Qwen3.5-4B)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#8-thinking-mode-and-prompts" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        8. Thinking mode and prompts
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#9-images" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        9. Images
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#10-evalkits-own-prompt-conventions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        10. evalkit's own prompt conventions
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#worked-example-1-5-shot-mmlu-on-a-base-model-log-likelihood" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Worked example 1: 5-shot MMLU on a base model (log-likelihood)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#worked-example-2-a-thinking-chat-task-evalkit_q35_mmlu_pro" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Worked example 2: a thinking chat task (evalkit_q35_mmlu_pro)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#worked-example-3-an-image-task-on-the-chat-endpoint-evalkit_vl_mmstar" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Worked example 3: an image task on the chat endpoint (evalkit_vl_mmstar)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#changing-prompts-where-to-edit" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Changing prompts: where to edit
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+
+<h1 id="how-prompts-are-constructed">How prompts are constructed<a class="headerlink" href="#how-prompts-are-constructed" title="Permanent link">&para;</a></h1>
+<p>This page follows one document from a dataset row to the exact text (or chat
+messages) that reaches the model. Almost all of it is <strong>lm-eval code</strong>: evalkit
+does not build prompts itself, it only decides <em>which switches</em> lm-eval gets
+(chat template on/off, system prompt, template arguments, thinking mode) and,
+for the completions endpoint, renders the chat template with the local
+tokenizer. Everything below was traced in the vendored harness
+(<code>lm-evaluation-harness/lm_eval/</code>) and in <code>src/evalkit/</code>.</p>
+<p>Where things live:</p>
+<table>
+<thead>
+<tr>
+<th>Step</th>
+<th>Code</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Task config fields and defaults</td>
+<td><code>lm_eval/config/task.py</code> -&gt; <code>TaskConfig</code>, <code>FewshotConfig</code></td>
+</tr>
+<tr>
+<td>Field / Jinja / function resolution</td>
+<td><code>lm_eval/api/task.py</code> -&gt; <code>ConfigurableTask.doc_to_text()</code>, <code>doc_to_target()</code>, <code>doc_to_choice()</code>, <code>doc_to_image()</code>, <code>doc_to_prefix()</code>; Jinja environment <code>lm_eval/utils.py</code> -&gt; <code>env</code>, <code>apply_template()</code></td>
+</tr>
+<tr>
+<td>Few-shot sampling</td>
+<td><code>lm_eval/api/samplers.py</code> -&gt; <code>ContextSampler</code>, <code>FirstNSampler</code>; seed via <code>Task.set_fewshot_seed()</code></td>
+</tr>
+<tr>
+<td>Prompt assembly</td>
+<td><code>ConfigurableTask.fewshot_context()</code> (<code>task.py, ~line 933</code>), <code>build_qa_turn()</code> (~line 1044), <code>multiple_input_context()</code> (~line 1109); message helpers <code>lm_eval/api/utils.py</code> -&gt; <code>Message</code>, <code>maybe_delimit()</code>, <code>requires_delimiter()</code>, <code>multiturn_to_singleturn()</code></td>
+</tr>
+<tr>
+<td>Requests per document</td>
+<td><code>Task.build_all_requests()</code> (<code>task.py, ~line 268</code>) -&gt; <code>ConfigurableTask.construct_requests()</code> (~line 1362) -&gt; <code>lm_eval/api/instance.py</code> -&gt; <code>Instance</code></td>
+</tr>
+<tr>
+<td>Chat template rendering</td>
+<td><code>lm_eval/models/api_models.py</code> -&gt; <code>TemplateAPI.apply_chat_template()</code>, <code>JsonChatStr</code>; evalkit override <code>src/evalkit/backends/lm_models.py</code> -&gt; <code>EvalkitCompletions.apply_chat_template()</code>; in-process <code>lm_eval/models/huggingface.py</code> -&gt; <code>HFLM.apply_chat_template()</code></td>
+</tr>
+<tr>
+<td>Images</td>
+<td><code>lm_eval/models/api_models.py</code> -&gt; <code>create_image_prompt()</code>, called from <code>TemplateAPI.generate_until()</code></td>
+</tr>
+<tr>
+<td>Which switches evalkit sets</td>
+<td><code>src/evalkit/runner/executor.py</code> -&gt; <code>_run_task()</code> (the <code>simple_evaluate(...)</code> call, ~line 249); <code>src/evalkit/backends/vllm.py</code> / <code>hf.py</code> -&gt; <code>lm_eval_model()</code>; <code>src/evalkit/config/models.py</code> -&gt; <code>_apply_thinking()</code></td>
+</tr>
+<tr>
+<td>Thinking-mode guards</td>
+<td><code>src/evalkit/thinking.py</code>; <code>src/evalkit/runner/executor.py</code> -&gt; <code>_check_decoding()</code>; <code>lm_models.py</code> -&gt; <code>_ReplicaMixin._require_open_thinking()</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="1-the-tasks-prompt-fields">1. The task's prompt fields<a class="headerlink" href="#1-the-tasks-prompt-fields" title="Permanent link">&para;</a></h2>
+<p>A task YAML (or a Python <code>ConfigurableTask</code> subclass) defines how one document
+becomes text. The fields that matter for prompts, with their defaults from
+<code>TaskConfig</code>:</p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Default</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>doc_to_text</code></td>
+<td>none</td>
+<td>The question part of the prompt.</td>
+</tr>
+<tr>
+<td><code>doc_to_target</code></td>
+<td>none</td>
+<td>The gold answer: used as the answer of few-shot examples, as the continuation for <code>loglikelihood</code> / <code>loglikelihood_rolling</code>, and as <code>gold</code> for scoring.</td>
+</tr>
+<tr>
+<td><code>doc_to_choice</code></td>
+<td>none</td>
+<td>The answer options of <code>multiple_choice</code> tasks (list of strings).</td>
+</tr>
+<tr>
+<td><code>doc_to_image</code></td>
+<td>none</td>
+<td>Images of a document (vision-language tasks); makes the task <code>MULTIMODAL</code>.</td>
+</tr>
+<tr>
+<td><code>description</code></td>
+<td><code>""</code></td>
+<td>Text put before everything else (MMLU: "The following are multiple choice questions (with answers) about anatomy.\n\n").</td>
+</tr>
+<tr>
+<td><code>target_delimiter</code></td>
+<td><code>" "</code></td>
+<td>Between question and answer (few-shot answers, LL continuations).</td>
+</tr>
+<tr>
+<td><code>fewshot_delimiter</code></td>
+<td><code>"\n\n"</code></td>
+<td>After each few-shot example. Also the default stop sequence when a generation task has no <code>until</code>.</td>
+</tr>
+<tr>
+<td><code>gen_prefix</code></td>
+<td>none</td>
+<td>Text the task writes at the start of the model's reply (e.g. RULER, <code>humaneval_instruct</code>).</td>
+</tr>
+<tr>
+<td><code>fewshot_split</code>, <code>fewshot_config</code></td>
+<td>none</td>
+<td>Where few-shot examples come from and how they are sampled (section 3).</td>
+</tr>
+<tr>
+<td><code>num_fewshot</code></td>
+<td>none -&gt; 0</td>
+<td>Number of examples; the suite entry's <code>num_fewshot</code> overrides it (section 6).</td>
+</tr>
+<tr>
+<td><code>output_type</code></td>
+<td><code>generate_until</code></td>
+<td><code>loglikelihood</code>, <code>multiple_choice</code>, <code>loglikelihood_rolling</code> or <code>generate_until</code> (section 5).</td>
+</tr>
+<tr>
+<td><code>generation_kwargs</code></td>
+<td>lm-eval defaults</td>
+<td>Decoding and stop sequences for <code>generate_until</code>.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="how-a-doc_to_-value-is-resolved">How a <code>doc_to_*</code> value is resolved<a class="headerlink" href="#how-a-doc_to_-value-is-resolved" title="Permanent link">&para;</a></h3>
+<p><code>ConfigurableTask.doc_to_text(doc)</code> (<code>task.py, ~line 1200</code>), and the same
+pattern in <code>doc_to_target()</code> and <code>doc_to_choice()</code>:</p>
+<table>
+<thead>
+<tr>
+<th>Value in the YAML</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A string that is <strong>a column name</strong> of the dataset (<code>self.features</code>)</td>
+<td><code>doc[column]</code> as is. MMLU's <code>doc_to_target: answer</code> returns the integer index.</td>
+</tr>
+<tr>
+<td>Any other string</td>
+<td>A <strong>Jinja2 template</strong> rendered with the document's fields: <code>utils.apply_template(template, doc)</code>. The environment uses <code>StrictUndefined</code> (a misspelled field raises), <code>keep_trailing_newline=True</code>, and has one extra filter <code>regex_replace</code>.</td>
+</tr>
+<tr>
+<td>Jinja result that is all digits, and the task has <code>doc_to_choice</code></td>
+<td>Converted to <code>int</code> with <code>ast.literal_eval</code> (an index into the choices).</td>
+</tr>
+<tr>
+<td><code>doc_to_target</code> Jinja result that looks like <code>[...]</code></td>
+<td>Parsed as a Python list (several gold answers).</td>
+</tr>
+<tr>
+<td><code>doc_to_choice</code> string that is not a column</td>
+<td>The rendered template must be a Python list literal (<code>ast.literal_eval</code>).</td>
+</tr>
+<tr>
+<td>A YAML list or dict (<code>doc_to_choice: ["A", "B", "C", "D"]</code>)</td>
+<td>Used directly (dict: its values).</td>
+</tr>
+<tr>
+<td>An int</td>
+<td>Returned as is (<code>doc_to_text</code> int = "multiple inputs", see Winogrande below).</td>
+</tr>
+<tr>
+<td><code>!function utils.mc_doc_to_text</code></td>
+<td>A Python callable, called with the document. The YAML loader (<code>lm_eval/utils.py</code> -&gt; <code>import_function()</code>) imports <code>utils.py</code> <strong>from the folder of the YAML file</strong> and takes the function.</td>
+</tr>
+<tr>
+<td>A promptsource prompt (<code>use_prompt:</code>)</td>
+<td>Takes precedence over all three fields (<code>self.prompt.apply(doc)</code>). Not used by evalkit's suites.</td>
+</tr>
+</tbody>
+</table>
+<p>If <code>doc_to_text</code> returns an int for the first document, the task is a
+<strong>multiple-input</strong> task (<code>self.multiple_input = number of choices</code>, set in
+<code>ConfigurableTask.__init__</code>): the choices are different <em>contexts</em> and the
+target is the shared continuation (Winogrande fills the blank with each option).</p>
+<p>At task construction <code>ConfigurableTask.__init__()</code> (~line 618) renders the
+first test document once ("Test One Doc") to detect these cases; a broken
+template therefore fails when the task is built, before any request.</p>
+<h2 id="2-from-document-to-messages-fewshot_context">2. From document to messages: <code>fewshot_context()</code><a class="headerlink" href="#2-from-document-to-messages-fewshot_context" title="Permanent link">&para;</a></h2>
+<p><code>Task.build_all_requests()</code> (<code>task.py, ~line 268</code>) iterates over the selected
+documents (<code>doc_iterator(samples=...)</code>: evalkit passes the subset's indices,
+see <a href="configuration.html">Configuration</a>) and calls, for each one:</p>
+<div class="highlight"><pre><span></span><code><span class="n">fewshot_ctx</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">fewshot_context</span><span class="p">(</span>
+    <span class="n">doc</span><span class="p">,</span> <span class="n">num_fewshot</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">config</span><span class="o">.</span><span class="n">num_fewshot</span> <span class="ow">or</span> <span class="mi">0</span><span class="p">,</span>
+    <span class="n">system_instruction</span><span class="o">=...</span><span class="p">,</span> <span class="n">apply_chat_template</span><span class="o">=...</span><span class="p">,</span> <span class="n">fewshot_as_multiturn</span><span class="o">=...</span><span class="p">,</span>
+    <span class="n">chat_template</span><span class="o">=</span><span class="n">lm</span><span class="o">.</span><span class="n">apply_chat_template</span> <span class="k">if</span> <span class="n">apply_chat_template</span> <span class="k">else</span> <span class="kc">None</span><span class="p">,</span>
+    <span class="n">gen_prefix</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">doc_to_prefix</span><span class="p">(</span><span class="n">doc</span><span class="p">))</span>
+<span class="n">inst</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">construct_requests</span><span class="p">(</span><span class="n">doc</span><span class="o">=</span><span class="n">doc</span><span class="p">,</span> <span class="n">ctx</span><span class="o">=</span><span class="n">fewshot_ctx</span><span class="p">,</span> <span class="n">metadata</span><span class="o">=</span><span class="p">(</span><span class="n">task</span><span class="p">,</span> <span class="n">doc_id</span><span class="p">,</span> <span class="n">repeats</span><span class="p">),</span> <span class="o">...</span><span class="p">)</span>
+</code></pre></div>
+<p><code>ConfigurableTask.fewshot_context()</code> (~line 933) always builds a <strong>list of
+<code>Message</code> objects first</strong> (role, content, and a private <code>_delimiter</code> that is
+appended only when rendered as plain text), then renders that list either as
+plain text or through the chat template:</p>
+<ol>
+<li><strong>System message.</strong> <code>description</code> (a column name or a Jinja template, via
+   <code>resolve_field()</code>) is joined to <code>system_instruction</code> with
+   <code>maybe_delimit(system_instruction, description, fewshot_delimiter)</code>
+   (adds the delimiter only if neither side has whitespace at the joint). If the
+   result is non-empty: <code>Message("system", text)</code>.</li>
+<li><strong>Few-shot examples.</strong> For each document from <code>self.sampler.sample(n=num_fewshot, ...)</code>:
+   question, choices and target are taken with the <em>few-shot</em> overrides of
+   <code>fewshot_config</code> (<code>doc_to_text</code>, <code>doc_to_choice</code>, <code>doc_to_target</code>,
+   <code>gen_prefix</code>, delimiters; they default to the task's own fields), and
+   <code>build_qa_turn()</code> appends two messages:</li>
+<li><code>Message("user", question, _delimiter=target_delimiter)</code></li>
+<li><code>Message("assistant", answer, _delimiter=fewshot_delimiter)</code>, where the
+     answer is <code>choices[target]</code> if the target is an int index, the first item if
+     it is a list, and is prefixed by the few-shot <code>gen_prefix</code> when one is set.</li>
+<li><strong>The evaluated document.</strong> <code>build_qa_turn(q=doc_to_text(doc), c=choices,
+   gen_prefix=gen_prefix, tgt_delim=target_delimiter, few_delim="")</code>, <strong>without
+   an answer</strong>: one <code>Message("user", question)</code> whose delimiter is <code>""</code> (or the
+   target delimiter if a <code>gen_prefix</code> follows and needs a space), plus
+   <code>Message("assistant", gen_prefix)</code> if the task has a <code>gen_prefix</code>.</li>
+<li><strong>Rendering.</strong></li>
+<li><strong>No chat template</strong> (<code>apply_chat_template=False</code>): <code>"".join(m.to_text())</code>,
+     i.e. each message's content followed by its delimiter. Roles disappear; the
+     system message is just the leading text.</li>
+<li>
+<p><strong>Chat template on</strong>: the messages become dicts <code>{"role", "content"}</code> and are
+     passed to the model's <code>apply_chat_template(...)</code> (section 7):</p>
+<ul>
+<li><code>fewshot_as_multiturn=True</code>: every few-shot example stays a separate
+   user / assistant pair (true multi-turn chat);</li>
+<li><code>fewshot_as_multiturn=False</code>: <code>multiturn_to_singleturn()</code> concatenates all
+   user/assistant messages after the system message <strong>as plain text</strong> (with
+   their delimiters) into <strong>one</strong> user message; a trailing <code>gen_prefix</code>
+   assistant message stays separate.</li>
+</ul>
+<p>The renderer is called with <code>add_generation_prompt = not gen_prefix</code>
+ (<code>functools.partial</code> at the top of <code>fewshot_context()</code>): normally the template
+ appends the assistant header; with a <code>gen_prefix</code>, the last message is the
+ assistant's prefix and the template is asked to <em>continue</em> it
+ (<code>continue_final_message=True</code>).</p>
+</li>
+</ol>
+<p>The return value is a <code>str</code> (plain text or a locally rendered template), a
+<code>JsonChatStr</code> (chat endpoint, section 7), or for multiple-input tasks a
+<strong>list</strong> of contexts, one per choice (<code>multiple_input_context()</code>).</p>
+<h3 id="delimiter-rules-in-one-table">Delimiter rules in one table<a class="headerlink" href="#delimiter-rules-in-one-table" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Join</th>
+<th>Plain text</th>
+<th>Chat template</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>system/description -&gt; first example</td>
+<td>description's own trailing text (<code>"\n\n"</code> in MMLU)</td>
+<td>separate system message</td>
+</tr>
+<tr>
+<td>question -&gt; answer (few-shot)</td>
+<td><code>target_delimiter</code> (<code>" "</code>)</td>
+<td>separate user / assistant messages (delimiter dropped)</td>
+</tr>
+<tr>
+<td>answer -&gt; next example</td>
+<td><code>fewshot_delimiter</code> (<code>"\n\n"</code>)</td>
+<td>separate turns (<code>fewshot_as_multiturn=True</code>, evalkit's case)</td>
+</tr>
+<tr>
+<td>last question -&gt; LL continuation</td>
+<td>continuation = <code>target_delimiter + choice</code> (<code>" A"</code>)</td>
+<td>continuation = <code>choice</code> <strong>without</strong> the delimiter (<code>construct_requests()</code> sets <code>target_delimiter=""</code> under a chat template unless the <code>gen_prefix</code> ends without whitespace)</td>
+</tr>
+<tr>
+<td>last question -&gt; generation</td>
+<td>nothing: the model continues right after <code>"Answer:"</code></td>
+<td>after the template's assistant header</td>
+</tr>
+</tbody>
+</table>
+<h2 id="3-few-shot-examples-where-they-come-from-and-in-which-order">3. Few-shot examples: where they come from and in which order<a class="headerlink" href="#3-few-shot-examples-where-they-come-from-and-in-which-order" title="Permanent link">&para;</a></h2>
+<p><strong>Source documents</strong> (<code>ConfigurableTask.fewshot_docs()</code>, ~line 906):</p>
+<ol>
+<li><code>fewshot_config.split</code> (= the task's <code>fewshot_split</code> unless <code>fewshot_config</code>
+   overrides it), optionally passed through <code>fewshot_config.process_docs</code>;</li>
+<li>else <code>fewshot_config.samples</code>: a fixed list of documents, or a callable that
+   returns one (used e.g. by tasks with hand-written chain-of-thought examples);</li>
+<li>else lm-eval's rule <code>Task.fewshot_docs()</code>: the training split, else the
+   validation split, else the <strong>test split</strong> (with a warning when <code>num_fewshot &gt; 0</code>).</li>
+</ol>
+<p><strong>Sampler</strong> (<code>fewshot_config.sampler</code>, <code>samplers.SAMPLER_REGISTRY</code>):</p>
+<table>
+<thead>
+<tr>
+<th>Sampler</th>
+<th>Behaviour</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>default</code> (<code>ContextSampler</code>)</td>
+<td><code>rnd.sample(pool, n)</code>: n random documents. When the few-shot split <strong>is</strong> the test split, it samples n+1 and removes the evaluated document itself (<code>rm_eval_doc()</code>), resampling if duplicates leave fewer than n.</td>
+</tr>
+<tr>
+<td><code>first_n</code> (<code>FirstNSampler</code>)</td>
+<td>The first n documents of the pool, in order (the evaluated document removed if the pool is the test split). MMLU uses it, so every MMLU question gets the same 5 dev examples.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Seed.</strong> <code>simple_evaluate()</code> calls <code>task_obj.set_fewshot_seed(seed=fewshot_random_seed)</code>
+for every task; evalkit passes <code>fewshot_random_seed=1234</code> (<code>runner/job.py</code> -&gt;
+<code>SEEDS</code>). The sampler holds <strong>one</strong> <code>random.Random(1234)</code> per task object, and
+every <code>fewshot_context()</code> call draws from it in document order. Consequences
+for <code>default</code>-sampler tasks such as GSM8K:</p>
+<ul>
+<li>the examples a document gets depend on <strong>which documents were built before
+  it</strong>: a <code>--limit</code> subset (only the selected indices are iterated) gives document
+  17 different examples than a full run;</li>
+<li>the same subset in the same order always gives the same examples, so a rerun
+  or <code>--resume</code> is reproducible (the request cache key is the full prompt, so a
+  changed prompt would simply be a cache miss).</li>
+</ul>
+<p><code>fewshot_config.fewshot_indices</code> exists in <code>FewshotConfig</code>, but
+<code>ConfigurableTask.__init__()</code> creates the sampler as
+<code>sampler_cls(fewshot_docs, rnd=None)</code> without passing it, so in this lm-eval
+version the field has no effect.</p>
+<p><strong>Number of examples.</strong> <code>simple_evaluate()</code> overwrites a task's <code>num_fewshot</code>
+with the suite entry's value, <strong>except</strong> when the task YAML sets
+<code>num_fewshot: 0</code> (then the suite value is ignored with an info log). A suite
+entry with <code>num_fewshot: null</code> keeps the task's default; a task without one gets 0.
+The number really used is stored per task as <code>context.num_fewshot_used</code>
+(<code>executor.py</code> -&gt; <code>_run_task()</code>, from <code>lm_results["n-shot"]</code>).</p>
+<h2 id="4-generation-settings-that-travel-with-the-prompt">4. Generation settings that travel with the prompt<a class="headerlink" href="#4-generation-settings-that-travel-with-the-prompt" title="Permanent link">&para;</a></h2>
+<p>For <code>generate_until</code> tasks the second request argument is a deep copy of
+<code>config.generation_kwargs</code> (<code>construct_requests()</code>), which by then already
+contains evalkit's overrides: <code>simple_evaluate(gen_kwargs=...)</code> merges
+<code>profile_gen_kwargs_for(task, profile)</code> into every generation task's
+<code>generation_kwargs</code> (<code>task_obj.set_config(key="generation_kwargs", value=gen_kwargs, update=True)</code>).
+How those overrides are computed is in
+<a href="../../user-guide/generation-parameters.html">Models and generation parameters</a>
+(<code>evalkit.generation.task_overrides()</code>).</p>
+<p>Defaults from <code>TaskConfig.__post_init__()</code>: a generation task without
+<code>generation_kwargs</code> gets <code>{temperature: 0.0, do_sample: false, max_gen_toks: 256, until: [fewshot_delimiter]}</code>
+(<code>lm_eval/defaults.py</code> -&gt; <code>default_gen_kwargs()</code>); a task with
+<code>generation_kwargs</code> but no <code>until</code> gets <code>until: [fewshot_delimiter]</code>.</p>
+<h2 id="5-requests-construct_requests-instance">5. Requests: <code>construct_requests()</code> -&gt; <code>Instance</code><a class="headerlink" href="#5-requests-construct_requests-instance" title="Permanent link">&para;</a></h2>
+<p><code>ConfigurableTask.construct_requests(doc, ctx)</code> (<code>task.py, ~line 1362</code>) turns
+the context into one or more <code>Instance</code> objects
+(<code>lm_eval/api/instance.py</code>). An <code>Instance</code> carries <code>request_type</code>, <code>doc</code>,
+<code>arguments</code> (the tuple the model receives), <code>idx</code> (choice number), and
+<code>metadata = (task_name, doc_id, repeats)</code>. <code>evaluate()</code> later calls
+<code>getattr(lm, request_type)(instances)</code>, with each instance repeated
+<code>repeats</code> times.</p>
+<table>
+<thead>
+<tr>
+<th><code>output_type</code></th>
+<th>Instances per document</th>
+<th><code>arguments</code></th>
+<th>What the model computes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>loglikelihood</code></td>
+<td>1</td>
+<td><code>(ctx, doc_to_target(doc))</code></td>
+<td>log P(target | ctx) and whether it is the greedy continuation</td>
+</tr>
+<tr>
+<td><code>multiple_choice</code></td>
+<td>one per choice (<code>request_type="loglikelihood"</code>, <code>idx=i</code>)</td>
+<td><code>(ctx, target_delimiter + choice)</code> for each choice; multiple-input tasks: <code>(ctx_i, target_delimiter + target)</code> for each context</td>
+<td>one log-likelihood per option; the metric picks the best</td>
+</tr>
+<tr>
+<td><code>multiple_choice</code> with metric <code>acc_mutual_info</code></td>
+<td>additionally one per choice</td>
+<td><code>("", target_delimiter + choice)</code></td>
+<td>unconditional log-likelihood of each option</td>
+</tr>
+<tr>
+<td><code>loglikelihood_rolling</code></td>
+<td>1</td>
+<td><code>(doc_to_target(doc),)</code>: <strong>no context, no few-shot</strong></td>
+<td>rolling log-likelihood of the whole text (perplexity)</td>
+</tr>
+<tr>
+<td><code>generate_until</code></td>
+<td>1 (sent <code>repeats</code> times)</td>
+<td><code>(ctx, generation_kwargs)</code></td>
+<td>generated text</td>
+</tr>
+<tr>
+<td>any, with <code>doc_to_image</code></td>
+<td>as above</td>
+<td>a third element <code>{"visual": doc_to_image(doc)}</code> is appended</td>
+<td>images go with the prompt (section 9)</td>
+</tr>
+</tbody>
+</table>
+<p>Note the asymmetry for <code>loglikelihood_rolling</code>: <code>ctx</code> is ignored, so a
+perplexity task never has a chat template, system prompt or few-shot examples
+in what is scored.</p>
+<p>Under a chat template, <code>multiple_choice</code> drops the <code>target_delimiter</code> (see the
+delimiter table): the options are scored right after the template's assistant
+header, e.g. <code>"...&lt;|im_start|&gt;assistant\n&lt;think&gt;\n\n&lt;/think&gt;\n\n"</code> + <code>"A"</code>.</p>
+<h2 id="6-what-evalkit-decides">6. What evalkit decides<a class="headerlink" href="#6-what-evalkit-decides" title="Permanent link">&para;</a></h2>
+<p>evalkit sets exactly these prompt-related inputs; everything else is the task's:</p>
+<table>
+<thead>
+<tr>
+<th>Input</th>
+<th>Set from</th>
+<th>Where</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>num_fewshot</code></td>
+<td>suite entry (<code>PlannedTask.num_fewshot</code>)</td>
+<td><code>executor.py</code> -&gt; <code>_run_task()</code> -&gt; <code>simple_evaluate(num_fewshot=task.num_fewshot)</code></td>
+</tr>
+<tr>
+<td><code>apply_chat_template</code></td>
+<td>profile <code>apply_chat_template</code></td>
+<td>same call</td>
+</tr>
+<tr>
+<td><code>system_instruction</code></td>
+<td>profile <code>system_instruction</code></td>
+<td>same call</td>
+</tr>
+<tr>
+<td><code>fewshot_as_multiturn</code></td>
+<td><strong>not passed</strong>: lm-eval's <code>simple_evaluate()</code> default is <code>True</code> in v0.4.13</td>
+<td><code>lm_eval/evaluator.py</code> -&gt; <code>simple_evaluate(fewshot_as_multiturn: bool = True)</code></td>
+</tr>
+<tr>
+<td><code>fewshot_random_seed</code></td>
+<td><code>1234</code> (<code>runner/job.py</code> -&gt; <code>SEEDS</code>)</td>
+<td>same call (<code>**SEEDS</code>)</td>
+</tr>
+<tr>
+<td><code>gen_kwargs</code></td>
+<td><code>profile_gen_kwargs_for(task, profile)</code></td>
+<td>same call</td>
+</tr>
+<tr>
+<td>chat template arguments</td>
+<td>profile <code>chat_template_args</code> (+ <code>enable_thinking</code> from <code>thinking</code>)</td>
+<td><strong>model</strong> arguments, not <code>simple_evaluate</code>: <code>backends/vllm.py</code> -&gt; <code>VLLMBackend.lm_eval_model()</code> (<code>chat_template_args</code>), <code>backends/hf.py</code> -&gt; <code>HFBackend.lm_eval_model()</code> (<code>chat_template_args</code>)</td>
+</tr>
+<tr>
+<td>where the template is rendered</td>
+<td>profile <code>endpoint</code></td>
+<td><code>completions</code> -&gt; evalkit renders locally with the tokenizer; <code>chat</code> -&gt; the server renders</td>
+</tr>
+<tr>
+<td>images per question</td>
+<td>profile <code>max_images</code></td>
+<td><code>VLLMBackend.lm_eval_model()</code> -&gt; <code>max_images</code> (chat endpoint only)</td>
+</tr>
+</tbody>
+</table>
+<p><code>config/models.py</code> -&gt; <code>_apply_thinking()</code> turns <code>thinking: true/false</code> into
+<code>chat_template_args["enable_thinking"]</code> and refuses <code>thinking</code> without
+<code>apply_chat_template: true</code> or with a contradicting <code>enable_thinking</code>.</p>
+<p>Because <code>fewshot_as_multiturn</code> is always <code>True</code>, few-shot examples under a chat
+template are always separate user/assistant turns, never one concatenated user
+message. With <code>apply_chat_template: false</code> the flag has no effect (the
+plain-text branch ignores it).</p>
+<p><code>build_all_requests()</code> also accepts <code>cache_requests</code> (lm-eval's pickle cache
+of built instances); evalkit never enables it (no <code>cache_requests</code> argument in
+<code>_run_task()</code>), so prompts are rebuilt on every run and resume.</p>
+<h2 id="7-chat-templates-who-renders-them">7. Chat templates: who renders them<a class="headerlink" href="#7-chat-templates-who-renders-them" title="Permanent link">&para;</a></h2>
+<p><code>fewshot_context()</code> calls <code>lm.apply_chat_template(messages, add_generation_prompt=...)</code>.
+What that returns depends on the model class:</p>
+<table>
+<thead>
+<tr>
+<th>Model class (profile)</th>
+<th><code>apply_chat_template()</code> returns</th>
+<th>Rendered by</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>evalkit-completions</code> (<code>vllm</code>, <code>endpoint: completions</code>)</td>
+<td>a <strong>string</strong>: <code>tokenizer.apply_chat_template(messages, tokenize=False, add_generation_prompt=..., continue_final_message=not add_generation_prompt, **chat_template_args)</code></td>
+<td>evalkit, with the local tokenizer from <code>data/tokenizers/</code> (<code>EvalkitCompletions.apply_chat_template()</code>, <code>lm_models.py, ~line 265</code>)</td>
+</tr>
+<tr>
+<td><code>evalkit-chat</code> (<code>vllm</code>, <code>endpoint: chat</code>)</td>
+<td>a <code>JsonChatStr</code>: the messages as a JSON string (<code>TemplateAPI.apply_chat_template()</code>, third branch, because <code>tokenizer_backend=None</code>)</td>
+<td>the <strong>server</strong> (vLLM applies the model's template). <code>chat_template_args</code> travel as <code>chat_template_kwargs</code> in the request body (<code>_ReplicaMixin.amodel_call()</code>)</td>
+</tr>
+<tr>
+<td><code>evalkit-hf</code> (<code>hf</code>)</td>
+<td>a string from <code>HFLM.apply_chat_template()</code> with <code>**self.chat_template_args</code>; on a <code>jinja2.TemplateError</code> it retries <strong>without the system message</strong> (logged warning)</td>
+<td>the local tokenizer next to the weights (or <code>tokenizer:</code>)</td>
+</tr>
+<tr>
+<td><code>dummy</code></td>
+<td>lm-eval's <code>DummyLM.apply_chat_template()</code> loads the tokenizer <code>allenai/Olmo-3-32B-Think</code>, which is not in <code>data/tokenizers/</code>; the <code>dummy</code> profile has <code>apply_chat_template: false</code>, keep it so</td>
+<td>-</td>
+</tr>
+</tbody>
+</table>
+<p>lm-eval's own <code>TemplateAPI.apply_chat_template()</code> does not pass extra template
+arguments; evalkit's override exists only to add <code>**self._chat_template_args</code>
+(e.g. <code>enable_thinking=False</code>). If a model class falls into the <code>JsonChatStr</code>
+branch, the prompt stays structured until <code>TemplateAPI.create_message()</code>
+decodes it back to <code>list[dict]</code> right before the payload is built (see
+<a href="model-invocation.html">Model invocation</a>).</p>
+<p>The stored record keeps the prompt in the same form: plain text for rendered
+prompts, the messages as JSON (without images) for chat prompts
+(<code>runner/records.py</code> -&gt; <code>_prompt()</code>, <code>lm_models.py</code> -&gt; <code>prompt_text()</code>).</p>
+<h3 id="qwen35-template-behaviour-measured-with-datatokenizersqwenqwen35-4b">Qwen3.5 template behaviour (measured with <code>data/tokenizers/Qwen/Qwen3.5-4B</code>)<a class="headerlink" href="#qwen35-template-behaviour-measured-with-datatokenizersqwenqwen35-4b" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Messages</th>
+<th><code>enable_thinking</code></th>
+<th>Rendered end of prompt</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>[user]</code>, <code>add_generation_prompt=True</code></td>
+<td><code>true</code></td>
+<td><code>&lt;|im_start|&gt;assistant\n&lt;think&gt;\n</code> (thinking block <strong>open</strong>)</td>
+</tr>
+<tr>
+<td><code>[user]</code>, <code>add_generation_prompt=True</code></td>
+<td><code>false</code></td>
+<td><code>&lt;|im_start|&gt;assistant\n&lt;think&gt;\n\n&lt;/think&gt;\n\n</code> (empty block, closed)</td>
+</tr>
+<tr>
+<td><code>[system, user]</code></td>
+<td><code>false</code></td>
+<td><code>&lt;|im_start|&gt;system\nSYS&lt;|im_end|&gt;\n&lt;|im_start|&gt;user\n...</code></td>
+</tr>
+<tr>
+<td><code>[user, assistant, user]</code> (few-shot)</td>
+<td><code>false</code></td>
+<td>earlier assistant turns are rendered <strong>without</strong> a think block: <code>&lt;|im_start|&gt;assistant\nA1&lt;|im_end|&gt;</code>; only the final header gets <code>&lt;think&gt;\n\n&lt;/think&gt;\n\n</code></td>
+</tr>
+<tr>
+<td><code>[user, assistant "Answer:"]</code>, <code>continue_final_message=True</code> (a <code>gen_prefix</code>)</td>
+<td><code>true</code></td>
+<td><code>&lt;|im_start|&gt;assistant\n&lt;think&gt;\n\n&lt;/think&gt;\n\nAnswer:</code>: the template <strong>closes</strong> the thinking block before the prefix</td>
+</tr>
+</tbody>
+</table>
+<p>The last row is why thinking mode refuses <code>gen_prefix</code> tasks (next section).
+The tokenizer's <code>eos_token</code> is <code>&lt;|im_end|&gt;</code>; it has no BOS token.</p>
+<h2 id="8-thinking-mode-and-prompts">8. Thinking mode and prompts<a class="headerlink" href="#8-thinking-mode-and-prompts" title="Permanent link">&para;</a></h2>
+<p><code>src/evalkit/thinking.py</code> makes sure the prompt is in the mode the profile
+states:</p>
+<ul>
+<li><code>verify_template(profile)</code> (called from <code>VLLMBackend.preflight()</code> and
+  <code>HFBackend.preflight()</code>) renders <code>PROBE = [{"role": "user", "content": "What is 2 + 3?"}]</code>
+  with <code>add_generation_prompt=True</code> and the profile's <code>chat_template_args</code>, then
+  <code>thinking_open(rendered, think_end_token)</code>: the last <code>&lt;think&gt;</code> (derived from
+  <code>think_end_token</code> by <code>think_start()</code>) must come after the last <code>&lt;/think&gt;</code>. Thinking
+  profile + closed block, or non-thinking profile + open block -&gt; <code>ConfigError</code>
+  before any request. It needs the local tokenizer even for <code>endpoint: chat</code>,
+  where the server renders the real prompts.</li>
+<li><code>executor.py</code> -&gt; <code>_check_decoding()</code> refuses in thinking mode, before the job
+  starts: tasks with a <code>gen_prefix</code> (<code>PlannedTask.prefills_reply</code>, set in
+  <code>runner/plan.py</code> from <code>cfg.gen_prefix</code>), because of the closed block shown
+  above; and EXEC tasks that expect bare code continuation (not <code>metadata.chat_code</code>).
+  LL/PPL tasks are refused by the capability check
+  (<code>VLLMBackend.capabilities()</code> / <code>HFBackend.capabilities()</code> return only GEN, EXEC).</li>
+<li>For every generation request on the completions endpoint,
+  <code>_ReplicaMixin._require_open_thinking()</code> decodes the last 32 prompt tokens
+  and raises if the block is not open. Chat-endpoint prompts are rendered by the
+  server, so this check skips them (<code>JsonChatStr</code> is neither a token list nor a str).</li>
+</ul>
+<p>How the answer is cut out of the thinking output is part of
+<a href="model-invocation.html">Model invocation</a>.</p>
+<h2 id="9-images">9. Images<a class="headerlink" href="#9-images" title="Permanent link">&para;</a></h2>
+<p>A task with <code>doc_to_image</code> (evalkit's <code>tasks/vision/*.yaml</code>, e.g.
+<code>doc_to_image: !function utils.image_of</code>) gets <code>{"visual": [PIL images]}</code> as
+the third request argument. Only <code>TemplateAPI.generate_until()</code> uses it
+(<code>api_models.py, ~line 708</code>):</p>
+<div class="highlight"><pre><span></span><code><span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">requests</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">args</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">2</span><span class="p">:</span>
+    <span class="k">assert</span> <span class="bp">self</span><span class="o">.</span><span class="n">tokenizer</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">,</span> <span class="s2">"tokenizer is not supported for multimodal requests yet!"</span>
+    <span class="n">requests</span> <span class="o">=</span> <span class="nb">tuple</span><span class="p">(</span><span class="n">JsonChatStr</span><span class="p">(</span><span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">(</span><span class="n">create_image_prompt</span><span class="p">(</span><span class="n">y</span><span class="p">[</span><span class="s2">"visual"</span><span class="p">][:</span> <span class="bp">self</span><span class="o">.</span><span class="n">max_images</span><span class="p">],</span> <span class="n">json</span><span class="o">.</span><span class="n">loads</span><span class="p">(</span><span class="n">x</span><span class="o">.</span><span class="n">prompt</span><span class="p">))))</span>
+                     <span class="k">for</span> <span class="n">x</span><span class="p">,</span> <span class="n">y</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">requests</span><span class="p">,</span> <span class="n">auxiliary_args</span><span class="p">))</span>
+</code></pre></div>
+<p><code>create_image_prompt(imgs, chat)</code> encodes each image as PNG, base64, and
+<strong>replaces the content of the last message</strong> with
+<code>[image parts..., {"type": "text", "text": old content}]</code>: images first, text
+after; earlier messages (system, few-shot) are untouched. Images beyond
+<code>max_images</code> are silently dropped. The MIME type in the data URL is always
+<code>image/png</code>.</p>
+<p>Consequences, all enforced elsewhere:</p>
+<ul>
+<li>images need a <code>JsonChatStr</code> prompt and no tokenizer, i.e. <code>evalkit-chat</code>;
+  <code>config/models.py</code> -&gt; <code>_validate()</code> allows <code>max_images &gt; 0</code> only for
+  <code>backend: vllm</code> + <code>endpoint: chat</code>, and <code>executor.py</code> -&gt; <code>_check_images()</code>
+  refuses image tasks for profiles with <code>max_images: 0</code>;</li>
+<li>the text never contains image placeholders (<code>&lt;image&gt;</code> tokens); the server
+  inserts the vision tokens. Some vision loaders strip <code>&lt;imageN&gt;</code> markers from
+  questions (<code>tasks/vision/utils.py, ~line 289</code>);</li>
+<li><code>tasks/vision/utils.py</code> -&gt; <code>rgb()</code> converts palette/CMYK/16-bit images
+  first, because they cannot be saved as PNG as they are.</li>
+</ul>
+<h2 id="10-evalkits-own-prompt-conventions">10. evalkit's own prompt conventions<a class="headerlink" href="#10-evalkits-own-prompt-conventions" title="Permanent link">&para;</a></h2>
+<p>evalkit's tasks for the Qwen3.5 model card (<code>tasks/qwen35/</code>, <code>tasks/vision/</code>)
+are 0-shot chat tasks whose prompt is built in Python:</p>
+<table>
+<thead>
+<tr>
+<th>Constant / function</th>
+<th>Text</th>
+<th>Used by</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>tasks/qwen35/utils.py</code> -&gt; <code>MC_INSTRUCTION</code></td>
+<td><code>Please show your choice in the `answer` field with only the choice letter, e.g., `"answer": "C"`.</code></td>
+<td><code>mc_prompt()</code> (MMLU-Pro, MMLU-Redux, C-Eval, SuperGPQA), vision MC tasks</td>
+</tr>
+<tr>
+<td><code>MATH_INSTRUCTION</code></td>
+<td><code>Please reason step by step, and put your final answer within \boxed{}.</code></td>
+<td><code>math_doc_to_text()</code> (HMMT), vision math tasks</td>
+</tr>
+<tr>
+<td><code>mc_prompt(question, options)</code></td>
+<td><code>question.strip()</code>, empty line, <code>A. option</code> lines (letters <code>A</code>-<code>P</code>), empty line, <code>MC_INSTRUCTION</code></td>
+<td><code>mc_doc_to_text()</code></td>
+</tr>
+<tr>
+<td><code>tasks/vision/utils.py</code> -&gt; <code>SHORT_INSTRUCTION</code></td>
+<td><code>Answer the question using a single word or phrase.</code></td>
+<td>short-answer vision tasks without their own instruction</td>
+</tr>
+</tbody>
+</table>
+<p>Both instructions come from the Qwen3.5 card's "Standardize Output Format"
+advice (module docstring of <code>tasks/qwen35/utils.py</code>). <code>tasks/vision/utils.py</code>
+loads <code>tasks/qwen35/utils.py</code> by path (<code>_qwen35()</code>, both modules are named
+<code>utils</code>) so the instructions and the answer extraction (<code>extract_choice()</code>,
+<code>last_boxed()</code>) are shared. These tasks use <code>until: []</code>, so only the EOS string
+stops generation (thinking answers are long).</p>
+<h2 id="worked-example-1-5-shot-mmlu-on-a-base-model-log-likelihood">Worked example 1: 5-shot MMLU on a base model (log-likelihood)<a class="headerlink" href="#worked-example-1-5-shot-mmlu-on-a-base-model-log-likelihood" title="Permanent link">&para;</a></h2>
+<p>Job <code>20261124-172402_qwen3-4b-base_qwen3_base_report</code>, task <code>mmlu_anatomy</code>,
+document 0. Profile <code>qwen3-4b-base</code>: <code>endpoint: completions</code>,
+<code>apply_chat_template: false</code>. Suite entry <code>{name: mmlu, num_fewshot: 5}</code>.</p>
+<p>Task configuration (<code>lm_eval/tasks/mmlu/default/_default_template_yaml</code> and
+<code>mmlu_anatomy.yaml</code>):</p>
+<div class="highlight"><pre><span></span><code><span class="nt">fewshot_split</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">dev</span>
+<span class="nt">fewshot_config</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">sampler</span><span class="p">:</span><span class="w"> </span><span class="nv">first_n</span><span class="p p-Indicator">}</span>
+<span class="nt">output_type</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">multiple_choice</span>
+<span class="nt">doc_to_text</span><span class="p">:</span><span class="w"> </span><span class="s">"{{question.strip()}}\nA.</span><span class="nv"> </span><span class="s">{{choices[0]}}\nB.</span><span class="nv"> </span><span class="s">{{choices[1]}}\nC.</span><span class="nv"> </span><span class="s">{{choices[2]}}\nD.</span><span class="nv"> </span><span class="s">{{choices[3]}}\nAnswer:"</span>
+<span class="nt">doc_to_choice</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="s">"A"</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="s">"B"</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="s">"C"</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="s">"D"</span><span class="p p-Indicator">]</span>
+<span class="nt">doc_to_target</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">answer</span>
+<span class="nt">description</span><span class="p">:</span><span class="w"> </span><span class="s">"The</span><span class="nv"> </span><span class="s">following</span><span class="nv"> </span><span class="s">are</span><span class="nv"> </span><span class="s">multiple</span><span class="nv"> </span><span class="s">choice</span><span class="nv"> </span><span class="s">questions</span><span class="nv"> </span><span class="s">(with</span><span class="nv"> </span><span class="s">answers)</span><span class="nv"> </span><span class="s">about</span><span class="nv"> </span><span class="s">anatomy.\n\n"</span>
+</code></pre></div>
+<p>Message list built by <code>fewshot_context()</code>:</p>
+<div class="highlight"><pre><span></span><code>Message("system",    "The following are ... about anatomy.\n\n", "")
+Message("user",      "What is the embryological origin of the hyoid bone?\nA. ...\nAnswer:", " ")
+Message("assistant", "D", "\n\n")        # choices[answer] of dev example 1
+... 4 more user/assistant pairs (first_n: dev examples 2-5, the same for every question)
+Message("user",      "A lesion causing compression ...\nA. ...\nD. ...\nAnswer:", "")
+</code></pre></div>
+<p>Rendered as plain text (the stored <code>prompt</code>, shortened):</p>
+<div class="highlight"><pre><span></span><code>The following are multiple choice questions (with answers) about anatomy.
+
+What is the embryological origin of the hyoid bone?
+A. The first pharyngeal arch
+B. The first and second pharyngeal arches
+C. The second pharyngeal arch
+D. The second and third pharyngeal arches
+Answer: D
+
+[... 4 more solved examples, each followed by a blank line ...]
+
+A lesion causing compression of the facial nerve at the stylomastoid foramen will cause ipsilateral
+A. paralysis of the facial muscles.
+B. paralysis of the facial muscles and loss of taste.
+C. paralysis of the facial muscles, loss of taste and lacrimation.
+D. paralysis of the facial muscles, loss of taste, lacrimation and decreased salivation.
+Answer:
+</code></pre></div>
+<p><code>construct_requests()</code> makes four <code>Instance(request_type="loglikelihood", idx=i)</code>
+with <code>arguments = (prompt, " A")</code>, <code>(prompt, " B")</code>, <code>(prompt, " C")</code>, <code>(prompt, " D")</code>.
+With the Qwen3-4B-Base tokenizer the context is 353 tokens and <code>" A"</code> is one
+token (id 362); each option becomes one <code>/v1/completions</code> request with
+<code>echo: true</code> (payload in <a href="model-invocation.html">Model invocation</a>). The stored
+record has <code>options: [{"text": " A", "loglikelihood": -0.726, "is_greedy": true}, ...]</code>
+and <code>gold: 0</code>.</p>
+<p>The same task under a chat template (job <code>20261123-180739_qwen3.5-4b_core</code>,
+<code>arc_challenge</code>): each example is a <code>&lt;|im_start|&gt;user ... &lt;|im_end|&gt;</code> /
+<code>&lt;|im_start|&gt;assistant ... &lt;|im_end|&gt;</code> pair, the prompt ends with
+<code>&lt;|im_start|&gt;assistant\n&lt;think&gt;\n\n&lt;/think&gt;\n\n</code>, and the options are scored
+without a leading space (<code>"the amount of air in each ball"</code>).</p>
+<h2 id="worked-example-2-a-thinking-chat-task-evalkit_q35_mmlu_pro">Worked example 2: a thinking chat task (<code>evalkit_q35_mmlu_pro</code>)<a class="headerlink" href="#worked-example-2-a-thinking-chat-task-evalkit_q35_mmlu_pro" title="Permanent link">&para;</a></h2>
+<p>Job <code>20261126-142838_qwen3.5-4b-thinking_qwen35_card_sized</code>, profile
+<code>qwen3.5-4b-thinking</code> (<code>endpoint: completions</code>, <code>apply_chat_template: true</code>,
+<code>thinking: true</code> -&gt; <code>chat_template_args: {enable_thinking: true}</code>), document 0.</p>
+<p>Task (<code>tasks/qwen35/mmlu_pro.yaml</code>): <code>output_type: generate_until</code>,
+<code>doc_to_text: !function utils.mc_doc_to_text</code>, <code>num_fewshot: 0</code>,
+<code>generation_kwargs: {until: [], do_sample: false}</code> (the profile's sampling
+overrides the decoding; <code>do_sample: true</code> is added because temperature &gt; 0).</p>
+<ol>
+<li><code>process_mmlu_pro()</code> drops empty / <code>N/A</code> options and adds <code>answer_letter</code>.</li>
+<li>
+<p><code>mc_doc_to_text(doc)</code> -&gt; <code>mc_prompt()</code>:</p>
+<div class="highlight"><pre><span></span><code>Which of the following are the three broad groups of organizational characteristics segmentation criteria?
+
+A. Organizational size, industry type, and geographical location.
+B. Organizational size, industry type, and age of company.
+[... C to I ...]
+J. Organizational size, industry type, and number of employees.
+
+Please show your choice in the `answer` field with only the choice letter, e.g., `"answer": "C"`.
+</code></pre></div>
+</li>
+<li>
+<p><code>fewshot_context()</code>: no description, no system instruction, 0 shots -&gt;
+   messages <code>[{"role": "user", "content": &lt;text above&gt;}]</code>.</p>
+</li>
+<li>
+<p><code>EvalkitCompletions.apply_chat_template()</code> renders it with
+   <code>enable_thinking=True</code>. The exact stored prompt:</p>
+<div class="highlight"><pre><span></span><code>&lt;|im_start|&gt;user
+Which of the following are the three broad groups ...
+...
+Please show your choice in the `answer` field with only the choice letter, e.g., `"answer": "C"`.&lt;|im_end|&gt;
+&lt;|im_start|&gt;assistant
+&lt;think&gt;
+</code></pre></div>
+<p>(ending in <code>"&lt;think&gt;\n"</code>). With the non-thinking profile <code>qwen3.5-4b</code> the same
+document ends in <code>"&lt;|im_start|&gt;assistant\n&lt;think&gt;\n\n&lt;/think&gt;\n\n"</code> instead.
+5. <code>Instance(request_type="generate_until", arguments=(prompt, {"until": [], "do_sample": true, "temperature": 1.0, "top_p": 0.95, "top_k": 20, "min_p": 0.0, "presence_penalty": 1.5, "repetition_penalty": 1.0, "frequency_penalty": 0.0, "max_gen_toks": 32768}))</code>.
+6. Before sending, <code>_require_open_thinking()</code> checks the prompt still ends in
+   an open block. The stored output is only the text after <code>&lt;/think&gt;</code>
+   (here ending in <code>`answer`: "A"</code>), and <code>extract_choice()</code> reads <code>A</code>.</p>
+</li>
+</ol>
+<h2 id="worked-example-3-an-image-task-on-the-chat-endpoint-evalkit_vl_mmstar">Worked example 3: an image task on the chat endpoint (<code>evalkit_vl_mmstar</code>)<a class="headerlink" href="#worked-example-3-an-image-task-on-the-chat-endpoint-evalkit_vl_mmstar" title="Permanent link">&para;</a></h2>
+<p>Profile <code>qwen3.5-4b-vl-thinking</code> (<code>endpoint: chat</code>, <code>max_images: 8</code>,
+<code>thinking: true</code>). Task <code>tasks/vision/mmstar.yaml</code>:
+<code>doc_to_image: !function utils.image_of</code>, <code>doc_to_text: !function utils.mmstar_doc_to_text</code>
+(= <code>question.strip() + "\n\n" + MC_INSTRUCTION</code>), 0-shot. The MMStar data is
+not in <code>data/hf/</code> on this machine, so the question text below is a placeholder;
+the structure was produced by running <code>EvalkitChat</code> against the mock server.</p>
+<ol>
+<li><code>fewshot_context()</code> -&gt; messages <code>[{"role": "user", "content": "&lt;question with its options&gt;\n\nPlease show your choice ..."}]</code>.</li>
+<li><code>TemplateAPI.apply_chat_template()</code> (no tokenizer) -&gt; <code>JsonChatStr('[{"role": "user", "content": "..."}]')</code>; nothing is rendered locally.</li>
+<li><code>construct_requests()</code> -&gt; <code>arguments = (JsonChatStr, generation_kwargs, {"visual": [&lt;PIL.Image&gt;]})</code>.</li>
+<li>
+<p><code>TemplateAPI.generate_until()</code> -&gt; <code>create_image_prompt()</code>; the messages sent:</p>
+<div class="highlight"><pre><span></span><code><span class="p">[{</span><span class="nt">"role"</span><span class="p">:</span><span class="w"> </span><span class="s2">"user"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"content"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
+<span class="w">    </span><span class="p">{</span><span class="nt">"type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"image_url"</span><span class="p">,</span><span class="w"> </span><span class="nt">"image_url"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">"url"</span><span class="p">:</span><span class="w"> </span><span class="s2">"data:image/png;base64,iVBORw0KGgo..."</span><span class="p">,</span><span class="w"> </span><span class="nt">"detail"</span><span class="p">:</span><span class="w"> </span><span class="s2">"auto"</span><span class="p">}},</span>
+<span class="w">    </span><span class="p">{</span><span class="nt">"type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"text"</span><span class="p">,</span><span class="w"> </span><span class="nt">"text"</span><span class="p">:</span><span class="w"> </span><span class="s2">"&lt;question with its options&gt;\n\nPlease show your choice in the `answer` field with only the choice letter, e.g., `\"answer\": \"C\"`."</span><span class="p">}</span>
+<span class="w">  </span><span class="p">]}]</span>
+</code></pre></div>
+</li>
+<li>
+<p>The request body adds <code>"chat_template_kwargs": {"enable_thinking": true}</code>;
+   vLLM renders the Qwen3.5 template and the image with the model's processor.
+   The stored <code>prompt</code> is the message list <strong>without</strong> the image part
+   (<code>prompt_text()</code>), so it matches the request-log key.</p>
+</li>
+</ol>
+<h2 id="changing-prompts-where-to-edit">Changing prompts: where to edit<a class="headerlink" href="#changing-prompts-where-to-edit" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>You want to</th>
+<th>Change</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A different wording for one benchmark</td>
+<td>A new task YAML under <code>tasks/</code> (copy, rename <code>task:</code>), never edit lm-eval's built-in YAMLs (see <a href="new-dataset.html">Add a new dataset</a>)</td>
+</tr>
+<tr>
+<td>A system prompt for every request</td>
+<td>profile <code>system_instruction</code> (also used by <code>ChatClient</code>)</td>
+</tr>
+<tr>
+<td>Chat format on/off</td>
+<td>profile <code>apply_chat_template</code></td>
+</tr>
+<tr>
+<td>Template switches (e.g. <code>enable_thinking</code>)</td>
+<td>profile <code>thinking</code> or <code>chat_template_args</code></td>
+</tr>
+<tr>
+<td>Few-shot count</td>
+<td>suite entry <code>num_fewshot</code> (ignored for tasks whose YAML says <code>num_fewshot: 0</code>)</td>
+</tr>
+<tr>
+<td>Few-shot concatenated into one user turn</td>
+<td>not configurable: <code>_run_task()</code> would have to pass <code>fewshot_as_multiturn=False</code> to <code>simple_evaluate()</code></td>
+</tr>
+</tbody>
+</table>
+<p>The request cache is keyed on the full prompt, so a changed prompt is simply a
+cache miss. Profile-side prompt switches are protected on resume:
+<code>executor.py</code> -&gt; <code>GENERATION_SETTINGS</code> includes <code>apply_chat_template</code>,
+<code>chat_template_args</code>, <code>system_instruction</code> and <code>thinking</code>, and <code>_open_job()</code>
+refuses <code>--resume</code> when one of them changed. <strong>Task YAML edits are not
+checked</strong>: finished tasks keep their old prompts and unfinished ones use the
+new ones, so start a new job after editing a task.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.sections", "navigation.indexes", "navigation.top", "search.highlight", "content.code.copy"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>

@@ -1,0 +1,38 @@
+# EXAMPLE 5 - math for CHAT / THINKING models, several sampled answers per problem
+# (AIME / HMMT style: avg@n and maj@n).
+# Guide: doc/development/guide/benchmark-types.html#5-math-for-chat-models-with-several-samples
+# 0-shot; the prompt asks for the final answer in \boxed{}. `repeats: 4` asks for 4 answers
+# per problem, which only makes sense with sampling (evalkit refuses repeats with greedy
+# decoding). take_first_k hands all 4 answers to process_results as one list.
+task: evalkit_example_math_chat
+tag: [evalkit_examples]
+dataset_path: evalkit_example_math
+test_split: test
+output_type: generate_until
+doc_to_text: "{{question}}\nPlease reason step by step, and put your final answer within \\boxed{}."
+doc_to_target: answer
+process_results: !function utils.math_chat_process_results
+repeats: 4
+filter_list:
+  - name: all
+    filter:
+      - function: take_first_k
+        k: 4
+metric_list:
+  - metric: avg_at_n              # mean correctness over the 4 samples
+    aggregation: mean
+    higher_is_better: true
+  - metric: maj_at_n              # majority vote of the 4 extracted answers is correct
+    aggregation: mean
+    higher_is_better: true
+  - metric: boxed_found
+    aggregation: mean
+    higher_is_better: true
+generation_kwargs:
+  until: []                       # chat models end the answer themselves
+  do_sample: true
+  temperature: 0.6
+  top_p: 0.95
+num_fewshot: 0
+metadata:
+  version: 1.0

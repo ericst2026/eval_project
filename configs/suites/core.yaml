@@ -1,0 +1,28 @@
+# Priority 1 - broad general capability.
+# Few-shot counts follow the Open LLM Leaderboard v1 settings so scores are
+# comparable with published numbers. `null` = use the task's own YAML default.
+# HumanEval/MBPP: the plain tasks expect a base model that CONTINUES the code. A chat
+# model with its chat template rewrites the function in markdown, and the plain tasks'
+# stop sequences cut it off (score near 0). For chat models read humaneval_instruct /
+# mbpp_instruct (lm-eval's variants: code prefix in the reply + code extraction).
+name: core
+description: Knowledge, commonsense, reading, truthfulness, math, code, instruction following
+priority: 1
+tasks:
+  - {name: mmlu, num_fewshot: 5}              # LL, 57 subjects
+  - {name: evalkit_mmlu_redux, num_fewshot: 0}  # LL; custom task (vendored lm-eval only has a generative variant)
+  - {name: arc_easy, num_fewshot: 25}         # LL
+  - {name: arc_challenge, num_fewshot: 25}    # LL
+  - {name: hellaswag, num_fewshot: 10}        # LL
+  - {name: winogrande, num_fewshot: 5}        # LL
+  - {name: piqa, num_fewshot: 0}              # LL
+  - {name: boolq, num_fewshot: 0}             # LL (SuperGLUE BoolQ)
+  - {name: race, num_fewshot: 0}              # LL
+  - {name: truthfulqa_mc1, num_fewshot: 0}    # LL
+  - {name: truthfulqa_mc2, num_fewshot: 0}    # LL
+  - {name: gsm8k, num_fewshot: 5}             # GEN; strict-match + flexible-extract
+  - {name: humaneval, num_fewshot: 0}         # EXEC, pass@1 (runs in the sandbox)
+  - {name: mbpp, num_fewshot: 3}              # EXEC, pass@1 (runs in the sandbox)
+  - {name: humaneval_instruct, num_fewshot: 0}  # EXEC; for chat models (apply_chat_template: true)
+  - {name: mbpp_instruct, num_fewshot: 3}       # EXEC; for chat models (apply_chat_template: true)
+  - {name: ifeval, num_fewshot: 0}            # GEN

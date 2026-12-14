@@ -1,0 +1,66 @@
+group: evalkit_mmlu_redux_all
+task:
+  - evalkit_mmlu_redux_all_abstract_algebra
+  - evalkit_mmlu_redux_all_anatomy
+  - evalkit_mmlu_redux_all_astronomy
+  - evalkit_mmlu_redux_all_business_ethics
+  - evalkit_mmlu_redux_all_clinical_knowledge
+  - evalkit_mmlu_redux_all_college_biology
+  - evalkit_mmlu_redux_all_college_chemistry
+  - evalkit_mmlu_redux_all_college_computer_science
+  - evalkit_mmlu_redux_all_college_mathematics
+  - evalkit_mmlu_redux_all_college_medicine
+  - evalkit_mmlu_redux_all_college_physics
+  - evalkit_mmlu_redux_all_computer_security
+  - evalkit_mmlu_redux_all_conceptual_physics
+  - evalkit_mmlu_redux_all_econometrics
+  - evalkit_mmlu_redux_all_electrical_engineering
+  - evalkit_mmlu_redux_all_elementary_mathematics
+  - evalkit_mmlu_redux_all_formal_logic
+  - evalkit_mmlu_redux_all_global_facts
+  - evalkit_mmlu_redux_all_high_school_biology
+  - evalkit_mmlu_redux_all_high_school_chemistry
+  - evalkit_mmlu_redux_all_high_school_computer_science
+  - evalkit_mmlu_redux_all_high_school_european_history
+  - evalkit_mmlu_redux_all_high_school_geography
+  - evalkit_mmlu_redux_all_high_school_government_and_politics
+  - evalkit_mmlu_redux_all_high_school_macroeconomics
+  - evalkit_mmlu_redux_all_high_school_mathematics
+  - evalkit_mmlu_redux_all_high_school_microeconomics
+  - evalkit_mmlu_redux_all_high_school_physics
+  - evalkit_mmlu_redux_all_high_school_psychology
+  - evalkit_mmlu_redux_all_high_school_statistics
+  - evalkit_mmlu_redux_all_high_school_us_history
+  - evalkit_mmlu_redux_all_high_school_world_history
+  - evalkit_mmlu_redux_all_human_aging
+  - evalkit_mmlu_redux_all_human_sexuality
+  - evalkit_mmlu_redux_all_international_law
+  - evalkit_mmlu_redux_all_jurisprudence
+  - evalkit_mmlu_redux_all_logical_fallacies
+  - evalkit_mmlu_redux_all_machine_learning
+  - evalkit_mmlu_redux_all_management
+  - evalkit_mmlu_redux_all_marketing
+  - evalkit_mmlu_redux_all_medical_genetics
+  - evalkit_mmlu_redux_all_miscellaneous
+  - evalkit_mmlu_redux_all_moral_disputes
+  - evalkit_mmlu_redux_all_moral_scenarios
+  - evalkit_mmlu_redux_all_nutrition
+  - evalkit_mmlu_redux_all_philosophy
+  - evalkit_mmlu_redux_all_prehistory
+  - evalkit_mmlu_redux_all_professional_accounting
+  - evalkit_mmlu_redux_all_professional_law
+  - evalkit_mmlu_redux_all_professional_medicine
+  - evalkit_mmlu_redux_all_professional_psychology
+  - evalkit_mmlu_redux_all_public_relations
+  - evalkit_mmlu_redux_all_security_studies
+  - evalkit_mmlu_redux_all_sociology
+  - evalkit_mmlu_redux_all_us_foreign_policy
+  - evalkit_mmlu_redux_all_virology
+  - evalkit_mmlu_redux_all_world_religions
+aggregate_metric_list:
+  - metric: acc
+    weight_by_size: true
+  - metric: acc_norm
+    weight_by_size: true
+metadata:
+  version: 1.0

@@ -1,0 +1,25 @@
+# Reproduce the Qwen3 Technical Report's BASE-model evaluation (arXiv:2505.09388, Section 3.3)
+# with the shot counts / chain-of-thought stated there. Reference values and mapping:
+# configs/references/qwen3_base.yaml. Use a BASE model profile (apply_chat_template: false,
+# greedy), then: python main.py report reference <job> --reference qwen3_base --as Qwen3-4B-Base
+# Not run here: GPQA (gated data), MultiPL-E (needs ~18 language runtimes), MGSM, MMMLU,
+# INCLUDE (multilingual: left out on request).
+name: qwen3_base_report
+description: Qwen3 report base-model benchmarks with the report's shot counts (MMLU, MMLU-Redux, MMLU-Pro, BBH, GSM8K, MATH, EvalPlus, MBPP)
+priority: 3
+tasks:
+  - {name: mmlu, num_fewshot: 5}
+  - {name: evalkit_mmlu_redux_v1, num_fewshot: 5}
+  - {name: mmlu_pro, num_fewshot: 5}            # CoT
+  - {name: bbh_cot_fewshot, num_fewshot: 3, gen_kwargs: {until: ["</s>", "Q:", "\n\n"], max_gen_toks: 2048}}   # CoT; stop "Q:" not "Q" (cut words like "Queen"), room for long traces
+  - {name: evalkit_gsm8k_cot, num_fewshot: 4}   # CoT; lm-eval gsm8k_cot with answers compared as numbers
+  - {name: evalkit_minerva_math, num_fewshot: 4}   # CoT; lm-eval minerva_math + math_equiv (text answers)
+  - {name: mbpp, num_fewshot: 3}                # "MBPP-3shot"
+  # EvalPlus (0-shot) = mean of these four
+  - {name: humaneval, num_fewshot: 0, gen_kwargs: {until: ["\nclass", "\ndef", "\n#", "\nif", "\nprint", "\n```"]}}   # + stop at a code fence line (prose after the code)
+  - {name: evalkit_mbpp_plus_base, num_fewshot: 0}   # EvalPlus MBPP: 378 problems, base tests (+ their imports)
+  - {name: humaneval_plus, num_fewshot: 0, gen_kwargs: {until: ["\nclass", "\ndef", "\n#", "\nif", "\nprint", "\n```"]}}
+  - {name: evalkit_mbpp_plus, num_fewshot: 0}        # EvalPlus MBPP+: same problems, plus tests
+  - {name: evalkit_cruxeval_output_cot, num_fewshot: 0}   # CRUX-O "1-shot": official CoT prompt with its one example
+  - {name: evalkit_cruxeval_input_cot, num_fewshot: 0}    # CRUX-I (not in the report: evalkit score only)
+  - {name: evalkit_supergpqa, num_fewshot: 0}              # SuperGPQA 5-shot CoT: official prompt contains the 5 examples

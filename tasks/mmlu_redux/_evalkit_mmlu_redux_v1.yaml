@@ -1,0 +1,39 @@
+group: evalkit_mmlu_redux_v1
+task:
+  - evalkit_mmlu_redux_v1_anatomy
+  - evalkit_mmlu_redux_v1_astronomy
+  - evalkit_mmlu_redux_v1_business_ethics
+  - evalkit_mmlu_redux_v1_clinical_knowledge
+  - evalkit_mmlu_redux_v1_college_chemistry
+  - evalkit_mmlu_redux_v1_college_computer_science
+  - evalkit_mmlu_redux_v1_college_mathematics
+  - evalkit_mmlu_redux_v1_college_medicine
+  - evalkit_mmlu_redux_v1_college_physics
+  - evalkit_mmlu_redux_v1_conceptual_physics
+  - evalkit_mmlu_redux_v1_econometrics
+  - evalkit_mmlu_redux_v1_electrical_engineering
+  - evalkit_mmlu_redux_v1_formal_logic
+  - evalkit_mmlu_redux_v1_global_facts
+  - evalkit_mmlu_redux_v1_high_school_chemistry
+  - evalkit_mmlu_redux_v1_high_school_geography
+  - evalkit_mmlu_redux_v1_high_school_macroeconomics
+  - evalkit_mmlu_redux_v1_high_school_mathematics
+  - evalkit_mmlu_redux_v1_high_school_physics
+  - evalkit_mmlu_redux_v1_high_school_statistics
+  - evalkit_mmlu_redux_v1_high_school_us_history
+  - evalkit_mmlu_redux_v1_human_aging
+  - evalkit_mmlu_redux_v1_logical_fallacies
+  - evalkit_mmlu_redux_v1_machine_learning
+  - evalkit_mmlu_redux_v1_miscellaneous
+  - evalkit_mmlu_redux_v1_philosophy
+  - evalkit_mmlu_redux_v1_professional_accounting
+  - evalkit_mmlu_redux_v1_professional_law
+  - evalkit_mmlu_redux_v1_public_relations
+  - evalkit_mmlu_redux_v1_virology
+aggregate_metric_list:
+  - metric: acc
+    weight_by_size: true
+  - metric: acc_norm
+    weight_by_size: true
+metadata:
+  version: 1.0

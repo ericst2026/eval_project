@@ -1,0 +1,3389 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Offline LLM evaluation platform built on lm-evaluation-harness">
+      
+      
+      
+      
+        <link rel="prev" href="index.html">
+      
+      
+        <link rel="next" href="data-loading.html">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.1">
+    
+    
+      
+        <title>Configuration - evalkit - offline LLM evaluation</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+        <script src="../../assets/vendor/iframe-worker-shim.js"></script>
+      
+    
+    
+      
+    
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#configuration-reading-validating-resolving" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../../index.html" title="evalkit - offline LLM evaluation" class="md-header__button md-logo" aria-label="evalkit - offline LLM evaluation" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            evalkit - offline LLM evaluation
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Configuration
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../../index.html" title="evalkit - offline LLM evaluation" class="md-nav__button md-logo" aria-label="evalkit - offline LLM evaluation" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    evalkit - offline LLM evaluation
+  </label>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../index.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    User guide
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    User guide
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/installation.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Installation (offline)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/docker.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Running in Docker
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/quickstart.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Quickstart
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/your-own-model.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Evaluate your own model
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/concepts.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Concepts
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/model-profiles.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Model profiles
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/generation-parameters.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Models and generation parameters
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/reproducing-published-scores.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reproducing published scores
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/backends.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Backends
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/suites.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Suites and benchmarks
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/benchmark-coverage.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Benchmark coverage
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/vision-language.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Vision-language evaluation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/running.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Running evaluations
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/partial-evaluation.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Partial evaluation and resume
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/results.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Results and storage
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/statistics.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Statistics
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/reports.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reports
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/code-execution.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Code execution
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/mt-bench.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    MT-Bench and judges
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/simpleqa.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    SimpleQA
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/datasets.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Datasets
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/troubleshooting.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Troubleshooting
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reference
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Reference
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/cli.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Commands
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../catalog/BENCHMARK_CATALOG.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Benchmark catalog
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../catalog/GENERATION_PARAMETERS.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Generation parameters per task
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../catalog/GENERATION_PARAMETERS_code_sampled.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Generation parameters (code_sampled)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../catalog/OFFLINE_AUDIT.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Offline audit
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Development
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Development
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_1" checked>
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="index.html" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Developer handbook
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_4_1" id="__nav_4_1_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_1_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_4_1">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Developer handbook
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Configuration
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="configuration.html" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Configuration
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#overview-config-file-loader-consumer" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Overview: config file -&gt; loader -&gt; consumer
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#model-profiles" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Model profiles
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Model profiles">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#loading-sequence" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Loading sequence
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#fields" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Fields
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#tokenizer-resolution" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Tokenizer resolution
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#thinking-switch" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Thinking switch
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#where-profile-fields-go" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Where profile fields go
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#generation-settings-precedence" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Generation settings precedence
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#suites" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Suites
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Suites">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#format" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Format
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#from-an-entry-name-to-leaf-tasks" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        From an entry name to leaf tasks
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-dataset-registry-configsdatasetsyaml" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The dataset registry: configs/datasets.yaml
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#configssandboxyaml" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        configs/sandbox.yaml
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#configsreferencesyaml" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        configs/references/*.yaml
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#environment-variables" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Environment variables
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="data-loading.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Loading datasets
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="prompts.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Prompt construction
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="model-invocation.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Model invocation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="scoring.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Scoring against ground truth
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="results-storage.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Result storage
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="troubleshooting.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Troubleshooting evaluations
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="lm-eval-harness.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Inside lm-evaluation-harness
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="new-model.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    How to add a model
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="new-dataset.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    How to add a dataset
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="benchmark-types.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Building benchmarks by type
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../architecture.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Architecture
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../conventions.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Code conventions
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../testing.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Testing
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_5" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../extending/index.html" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Extending evalkit
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_4_5" id="__nav_4_5_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Extending evalkit
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../extending/benchmarks.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Add a benchmark
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../extending/qwen35-tasks.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Case study: Qwen3.5 card tasks
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../extending/backends.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Add a model backend
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../extending/storage.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Add a storage backend
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../extending/metrics.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Add a metric
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../extending/dataset-formats.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Add a dataset format
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../extending/custom-evaluations.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Judges and custom evaluations
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../LM_EVAL_CHANGES.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Changes to lm-eval
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../upgrading-lm-eval.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Upgrading lm-eval
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../offline-bundle.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Offline bundle
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../REQUIREMENTS.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Requirements
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../PROGRESS.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Project status
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#overview-config-file-loader-consumer" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Overview: config file -&gt; loader -&gt; consumer
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#model-profiles" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Model profiles
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Model profiles">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#loading-sequence" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Loading sequence
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#fields" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Fields
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#tokenizer-resolution" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Tokenizer resolution
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#thinking-switch" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Thinking switch
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#where-profile-fields-go" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Where profile fields go
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#generation-settings-precedence" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Generation settings precedence
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#suites" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Suites
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Suites">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#format" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Format
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#from-an-entry-name-to-leaf-tasks" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        From an entry name to leaf tasks
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-dataset-registry-configsdatasetsyaml" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The dataset registry: configs/datasets.yaml
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#configssandboxyaml" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        configs/sandbox.yaml
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#configsreferencesyaml" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        configs/references/*.yaml
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#environment-variables" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Environment variables
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+
+<h1 id="configuration-reading-validating-resolving">Configuration: reading, validating, resolving<a class="headerlink" href="#configuration-reading-validating-resolving" title="Permanent link">&para;</a></h1>
+<p>All configuration is YAML under <code>configs/</code>. This page follows each file from disk
+to the code that uses it. The user-level description of the same files is in
+<a href="../../user-guide/model-profiles.html">Model profiles</a>,
+<a href="../../user-guide/suites.html">Suites</a>, <a href="../../user-guide/datasets.html">Datasets</a>,
+<a href="../../user-guide/code-execution.html">Code execution</a> and
+<a href="../../user-guide/generation-parameters.html">Generation parameters</a>.</p>
+<h2 id="overview-config-file-loader-consumer">Overview: config file -&gt; loader -&gt; consumer<a class="headerlink" href="#overview-config-file-loader-consumer" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Config file</th>
+<th>Loader function</th>
+<th>Validation</th>
+<th>Main consumers</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>configs/models/&lt;name&gt;.yaml</code></td>
+<td><code>config/models.py</code> -&gt; <code>load_model_profile()</code></td>
+<td>unknown keys, required <code>name</code>/<code>backend</code>, <code>_apply_thinking()</code>, <code>_validate()</code>, tokenizer lookup</td>
+<td><code>runner/executor.py</code> (<code>run_job()</code>), <code>backends/*.py</code> (<code>lm_eval_model()</code>, <code>preflight()</code>, <code>capabilities()</code>), <code>chat_client.py</code>, <code>sampling_check.py</code>, <code>catalog/gen_params.py</code>, <code>judges/</code></td>
+</tr>
+<tr>
+<td><code>configs/suites/&lt;name&gt;.yaml</code></td>
+<td><code>config/suites.py</code> -&gt; <code>load_suite()</code></td>
+<td>unknown keys (suite, <code>defaults</code>, entries), non-empty <code>tasks</code>, <code>limit</code> &gt; 0</td>
+<td><code>runner/plan.py</code> -&gt; <code>plan_tasks()</code>, <code>catalog/build.py</code>, <code>catalog/gen_params.py</code>, <code>reports/reference_report.py</code></td>
+</tr>
+<tr>
+<td><code>configs/datasets.yaml</code></td>
+<td><code>offline.py</code> -&gt; <code>registry_folders()</code>; <code>catalog/dataset_registry.py</code> -&gt; <code>load_registry()</code></td>
+<td>none (plain YAML read)</td>
+<td><code>offline.local_repo_dir()</code> (data lookup, also via <code>datacheck.py</code>), <code>executor._run_plan()</code> (dataset revisions in metric rows), <code>dev registry</code></td>
+</tr>
+<tr>
+<td><code>configs/sandbox.yaml</code></td>
+<td><code>sandbox/settings.py</code> -&gt; <code>load_sandbox_settings()</code></td>
+<td>unknown keys, <code>backend</code> in <code>local</code>/<code>docker</code>, positive limits</td>
+<td><code>executor._score_in_sandbox()</code>, <code>sandbox/scoring.py</code> -&gt; <code>score_task()</code>, <code>sandbox</code> command</td>
+</tr>
+<tr>
+<td><code>configs/references/&lt;id&gt;.yaml</code></td>
+<td><code>reports/reference_report.py</code> -&gt; <code>load_reference()</code></td>
+<td>none beyond "top level is a mapping"</td>
+<td><code>report reference</code> (<code>build_reference_report()</code>)</td>
+</tr>
+<tr>
+<td>environment</td>
+<td><code>paths.py</code> -&gt; <code>apply_offline_env()</code></td>
+<td>-</td>
+<td>HF libraries, NLTK, lm-eval</td>
+</tr>
+</tbody>
+</table>
+<p>Shared helpers in <code>config/yaml_utils.py</code>:</p>
+<ul>
+<li><code>find_config(kind, name_or_path)</code>: a direct <code>.yaml</code>/<code>.yml</code> file path wins;
+  otherwise <code>configs/&lt;kind&gt;/&lt;name&gt;.yaml</code>; otherwise <code>ConfigError</code> listing the
+  available names (<code>list_config_names()</code>).</li>
+<li><code>read_yaml(path)</code>: <code>yaml.safe_load</code>; the top level must be a mapping.</li>
+<li><code>reject_unknown_keys(raw, allowed, where)</code>: misspelled keys fail instead of being ignored.</li>
+<li><code>expand_variables(value)</code>: replaces <code>${PROJECT_ROOT}</code>, <code>${DATA_DIR}</code> and
+  <code>${env:NAME}</code> recursively. <strong>Only model profiles are expanded</strong>; suites,
+  <code>sandbox.yaml</code> and references are read without expansion.</li>
+</ul>
+<h2 id="model-profiles">Model profiles<a class="headerlink" href="#model-profiles" title="Permanent link">&para;</a></h2>
+<h3 id="loading-sequence">Loading sequence<a class="headerlink" href="#loading-sequence" title="Permanent link">&para;</a></h3>
+<p><code>load_model_profile(name_or_path)</code> (<code>config/models.py, ~line 100</code>):</p>
+<ol>
+<li><code>find_config("models", ...)</code>, <code>read_yaml()</code>, <code>expand_variables()</code>.</li>
+<li><code>reject_unknown_keys()</code> against the fields of the <code>ModelProfile</code> dataclass
+   minus <code>source</code> (which is set to the file path, not written by users).</li>
+<li><code>name</code> and <code>backend</code> must be present.</li>
+<li><code>retry</code> becomes <code>RetryPolicy(**retry)</code>; then <code>ModelProfile(**raw, retry=..., source=path)</code>.</li>
+<li><code>profile.tokenizer = _resolve_tokenizer(profile, path)</code>.</li>
+<li><code>_apply_thinking(profile, path)</code>.</li>
+<li><code>_validate(profile, path)</code>.</li>
+</ol>
+<h3 id="fields">Fields<a class="headerlink" href="#fields" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Default</th>
+<th>Meaning</th>
+<th>Validation / notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>name</code></td>
+<td>str</td>
+<td>required</td>
+<td>Profile name, stored in the job, used in job ids</td>
+<td>required</td>
+</tr>
+<tr>
+<td><code>backend</code></td>
+<td>str</td>
+<td>required</td>
+<td>Backend plugin: <code>vllm</code>, <code>hf</code>, <code>dummy</code></td>
+<td>not checked at load; <code>backends.get_backend()</code> raises <code>ConfigError</code> for unknown names when the job checks capabilities</td>
+</tr>
+<tr>
+<td><code>endpoint</code></td>
+<td>str</td>
+<td><code>completions</code></td>
+<td><code>completions</code> (<code>/v1/completions</code>, LL+PPL+GEN+EXEC) or <code>chat</code> (<code>/v1/chat/completions</code>, GEN+EXEC)</td>
+<td>must be in <code>ENDPOINTS</code></td>
+</tr>
+<tr>
+<td><code>served_model_name</code></td>
+<td>str</td>
+<td><code>""</code></td>
+<td>Model name sent in every request; also the default tokenizer lookup key</td>
+<td>required by <code>VLLMBackend.lm_eval_model()</code></td>
+</tr>
+<tr>
+<td><code>base_urls</code></td>
+<td>list[str]</td>
+<td><code>[]</code></td>
+<td>One URL per vLLM replica, ending in <code>/v1</code></td>
+<td>must be non-empty for <code>vllm</code> (<code>lm_eval_model()</code>); every URL is probed in <code>preflight()</code></td>
+</tr>
+<tr>
+<td><code>tokenizer</code></td>
+<td>str or null</td>
+<td><code>null</code></td>
+<td>Local folder or model name (<code>Qwen/Qwen3-8B</code>); null = look up</td>
+<td>see <a href="#tokenizer-resolution">Tokenizer resolution</a></td>
+</tr>
+<tr>
+<td><code>max_concurrent_per_replica</code></td>
+<td>int</td>
+<td><code>1</code></td>
+<td>In-flight requests per replica</td>
+<td><code>&gt;= 1</code></td>
+</tr>
+<tr>
+<td><code>timeout_s</code></td>
+<td>int</td>
+<td><code>300</code></td>
+<td>HTTP timeout per request</td>
+<td>-</td>
+</tr>
+<tr>
+<td><code>retry</code></td>
+<td>mapping</td>
+<td><code>{max_retries: 3}</code></td>
+<td>Retries of a failed request before the task fails</td>
+<td>only key <code>max_retries</code>; another key raises a Python <code>TypeError</code> (not a <code>ConfigError</code>)</td>
+</tr>
+<tr>
+<td><code>max_length</code></td>
+<td>int</td>
+<td><code>4096</code></td>
+<td>Context window used for evaluation (prompt + answer); also caps RULER lengths</td>
+<td><code>EvalkitCompletions.generate_until()</code> refuses tasks whose token limit is <code>&gt;= max_length</code></td>
+</tr>
+<tr>
+<td><code>max_gen_toks</code></td>
+<td>int</td>
+<td><code>256</code></td>
+<td>Generation limit for tasks that set none</td>
+<td>-</td>
+</tr>
+<tr>
+<td><code>gen_kwargs</code></td>
+<td>mapping</td>
+<td><code>{}</code></td>
+<td>Default decoding for every generation task</td>
+<td>see <a href="#generation-settings-precedence">Precedence</a></td>
+</tr>
+<tr>
+<td><code>task_gen_kwargs</code></td>
+<td>mapping glob -&gt; mapping</td>
+<td><code>{}</code></td>
+<td>Model-specific settings for tasks whose name or suite entry matches the glob</td>
+<td>applied last</td>
+</tr>
+<tr>
+<td><code>apply_chat_template</code></td>
+<td>bool</td>
+<td><code>false</code></td>
+<td>Render prompts with the model's chat template</td>
+<td>passed to <code>simple_evaluate()</code>; required by <code>thinking</code></td>
+</tr>
+<tr>
+<td><code>system_instruction</code></td>
+<td>str or null</td>
+<td><code>null</code></td>
+<td>System message</td>
+<td>passed to <code>simple_evaluate()</code> and added by <code>ChatClient.chat()</code></td>
+</tr>
+<tr>
+<td><code>api_key_env</code></td>
+<td>str or null</td>
+<td><code>null</code></td>
+<td>Name of an environment variable holding an API key</td>
+<td><code>preflight()</code> fails if the variable is unset; key sent as <code>Authorization: Bearer</code> header</td>
+</tr>
+<tr>
+<td><code>chat_template_args</code></td>
+<td>mapping</td>
+<td><code>{}</code></td>
+<td>Extra arguments for the chat template (<code>enable_thinking</code>, ...)</td>
+<td>merged with <code>thinking</code> by <code>_apply_thinking()</code></td>
+</tr>
+<tr>
+<td><code>thinking</code></td>
+<td>bool or null</td>
+<td><code>null</code></td>
+<td>Thinking mode on/off; omit for models without one</td>
+<td>must be a bool; needs <code>apply_chat_template: true</code>; must not contradict <code>chat_template_args.enable_thinking</code></td>
+</tr>
+<tr>
+<td><code>think_end_token</code></td>
+<td>str</td>
+<td><code>&lt;/think&gt;</code></td>
+<td>Closes the reasoning part of an answer</td>
+<td>the start token is derived by <code>thinking.think_start()</code> (<code>&lt;/think&gt;</code> -&gt; <code>&lt;think&gt;</code>)</td>
+</tr>
+<tr>
+<td><code>chat_extra_body</code></td>
+<td>mapping</td>
+<td><code>{}</code></td>
+<td>Extra JSON fields for chat requests of custom evaluations and judges</td>
+<td>used only by <code>chat_client.py</code></td>
+</tr>
+<tr>
+<td><code>max_images</code></td>
+<td>int</td>
+<td><code>0</code></td>
+<td>Images per question for vision tasks; 0 = image tasks refused</td>
+<td><code>&gt;= 0</code>; non-zero needs <code>backend: vllm</code> and <code>endpoint: chat</code></td>
+</tr>
+<tr>
+<td><code>model_path</code></td>
+<td>str or null</td>
+<td><code>null</code></td>
+<td><code>hf</code> only: model folder or one <code>.safetensors</code> file (relative paths are relative to the project root)</td>
+<td>required for <code>backend: hf</code></td>
+</tr>
+<tr>
+<td><code>device</code></td>
+<td>str</td>
+<td><code>auto</code></td>
+<td><code>hf</code> only: <code>auto</code>, <code>cpu</code>, <code>cuda</code>, <code>cuda:0</code>...</td>
+<td><code>hf.resolve_device()</code></td>
+</tr>
+<tr>
+<td><code>dtype</code></td>
+<td>str</td>
+<td><code>auto</code></td>
+<td><code>hf</code> only: <code>auto</code>, <code>float32</code>, <code>bfloat16</code>, <code>float16</code></td>
+<td>-</td>
+</tr>
+<tr>
+<td><code>batch_size</code></td>
+<td>int or str</td>
+<td><code>1</code></td>
+<td><code>hf</code> only: documents per forward pass, or <code>"auto"</code></td>
+<td><code>vllm</code> always uses 1</td>
+</tr>
+<tr>
+<td><code>description</code></td>
+<td>str</td>
+<td><code>""</code></td>
+<td>Free text</td>
+<td>stored in the manifest only</td>
+</tr>
+<tr>
+<td><code>source</code></td>
+<td>str</td>
+<td>file path</td>
+<td>Set by the loader</td>
+<td>not allowed in YAML</td>
+</tr>
+</tbody>
+</table>
+<p>Types are <strong>not</strong> checked beyond what is listed: a string in <code>max_length</code>
+loads fine and fails later. Keep shipped profiles loadable: the test
+<code>tests/test_config_and_backends.py</code> -&gt; <code>test_every_shipped_suite_and_profile_loads()</code>
+loads every suite and the <code>mock</code> profile.</p>
+<h3 id="tokenizer-resolution">Tokenizer resolution<a class="headerlink" href="#tokenizer-resolution" title="Permanent link">&para;</a></h3>
+<p><code>_resolve_tokenizer()</code> (<code>config/models.py, ~line 143</code>) returns a folder path or <code>None</code>:</p>
+<ol>
+<li><code>tokenizer</code> is set and <code>Path(tokenizer).exists()</code> -&gt; used as is. A relative
+   path is resolved against the <strong>current directory</strong>, so profiles use
+   <code>${DATA_DIR}/tokenizers/...</code> (see <code>configs/models/mock.yaml</code>).</li>
+<li>No <code>tokenizer</code> but a <code>model_path</code> (backend <code>hf</code>) whose folder holds
+   <code>tokenizer_config.json</code> -&gt; that folder.</li>
+<li><code>tokenizers.find_tokenizer(tokenizer or served_model_name)</code> searches
+   <code>data/tokenizers/</code> for folders containing <code>tokenizer_config.json</code>: exact
+   <code>org/repo</code> (case-insensitive), then the name without a quantization suffix
+   (<code>-FP8</code>, <code>-AWQ</code>, <code>-GPTQ-Int4</code>, ...), then only the repo part. So
+   <code>served_model_name: qwen3.5-4b</code> resolves to <code>data/tokenizers/Qwen/Qwen3.5-4B</code>.</li>
+<li><code>tokenizer</code> was set but nothing was found -&gt; <code>ConfigError</code> with the
+   <code>python main.py dev tokenizers --repo &lt;org&gt;/&lt;model&gt;</code> hint.</li>
+<li>Otherwise <code>None</code>. This is allowed at load time, but the completions endpoint
+   (<code>VLLMBackend.lm_eval_model()</code>) and thinking mode (<code>thinking.verify_template()</code>)
+   then raise <code>ConfigError</code>, and token counts in records are skipped
+   (<code>executor._token_counter()</code>).</li>
+</ol>
+<p>Check the result quickly:</p>
+<div class="highlight"><pre><span></span><code><span class="n">python</span> <span class="n">-c</span> <span class="s2">"import sys; sys.path.insert(0,'src'); from evalkit.config import load_model_profile as l; p=l('qwen3.5-4b-thinking'); print(p.tokenizer, p.chat_template_args)"</span>
+<span class="c"># D:\cosmos\eval_project\data\tokenizers\Qwen\Qwen3.5-4B {'enable_thinking': True}</span>
+</code></pre></div>
+<h3 id="thinking-switch">Thinking switch<a class="headerlink" href="#thinking-switch" title="Permanent link">&para;</a></h3>
+<p><code>_apply_thinking()</code> (<code>config/models.py, ~line 127</code>) turns <code>thinking: true|false</code>
+into <code>chat_template_args["enable_thinking"]</code>. It refuses non-bool values, a
+profile without <code>apply_chat_template: true</code>, and a contradicting
+<code>chat_template_args.enable_thinking</code>. The mode is verified again at job start
+by the backend's <code>preflight()</code> -&gt; <code>thinking.verify_template()</code>, which renders a
+probe prompt with the local tokenizer and checks whether a <code>&lt;think&gt;</code> block is
+left open.</p>
+<h3 id="where-profile-fields-go">Where profile fields go<a class="headerlink" href="#where-profile-fields-go" title="Permanent link">&para;</a></h3>
+<p><code>VLLMBackend.lm_eval_model()</code> (<code>backends/vllm.py, ~line 36</code>) maps the profile to
+lm-eval model arguments:</p>
+<table>
+<thead>
+<tr>
+<th>lm-eval model arg</th>
+<th>From profile</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>model</code></td>
+<td><code>served_model_name</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>base_urls</code>, <code>max_concurrent_per_replica</code></td>
+<td>same names</td>
+<td>consumed by <code>_ReplicaMixin._setup_replicas()</code></td>
+</tr>
+<tr>
+<td><code>request_log</code></td>
+<td>(job) <code>work/requests.jsonl</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>max_retries</code>, <code>timeout</code></td>
+<td><code>retry.max_retries</code>, <code>timeout_s</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>max_length</code>, <code>max_gen_toks</code></td>
+<td>same names</td>
+<td></td>
+</tr>
+<tr>
+<td><code>batch_size</code></td>
+<td>fixed <code>1</code></td>
+<td>one prompt per request = per-sample latency</td>
+</tr>
+<tr>
+<td><code>chat_template_args</code>, <code>thinking</code>, <code>think_end_token</code></td>
+<td>same names (<code>thinking</code> as bool)</td>
+<td></td>
+</tr>
+<tr>
+<td><code>header</code></td>
+<td><code>api_key_env</code></td>
+<td>only if set</td>
+</tr>
+<tr>
+<td><code>tokenizer_backend</code>, <code>tokenizer</code>, <code>tokenized_requests</code></td>
+<td><code>huggingface</code>, <code>tokenizer</code>, <code>True</code></td>
+<td><code>endpoint: completions</code> -&gt; model type <code>evalkit-completions</code></td>
+</tr>
+<tr>
+<td><code>tokenizer_backend=None</code>, <code>tokenized_requests=False</code>, <code>max_images</code></td>
+<td><code>max_images</code> if non-zero</td>
+<td><code>endpoint: chat</code> -&gt; model type <code>evalkit-chat</code></td>
+</tr>
+<tr>
+<td><code>seed</code></td>
+<td><code>--sampling-seed</code></td>
+<td>added by <code>runner/lm_factory.py</code> -&gt; <code>build_lm()</code> for <code>backend == "vllm"</code> only</td>
+</tr>
+</tbody>
+</table>
+<p><code>HFBackend.lm_eval_model()</code> (<code>backends/hf.py, ~line 67</code>) passes <code>tokenizer</code>,
+<code>device</code> (resolved), <code>dtype</code>, <code>batch_size</code>, <code>max_length</code>, <code>max_gen_toks</code>,
+<code>trust_remote_code=False</code>, <code>chat_template_args</code>, <code>think_end_token</code> (thinking only)
+and <code>pretrained</code> (the folder, or a model built by <code>load_from_weights()</code>), model
+type <code>evalkit-hf</code>.</p>
+<p>Fields used outside the model object:</p>
+<ul>
+<li><code>apply_chat_template</code>, <code>system_instruction</code> -&gt; <code>lm_eval.simple_evaluate()</code> in
+  <code>executor._run_task()</code>.</li>
+<li><code>gen_kwargs</code>, <code>task_gen_kwargs</code> -&gt; <code>executor.profile_gen_kwargs_for()</code> -&gt;
+  <code>simple_evaluate(gen_kwargs=...)</code>; recorded per task as <code>gen_overrides</code> in
+  <code>job.json</code> and in <code>result.json</code>.</li>
+<li><code>max_length</code>, <code>tokenizer</code> -&gt; RULER lengths and metadata (<code>long_context.py</code>).</li>
+<li><code>thinking</code>, <code>max_images</code> -&gt; pre-run checks in <code>executor._check_decoding()</code> and
+  <code>_check_images()</code>; capabilities (<code>vllm</code> and <code>hf</code> drop LL/PPL in thinking mode).</li>
+<li><code>name</code>, <code>served_model_name</code>, <code>apply_chat_template</code>, <code>chat_template_args</code>,
+  <code>gen_kwargs</code> -&gt; every metric row (<code>runner/task_state.py</code> -&gt; <code>row_context()</code>).</li>
+<li>The whole profile -&gt; <code>job.json</code> <code>model</code> (<code>ModelProfile.to_record()</code>). On
+  <code>--resume</code>, the fields in <code>executor.GENERATION_SETTINGS</code> must be unchanged.</li>
+</ul>
+<h3 id="generation-settings-precedence">Generation settings precedence<a class="headerlink" href="#generation-settings-precedence" title="Permanent link">&para;</a></h3>
+<p>The real code is <code>generation.py</code> -&gt; <code>task_overrides()</code>, called through
+<code>runner/executor.py</code> -&gt; <code>profile_gen_kwargs_for(task, profile)</code> (<code>~line 111</code>).
+The same function is used by <code>catalog/gen_params.py</code> (<code>params</code> command), so
+<code>python main.py params --model M --suite S</code> shows exactly what a run would send.</p>
+<p>Layers, later wins:</p>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Layer</th>
+<th>Source</th>
+<th>Applied by</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>lm-eval defaults</td>
+<td>e.g. <code>until</code>, <code>max_gen_toks: 256</code> for a task without <code>generation_kwargs</code></td>
+<td>lm-eval</td>
+</tr>
+<tr>
+<td>1</td>
+<td>task YAML <code>generation_kwargs</code></td>
+<td>the task file</td>
+<td>lm-eval</td>
+</tr>
+<tr>
+<td>2</td>
+<td>profile <code>gen_kwargs</code></td>
+<td>model profile</td>
+<td><code>task_overrides()</code>; <strong>for tasks designed to sample</strong> (YAML <code>do_sample: true</code>) the sampling keys (<code>temperature</code>, <code>top_p</code>, <code>top_k</code>, <code>min_p</code>, <code>do_sample</code>) and every key the task sets itself are removed first</td>
+</tr>
+<tr>
+<td>3</td>
+<td>suite entry <code>gen_kwargs</code></td>
+<td>suite</td>
+<td><code>task_overrides()</code></td>
+</tr>
+<tr>
+<td>4</td>
+<td>profile <code>task_gen_kwargs</code></td>
+<td>model profile, each glob matching the leaf task name <strong>or</strong> the suite entry name, in file order (a later matching glob wins)</td>
+<td><code>task_overrides()</code></td>
+</tr>
+<tr>
+<td>5</td>
+<td><code>do_sample</code></td>
+<td>derived: <code>true</code> if the result's <code>temperature &gt; 0</code>, <code>false</code> if <code>temperature</code> is present and 0</td>
+<td><code>task_overrides()</code></td>
+</tr>
+</tbody>
+</table>
+<p>Layers 2-5 form one dict passed as <code>simple_evaluate(gen_kwargs=...)</code>.
+lm-eval (<code>lm_eval/evaluator.py</code>, the "Apply config overrides" loop) merges it
+into <code>generation_kwargs</code> with <code>set_config(..., update=True)</code> for
+<code>generate_until</code> tasks only, so it overrides layers 0-1 key by key. If no
+token limit results, the model class uses the profile's <code>max_gen_toks</code>.</p>
+<p>Example from a real job (<code>outputs/jobs/20261126-142838_qwen3.5-4b-thinking_qwen35_card_sized/job.json</code>,
+task <code>evalkit_q35_mmlu_pro</code>): the profile <code>qwen3.5-4b-thinking</code> has card
+sampling in <code>gen_kwargs</code> and <code>task_gen_kwargs: {"*": {max_gen_toks: 32768}, "evalkit_q35_hmmt*": {max_gen_toks: 81920}, ...}</code>:</p>
+<div class="highlight"><pre><span></span><code><span class="nt">"gen_overrides"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">"temperature"</span><span class="p">:</span><span class="w"> </span><span class="mf">1.0</span><span class="p">,</span><span class="w"> </span><span class="nt">"top_p"</span><span class="p">:</span><span class="w"> </span><span class="mf">0.95</span><span class="p">,</span><span class="w"> </span><span class="nt">"top_k"</span><span class="p">:</span><span class="w"> </span><span class="mi">20</span><span class="p">,</span><span class="w"> </span><span class="nt">"min_p"</span><span class="p">:</span><span class="w"> </span><span class="mf">0.0</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"presence_penalty"</span><span class="p">:</span><span class="w"> </span><span class="mf">1.5</span><span class="p">,</span><span class="w"> </span><span class="nt">"repetition_penalty"</span><span class="p">:</span><span class="w"> </span><span class="mf">1.0</span><span class="p">,</span><span class="w"> </span><span class="nt">"frequency_penalty"</span><span class="p">:</span><span class="w"> </span><span class="mf">0.0</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"max_gen_toks"</span><span class="p">:</span><span class="w"> </span><span class="mi">32768</span><span class="p">,</span><span class="w"> </span><span class="nt">"do_sample"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="p">}</span>
+</code></pre></div>
+<p>For <code>evalkit_q35_hmmt_feb25</code> the same call gives <code>max_gen_toks: 81920</code>, because
+<code>"evalkit_q35_hmmt*"</code> comes after <code>"*"</code> in the profile.</p>
+<p>Related checks that read the same values: <code>generation.check_repeats_sample()</code>
+(several answers per problem need sampling) and
+<code>EvalkitCompletions.generate_until()</code> (refuses <code>do_sample</code> with temperature 0,
+and token limits <code>&gt;= max_length</code>). The decoding actually used is recorded per
+task by <code>generation.effective_generation()</code> in <code>result.json</code> <code>context.generation</code>.</p>
+<p>Custom evaluations (<code>mt_bench</code>, <code>simpleqa</code>) do not use this chain: they call
+<code>ChatClient.chat()</code> with their own temperature and token limit.</p>
+<h2 id="suites">Suites<a class="headerlink" href="#suites" title="Permanent link">&para;</a></h2>
+<h3 id="format">Format<a class="headerlink" href="#format" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">qwen35_card_sized</span><span class="w">                 </span><span class="c1"># default: the file name</span>
+<span class="nt">description</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Qwen3.5-4B model-card text benchmarks, sized samples (thinking mode)</span>
+<span class="nt">priority</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">3</span><span class="w">                             </span><span class="c1"># int, default 2 (catalog ordering)</span>
+<span class="nt">defaults</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">num_fewshot</span><span class="p">:</span><span class="w"> </span><span class="nv">null</span><span class="p p-Indicator">}</span><span class="w">           </span><span class="c1"># optional: keys of an entry applied to every entry</span>
+<span class="nt">tasks</span><span class="p">:</span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">ifeval</span><span class="w">                              </span><span class="c1"># a plain name: task, group, tag or custom evaluation</span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="nv">evalkit_q35_mmlu_pro</span><span class="p p-Indicator">,</span><span class="nt"> limit</span><span class="p">:</span><span class="w"> </span><span class="nv">1000</span><span class="p p-Indicator">}</span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="nv">mmlu</span><span class="p p-Indicator">,</span><span class="nt"> num_fewshot</span><span class="p">:</span><span class="w"> </span><span class="nv">5</span><span class="p p-Indicator">}</span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="nv">humaneval_64_instruct</span><span class="p p-Indicator">,</span><span class="nt"> gen_kwargs</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">temperature</span><span class="p">:</span><span class="w"> </span><span class="nv">0.2</span><span class="p p-Indicator">,</span><span class="nt"> top_p</span><span class="p">:</span><span class="w"> </span><span class="nv">0.95</span><span class="p p-Indicator">}}</span>
+<span class="nt">exclude</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="s">"*gpqa*"</span><span class="p p-Indicator">]</span><span class="w">                     </span><span class="c1"># optional: globs on leaf task or entry names</span>
+</code></pre></div>
+<p><code>load_suite()</code> (<code>config/suites.py, ~line 55</code>) allows the suite keys <code>name</code>,
+<code>description</code>, <code>priority</code>, <code>defaults</code>, <code>tasks</code>, <code>exclude</code> and the entry keys
+<code>name</code>, <code>num_fewshot</code>, <code>gen_kwargs</code>, <code>limit</code> (<code>defaults</code> the same without
+<code>name</code>). <code>_parse_entry()</code> turns a string into <code>{name: ...}</code>, merges
+<code>{**defaults, **entry}</code>, and checks <code>limit</code> is a positive number (a count, or a
+fraction &lt; 1). An empty <code>tasks</code> list is an error. <code>exclude</code> may be a string or
+a list of strings.</p>
+<table>
+<thead>
+<tr>
+<th>Entry key</th>
+<th>Meaning</th>
+<th>Where it is used</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>name</code></td>
+<td>lm-eval task, group or tag, or a custom evaluation</td>
+<td><code>plan.leaf_tasks()</code></td>
+</tr>
+<tr>
+<td><code>num_fewshot</code></td>
+<td>Shots; <code>null</code> keeps the task's own default</td>
+<td><code>PlannedTask.num_fewshot</code> -&gt; <code>simple_evaluate(num_fewshot=...)</code></td>
+</tr>
+<tr>
+<td><code>gen_kwargs</code></td>
+<td>Benchmark protocol for the entry (same for every model)</td>
+<td>layer 3 of the precedence above</td>
+</tr>
+<tr>
+<td><code>limit</code></td>
+<td>Documents per leaf task of the entry</td>
+<td><code>subset.task_subset_spec()</code>: the smaller of <code>--limit</code> and <code>limit</code> wins; on a full run a suite limit draws a seeded random sample (<code>--seed</code>)</td>
+</tr>
+</tbody>
+</table>
+<h3 id="from-an-entry-name-to-leaf-tasks">From an entry name to leaf tasks<a class="headerlink" href="#from-an-entry-name-to-leaf-tasks" title="Permanent link">&para;</a></h3>
+<p><code>runner/plan.py</code> -&gt; <code>leaf_tasks()</code> (<code>~line 47</code>):</p>
+<ol>
+<li>If <code>evaluations.get_evaluation(entry.name)</code> finds a custom evaluation, the
+   entry is its own leaf.</li>
+<li>Otherwise <code>catalog/expand.py</code> -&gt; <code>expand_to_leaf_tasks(name, managers.default)</code>
+   looks the name up in lm-eval's <code>TaskManager.task_index</code>:</li>
+<li>kind <code>TASK</code> / <code>PY_TASK</code> -&gt; <code>[name]</code>;</li>
+<li>kind <code>TAG</code> -&gt; every index entry whose <code>tags</code> contain the name, expanded recursively;</li>
+<li>a group -&gt; each child in the group config's <code>task:</code> list, expanded recursively;</li>
+<li>unknown -&gt; <code>ConfigError</code> ("lm-eval has no task, group or tag named ...").</li>
+<li>Filters: <code>--tasks</code> keeps a leaf if the leaf <strong>or</strong> its entry name is listed
+   (exact names); <code>exclude</code> (suite) plus <code>--exclude</code> drop a leaf if a glob
+   matches the leaf or the entry (<code>_excluded()</code>, <code>fnmatch.fnmatchcase</code>).</li>
+<li>A leaf reached from two entries is kept once, with the first entry.</li>
+</ol>
+<p><code>plan_tasks()</code> then builds every leaf with <code>_plan_one()</code> and copies the entry's
+<code>gen_kwargs</code> and <code>limit</code> onto the <code>PlannedTask</code>. To see the leaves of a suite
+and their decoding without calling a model, use
+<code>python main.py params --model &lt;profile&gt; --suite &lt;name&gt; --out &lt;scratch&gt;.md</code>
+(without <code>--out</code> it overwrites <code>outputs/catalog/GENERATION_PARAMETERS.md</code>;
+<code>python main.py catalog</code> likewise rewrites <code>outputs/catalog/</code>).</p>
+<p>Not obvious from the format: for custom evaluations the entry's <code>limit</code> and
+<code>gen_kwargs</code> are not used. <code>runner/custom_tasks.py</code> -&gt; <code>run_custom_task()</code>
+calls <code>ensure_subset()</code> with <code>request.subset</code> only.</p>
+<h2 id="the-dataset-registry-configsdatasetsyaml">The dataset registry: <code>configs/datasets.yaml</code><a class="headerlink" href="#the-dataset-registry-configsdatasetsyaml" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><span class="nt">datasets</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">evalkit_example_arith</span><span class="p">:</span><span class="w">              </span><span class="c1"># dataset name = what a task's dataset_path may say</span>
+<span class="w">    </span><span class="nt">source</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">manual</span><span class="w">                    </span><span class="c1"># manual entries survive `dev registry`</span>
+<span class="w">    </span><span class="nt">path</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">data/custom/evalkit_example_arith</span><span class="w">   </span><span class="c1"># folder relative to the project root</span>
+<span class="w">    </span><span class="nt">format</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">jsonl</span><span class="p p-Indicator">]</span>
+<span class="w">    </span><span class="nt">revision</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">1.0 (generated 2026-11-20, seed 2026)</span>
+<span class="w">    </span><span class="nt">license</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">CC0-1.0 (synthetic example data)</span>
+<span class="w">    </span><span class="nt">url</span><span class="p">:</span><span class="w"> </span><span class="s">''</span>
+<span class="w">    </span><span class="nt">notes</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Synthetic two-number additions; ...</span>
+<span class="w">  </span><span class="nt">EleutherAI/drop</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">source</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">huggingface</span>
+<span class="w">    </span><span class="nt">path</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">data/hf/EleutherAI/drop</span>
+<span class="w">    </span><span class="nt">format</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">parquet</span><span class="p p-Indicator">]</span>
+<span class="w">    </span><span class="nt">revision</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">619386fc7ffe6dace3cc6d3483c69b164ebf6bf3</span>
+<span class="w">    </span><span class="nt">license</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">cc-by-4.0</span>
+<span class="w">    </span><span class="nt">url</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">https://huggingface.co/datasets/EleutherAI/drop</span>
+</code></pre></div>
+<p>Readers:</p>
+<ul>
+<li><code>offline.py</code> -&gt; <code>registry_folders()</code> (<code>~line 89</code>, cached once per process)
+  maps every entry whose <code>path</code> is an existing folder to that folder.
+  <code>local_repo_dir(repo_id)</code> first looks for <code>org/repo</code> under <code>data/converted/</code>
+  then <code>data/hf/</code> (<code>search_roots()</code>), and only then in the registry. This is how
+  <code>tasks/examples/evalkit_example_arith.yaml</code> can say
+  <code>dataset_path: evalkit_example_arith</code>.</li>
+<li><code>datacheck.py</code> -&gt; <code>_check_cfg()</code> uses <code>offline.local_repo_dir()</code> and
+  <code>offline.resolve()</code> for every task (<code>python main.py check-data [--load]</code>),
+  writing <code>outputs/data_check.json</code>.</li>
+<li><code>catalog/dataset_registry.py</code> -&gt; <code>load_registry()</code>: read by
+  <code>executor._run_plan()</code> to put <code>dataset_revision</code> into every metric row
+  (<code>task_state.row_context()</code> looks up the part of <code>PlannedTask.dataset</code> before
+  <code>/</code>), and by <code>build_registry()</code>.</li>
+<li><code>python main.py dev registry</code> (online) regenerates HF entries
+  (<code>build_registry()</code> + <code>write_registry()</code>), keeping <code>source: manual</code> entries
+  and previously known licenses when a lookup fails.</li>
+</ul>
+<p>Data lookup itself is described in <a href="data-loading.html">Data loading</a>.</p>
+<h2 id="configssandboxyaml"><code>configs/sandbox.yaml</code><a class="headerlink" href="#configssandboxyaml" title="Permanent link">&para;</a></h2>
+<p><code>sandbox/settings.py</code> -&gt; <code>load_sandbox_settings()</code>: a missing file means
+defaults (<code>enabled: false</code>). Keys are the fields of <code>SandboxSettings</code> and, under
+<code>docker:</code>, of <code>DockerSettings</code>:</p>
+<table>
+<thead>
+<tr>
+<th>Key</th>
+<th>Default</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>enabled</code></td>
+<td><code>false</code></td>
+<td>Execute model code at all (the shipped file says <code>true</code>)</td>
+</tr>
+<tr>
+<td><code>backend</code></td>
+<td><code>local</code></td>
+<td><code>local</code> (guarded process, Windows Job Object) or <code>docker</code></td>
+</tr>
+<tr>
+<td><code>timeout_s</code></td>
+<td><code>10</code></td>
+<td>Wall-clock / CPU limit per program</td>
+</tr>
+<tr>
+<td><code>task_timeout_s</code></td>
+<td><code>{}</code></td>
+<td>Glob -&gt; seconds, e.g. <code>"evalkit_q35_livecodebench*": 120</code>; <code>settings_for_task()</code> uses the first matching glob</td>
+</tr>
+<tr>
+<td><code>program_memory_mb</code></td>
+<td><code>512</code></td>
+<td>Memory per program</td>
+</tr>
+<tr>
+<td><code>workers</code></td>
+<td><code>4</code></td>
+<td>Programs in parallel</td>
+</tr>
+<tr>
+<td><code>docker.image</code>, <code>container_memory_mb</code>, <code>cpus</code>, <code>pids_limit</code>, <code>tmpfs_mb</code>, <code>container_timeout_s</code></td>
+<td>see <code>DockerSettings</code></td>
+<td>Docker backend only</td>
+</tr>
+</tbody>
+</table>
+<p>Consumers: <code>executor._score_in_sandbox()</code> right after an EXEC task is
+generated, <code>python main.py sandbox score|check|build</code>, and
+<code>sandbox/scoring.py</code> -&gt; <code>require_enabled()</code>, <code>run_self_test()</code>, <code>run_programs()</code>.</p>
+<h2 id="configsreferencesyaml"><code>configs/references/*.yaml</code><a class="headerlink" href="#configsreferencesyaml" title="Permanent link">&para;</a></h2>
+<p>Published scores for <code>python main.py report reference &lt;job&gt; --reference &lt;id&gt; [--as &lt;model&gt;]</code>.
+<code>load_reference()</code> accepts an id or a path. Keys read by
+<code>reports/reference_report.py</code>: <code>id</code>, <code>title</code>, <code>source</code>, <code>url</code>, <code>verified</code>,
+<code>model_kind</code>, <code>suite</code> (the reproduction suite; shot counts are compared against
+it), <code>notes</code>, <code>benchmarks</code> and <code>models</code>:</p>
+<div class="highlight"><pre><span></span><code><span class="nt">benchmarks</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">MMLU-Pro</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">setting</span><span class="p">:</span><span class="w"> </span><span class="s">"thinking,</span><span class="nv"> </span><span class="s">0-shot</span><span class="nv"> </span><span class="s">(card</span><span class="nv"> </span><span class="s">MC</span><span class="nv"> </span><span class="s">format)"</span><span class="p p-Indicator">,</span>
+<span class="nt">             evalkit</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[{</span><span class="nt">entry</span><span class="p">:</span><span class="w"> </span><span class="nv">evalkit_q35_mmlu_pro</span><span class="p p-Indicator">,</span><span class="nt"> metric</span><span class="p">:</span><span class="w"> </span><span class="nv">acc</span><span class="p p-Indicator">,</span><span class="nt"> filter</span><span class="p">:</span><span class="w"> </span><span class="nv">none</span><span class="p p-Indicator">}]}</span>
+<span class="w">  </span><span class="nt">GPQA Diamond</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">setting</span><span class="p">:</span><span class="w"> </span><span class="s">"thinking"</span><span class="p p-Indicator">,</span><span class="nt"> evalkit</span><span class="p">:</span><span class="w"> </span><span class="nv">null</span><span class="p p-Indicator">,</span><span class="nt"> why</span><span class="p">:</span><span class="w"> </span><span class="s">"gated</span><span class="nv"> </span><span class="s">data</span><span class="nv"> </span><span class="s">..."</span><span class="p p-Indicator">}</span>
+<span class="nt">models</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">Qwen3.5-4B</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">MMLU-Pro</span><span class="p">:</span><span class="w"> </span><span class="nv">79.1</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">...</span><span class="p p-Indicator">}</span>
+</code></pre></div>
+<p><code>measure()</code> takes every metric row of the suite entry <code>entry</code> with that
+<code>metric</code>/<code>filter</code> and averages them weighted by <code>n_evaluated</code>.
+<code>match_model()</code> picks the <code>models</code> key from <code>--as</code>, or from the last path part
+of <code>served_model_name</code>, <code>model_path</code> or <code>name</code> (case-insensitive). There is no
+schema check: a missing key fails with a <code>KeyError</code>. <code>tests/test_references.py</code>
+checks every shipped reference against its suite.</p>
+<h2 id="environment-variables">Environment variables<a class="headerlink" href="#environment-variables" title="Permanent link">&para;</a></h2>
+<p>Set by <code>paths.apply_offline_env()</code> (<code>paths.py</code>), called by <code>cli.main()</code> for every
+command except <code>dev registry</code> and <code>dev tokenizers</code>, and again by
+<code>offline.install()</code>. A variable that is <strong>already set</strong> in the environment is
+kept (only <code>force=True</code> overwrites).</p>
+<table>
+<thead>
+<tr>
+<th>Variable</th>
+<th>Value</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>HF_HOME</code></td>
+<td><code>outputs/.tmp/&lt;pid&gt;/hf</code></td>
+<td>Hub scratch; deleted at exit</td>
+</tr>
+<tr>
+<td><code>HF_DATASETS_CACHE</code></td>
+<td><code>outputs/.tmp/&lt;pid&gt;/hf/datasets</code></td>
+<td>no persistent dataset cache</td>
+</tr>
+<tr>
+<td><code>HF_HUB_OFFLINE</code>, <code>HF_DATASETS_OFFLINE</code>, <code>TRANSFORMERS_OFFLINE</code></td>
+<td><code>1</code></td>
+<td>never download at run time</td>
+</tr>
+<tr>
+<td><code>HF_HUB_DISABLE_TELEMETRY</code></td>
+<td><code>1</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>NLTK_DATA</code></td>
+<td><code>data/nltk_data</code></td>
+<td>IFEval and other metrics</td>
+</tr>
+<tr>
+<td><code>DISABLE_MULTIPROC</code></td>
+<td><code>1</code></td>
+<td>lm-eval bootstrap would open <code>cpu_count()</code> processes on Windows</td>
+</tr>
+<tr>
+<td><code>LM_EVAL_LOCAL_FILES_DIR</code></td>
+<td><code>data/raw/ruler</code></td>
+<td>read by evalkit's patch in <code>lm_eval/tasks/ruler/qa_utils.py</code></td>
+</tr>
+</tbody>
+</table>
+<p>For <code>dev registry</code> / <code>dev tokenizers</code> only <code>HF_HOME</code> is set (online, scratch).
+A profile's <code>api_key_env</code> names another variable that is read at request time
+and never written to files.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.sections", "navigation.indexes", "navigation.top", "search.highlight", "content.code.copy"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>

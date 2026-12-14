@@ -1,0 +1,22 @@
+# TEMPLATE for a real vLLM deployment: copy to configs/models/<your-model>.yaml
+# and fill in the values. Start vLLM with e.g.
+#   vllm serve Qwen/Qwen3-8B --host 0.0.0.0 --max-logprobs 20
+# (log-likelihood tasks need the completions endpoint with echo + logprobs).
+name: vllm-example
+description: Example two-replica vLLM deployment (edit before use)
+backend: vllm
+endpoint: completions          # completions: LL + PPL + GEN;  chat: GEN only
+served_model_name: Qwen/Qwen3-8B
+base_urls:                     # one per replica; requests are spread over them
+  - http://10.0.0.5:8000/v1
+  - http://10.0.0.6:8000/v1
+# tokenizer: omitted -> data/tokenizers/Qwen/Qwen3-8B (looked up from served_model_name)
+max_concurrent_per_replica: 8
+timeout_s: 300
+retry: {max_retries: 3}
+max_length: 32768
+max_gen_toks: 1024
+gen_kwargs: {temperature: 0.0}
+apply_chat_template: true      # instruct models: use the model's chat template
+system_instruction: null
+api_key_env: null              # e.g. VLLM_API_KEY if the server uses --api-key

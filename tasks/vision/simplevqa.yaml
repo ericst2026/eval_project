@@ -1,0 +1,25 @@
+# Vision-language, Qwen3.5 card (tasks/vision/utils.py): SimpleVQA (2,025, Chinese + English factual questions). Officially graded by an LLM judge;
+# match_proxy (gold answer contained in the final answer) is only an approximation.
+# Qwen3.5-4B card: 43.4 (LLM-judged; match_proxy is NOT comparable)
+task: evalkit_vl_simplevqa
+dataset_path: m-a-p/SimpleVQA
+custom_dataset: !function utils.load_simplevqa
+test_split: test
+output_type: generate_until
+doc_to_image: !function utils.images_of
+doc_to_text: !function utils.simplevqa_doc_to_text
+doc_to_target: answer
+process_results: !function utils.simplevqa_process_results
+metric_list:
+  - metric: match_proxy
+    aggregation: mean
+    higher_is_better: true
+  - metric: answer_found
+    aggregation: mean
+    higher_is_better: true
+generation_kwargs:
+  until: []
+  do_sample: false
+num_fewshot: 0
+metadata:
+  version: 1.0

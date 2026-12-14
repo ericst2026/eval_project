@@ -1,0 +1,7 @@
+{
+  "upstream": "https://github.com/EleutherAI/lm-evaluation-harness",
+  "tag": "v0.4.13",
+  "commit": "ddd67220430a2470529f25fd5c05a576ca1057a0",
+  "local_branch": "evalkit/main",
+  "note": "Recorded in every result. Update with tools when upgrading lm-eval."
+}

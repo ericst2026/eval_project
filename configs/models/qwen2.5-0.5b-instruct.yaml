@@ -1,0 +1,14 @@
+# Qwen2.5 0.5B Instruct (494M parameters), downloaded to data/models/Qwen/Qwen2.5-0.5B-Instruct/ (revision in data/models/INDEX.json).
+# Runs IN-PROCESS with backend hf: no server needed; on this PC's CPU.
+name: qwen2.5-0.5b-instruct
+description: Qwen2.5 0.5B Instruct, local safetensors (494M parameters)
+backend: hf
+model_path: ${DATA_DIR}/models/Qwen/Qwen2.5-0.5B-Instruct   # tokenizer + config are in the same folder
+device: auto                  # GPU if torch sees one, else CPU
+dtype: float32                # this CPU has no fast bfloat16; on a GPU use bfloat16
+batch_size: 8                 # documents per forward pass
+max_length: 32768             # the model's context window
+max_gen_toks: 1024
+gen_kwargs: {temperature: 0.0}
+apply_chat_template: true         # chat model: wrap prompts in its chat template
+system_instruction: null

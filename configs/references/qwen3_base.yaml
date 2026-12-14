@@ -1,0 +1,50 @@
+# Published scores: Qwen3 pre-trained BASE models (no chat template, few-shot prompts).
+# Values copied from the paper and checked against it on 2026-11-24
+# (https://arxiv.org/html/2505.09388, v1). Do not edit values; add a new file for a new source.
+id: qwen3_base
+title: Qwen3 Technical Report - pre-trained base models
+source: "Qwen3 Technical Report, arXiv:2505.09388 (v1), Section 3.3, Tables 3-8"
+url: https://arxiv.org/abs/2505.09388
+verified: "2026-11-24 against https://arxiv.org/html/2505.09388"
+model_kind: base            # evaluate with apply_chat_template: false, greedy
+suite: qwen3_base_report    # the evalkit suite that reproduces the settings below
+notes:
+  - "The paper: 'All models are evaluated using the same evaluation pipeline and the widely-used evaluation settings.' The pipeline, prompts and answer extraction are not published; evalkit uses lm-eval's tasks with the stated shot counts."
+  - "Qwen2.5 rows are the Qwen3 report's own re-run of Qwen2.5 base models (they differ from the Qwen2.5 report, e.g. Qwen2.5-7B MBPP 63.40 here vs 74.9 there: MBPP 3-shot here, 0-shot there)."
+benchmarks:
+  MMLU:      {setting: "5-shot", evalkit: [{entry: mmlu, metric: acc, filter: none}]}
+  MMLU-Redux: {setting: "5-shot", evalkit: [{entry: evalkit_mmlu_redux_v1, metric: acc, filter: none}]}
+  MMLU-Pro:  {setting: "5-shot, CoT", evalkit: [{entry: mmlu_pro, metric: exact_match, filter: custom-extract}],
+              note: "local data has the English subjects of TIGER-Lab/MMLU-Pro (lm-eval's 14 categories)"}
+  BBH:       {setting: "3-shot, CoT", evalkit: [{entry: bbh_cot_fewshot, metric: exact_match, filter: get-answer}]}
+  GSM8K:     {setting: "4-shot, CoT", evalkit: [{entry: evalkit_gsm8k_cot, metric: exact_match, filter: flexible-extract}],
+              note: "lm-eval gsm8k_cot (chain-of-thought exemplars), 4 shots, answers compared as numbers ($16.00 = 16)"}
+  MATH:      {setting: "4-shot, CoT", evalkit: [{entry: evalkit_minerva_math, metric: math_equiv, filter: none}],
+              note: "lm-eval minerva_math (4-shot); correct if math_verify OR the MATH string check accepts (text answers)"}
+  EvalPlus:  {setting: "0-shot; average of HumanEval, MBPP, HumanEval+, MBPP+", combine: mean,
+              evalkit: [{entry: humaneval, metric: pass@1, filter: create_test},
+                        {entry: evalkit_mbpp_plus_base, metric: pass@1, filter: none},
+                        {entry: humaneval_plus, metric: pass@1, filter: create_test},
+                        {entry: evalkit_mbpp_plus, metric: pass@1, filter: none}],
+              note: "EvalPlus parts (MBPP = the 378 MBPP+ problems on base tests); lm-eval prompts; code ends at a fence line / the model's end marker"}
+  MBPP:      {setting: "3-shot", evalkit: [{entry: mbpp, metric: pass@1, filter: none}]}
+  SuperGPQA: {setting: "5-shot, CoT", evalkit: [{entry: evalkit_supergpqa, metric: exact_match, filter: none}], note: "official SuperGPQA prompt and answer extraction"}
+  GPQA:      {setting: "5-shot, CoT", evalkit: null, why: "gated data (Idavidrein/gpqa): needs the owner's Hugging Face account to accept its terms"}
+  MultiPL-E: {setting: "0-shot", evalkit: null, why: "data downloaded (nuprl/MultiPL-E), but scoring runs code in ~18 languages; this machine has only Node.js, Perl and bash"}
+  CRUX-O:    {setting: "1-shot", evalkit: [{entry: evalkit_cruxeval_output_cot, metric: pass@1, filter: create_test}], note: "official CRUXEval CoT output prompt (one example) and scoring; greedy"}
+  MGSM:      {setting: "8-shot, CoT", evalkit: null, why: "multilingual: left out on request"}
+  MMMLU:     {setting: "5-shot", evalkit: null, why: "multilingual: left out on request"}
+  INCLUDE:   {setting: "5-shot", evalkit: null, why: "multilingual: left out on request"}
+models:
+  Qwen3-0.6B-Base:   {MMLU: 52.81, MMLU-Redux: 51.26, MMLU-Pro: 24.74, SuperGPQA: 15.03, BBH: 41.47, GPQA: 26.77, GSM8K: 59.59, MATH: 32.44, EvalPlus: 36.23, MultiPL-E: 24.58, MBPP: 36.60, CRUX-O: 27.00, MGSM: 30.99, MMMLU: 50.16, INCLUDE: 34.26}
+  Qwen3-1.7B-Base:   {MMLU: 62.63, MMLU-Redux: 61.66, MMLU-Pro: 36.76, SuperGPQA: 20.92, BBH: 54.47, GPQA: 28.28, GSM8K: 75.44, MATH: 43.50, EvalPlus: 52.70, MultiPL-E: 42.71, MBPP: 55.40, CRUX-O: 36.40, MGSM: 50.71, MMMLU: 63.27, INCLUDE: 45.57}
+  Qwen3-4B-Base:     {MMLU: 72.99, MMLU-Redux: 72.79, MMLU-Pro: 50.58, SuperGPQA: 28.43, BBH: 72.59, GPQA: 36.87, GSM8K: 87.79, MATH: 54.10, EvalPlus: 63.53, MultiPL-E: 53.13, MBPP: 67.00, CRUX-O: 55.00, MGSM: 67.74, MMMLU: 71.42, INCLUDE: 56.29}
+  Qwen3-8B-Base:     {MMLU: 76.89, MMLU-Redux: 76.17, MMLU-Pro: 56.73, SuperGPQA: 31.64, BBH: 78.40, GPQA: 44.44, GSM8K: 89.84, MATH: 60.80, EvalPlus: 67.65, MultiPL-E: 58.75, MBPP: 69.80, CRUX-O: 62.00, MGSM: 76.02, MMMLU: 75.72, INCLUDE: 59.40}
+  Qwen3-14B-Base:    {MMLU: 81.05, MMLU-Redux: 79.88, MMLU-Pro: 61.03, SuperGPQA: 34.27, BBH: 81.07, GPQA: 39.90, GSM8K: 92.49, MATH: 62.02, EvalPlus: 72.23, MultiPL-E: 61.69, MBPP: 73.40, CRUX-O: 68.60, MGSM: 79.20, MMMLU: 79.69, INCLUDE: 64.55}
+  Qwen3-30B-A3B-Base: {MMLU: 81.38, MMLU-Redux: 81.17, MMLU-Pro: 61.49, SuperGPQA: 35.72, BBH: 81.54, GPQA: 43.94, GSM8K: 91.81, MATH: 59.04, EvalPlus: 71.45, MultiPL-E: 66.53, MBPP: 74.40, CRUX-O: 67.20, MGSM: 79.11, MMMLU: 81.46, INCLUDE: 67.00}
+  Qwen3-32B-Base:    {MMLU: 83.61, MMLU-Redux: 83.41, MMLU-Pro: 65.54, SuperGPQA: 39.78, BBH: 87.38, GPQA: 49.49, GSM8K: 93.40, MATH: 61.62, EvalPlus: 72.05, MultiPL-E: 67.06, MBPP: 78.20, CRUX-O: 72.50, MGSM: 83.06, MMMLU: 83.83, INCLUDE: 67.87}
+  Qwen3-235B-A22B-Base: {MMLU: 87.81, MMLU-Redux: 87.40, MMLU-Pro: 68.18, SuperGPQA: 44.06, BBH: 88.87, GPQA: 47.47, GSM8K: 94.39, MATH: 71.84, EvalPlus: 77.60, MultiPL-E: 65.94, MBPP: 81.40, CRUX-O: 79.00, MGSM: 83.53, MMMLU: 86.70, INCLUDE: 73.46}
+  Qwen2.5-0.5B:      {MMLU: 47.50, MMLU-Redux: 45.10, MMLU-Pro: 15.69, SuperGPQA: 11.30, BBH: 20.30, GPQA: 24.75, GSM8K: 41.62, MATH: 19.48, EvalPlus: 31.85, MultiPL-E: 18.70, MBPP: 29.80, CRUX-O: 12.10, MGSM: 12.07, MMMLU: 31.53, INCLUDE: 24.74}
+  Qwen2.5-1.5B:      {MMLU: 60.90, MMLU-Redux: 58.46, MMLU-Pro: 28.53, SuperGPQA: 17.64, BBH: 45.10, GPQA: 24.24, GSM8K: 68.54, MATH: 35.00, EvalPlus: 44.80, MultiPL-E: 33.10, MBPP: 43.60, CRUX-O: 29.60, MGSM: 32.82, MMMLU: 60.27, INCLUDE: 39.55}
+  Qwen2.5-3B:        {MMLU: 65.62, MMLU-Redux: 63.68, MMLU-Pro: 34.61, SuperGPQA: 20.31, BBH: 56.30, GPQA: 26.26, GSM8K: 79.08, MATH: 42.64, EvalPlus: 46.28, MultiPL-E: 39.65, MBPP: 54.60, CRUX-O: 36.50, MGSM: 47.53, MMMLU: 65.55, INCLUDE: 45.90}
+  Qwen2.5-7B:        {MMLU: 74.16, MMLU-Redux: 71.06, MMLU-Pro: 45.00, SuperGPQA: 26.34, BBH: 70.40, GPQA: 36.36, GSM8K: 85.36, MATH: 49.80, EvalPlus: 62.18, MultiPL-E: 50.73, MBPP: 63.40, CRUX-O: 48.50, MGSM: 63.60, MMMLU: 71.34, INCLUDE: 53.98}

@@ -1,0 +1,20 @@
+# MMLU-Redux 2.0, ALL 5,700 questions with their ORIGINAL MMLU labels (evalkit custom task).
+# Same prompt and few-shot examples as evalkit_mmlu_redux (= lm-eval's mmlu). Each sample
+# record keeps error_type / correct_answer (doc_meta) and every option's log-likelihood,
+# so other definitions (label-verified subset, corrected labels, the 30 subjects of
+# version 1.0) can be scored from the same run's samples.jsonl without calling the model again.
+dataset_path: edinburgh-dawg/mmlu-redux-2.0
+test_split: test
+output_type: multiple_choice
+doc_to_text: "{{question.strip()}}\nA. {{choices[0]}}\nB. {{choices[1]}}\nC. {{choices[2]}}\nD. {{choices[3]}}\nAnswer:"
+doc_to_choice: ["A", "B", "C", "D"]
+doc_to_target: answer
+metric_list:
+  - metric: acc
+    aggregation: mean
+    higher_is_better: true
+  - metric: acc_norm
+    aggregation: mean
+    higher_is_better: true
+metadata:
+  version: 2.0

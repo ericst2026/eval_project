@@ -1,0 +1,24 @@
+# MMLU-Redux as in the paper that defines it (Gema et al. 2024, "Are We Done with MMLU?"):
+# version 1.0, 30 MMLU subjects x 100 re-annotated questions, of which only the questions
+# whose label was verified correct (error_type == ok) are scored. Same prompt and few-shot
+# examples as `mmlu` (lm-eval) and `evalkit_mmlu_redux`.
+# Why this version for published numbers (2026-11-24): on Qwen3-4B-Base, MMLU matched the
+# Qwen3 report to 0.03 points but evalkit_mmlu_redux (2.0, 57 subjects) gave 77.19 vs 72.79.
+# Scoring every definition from one run of all questions: 2.0 ok 77.19, 2.0 all 74.95,
+# 2.0 corrected labels 75.79, version 1.0 all 69.76, version 1.0 label-verified 73.01 (+-1.7).
+dataset_path: edinburgh-dawg/mmlu-redux
+test_split: test
+output_type: multiple_choice
+process_docs: !function utils.label_verified
+doc_to_text: "{{question.strip()}}\nA. {{choices[0]}}\nB. {{choices[1]}}\nC. {{choices[2]}}\nD. {{choices[3]}}\nAnswer:"
+doc_to_choice: ["A", "B", "C", "D"]
+doc_to_target: answer
+metric_list:
+  - metric: acc
+    aggregation: mean
+    higher_is_better: true
+  - metric: acc_norm
+    aggregation: mean
+    higher_is_better: true
+metadata:
+  version: 1.0

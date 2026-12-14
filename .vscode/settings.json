@@ -1,0 +1,21 @@
+{
+    // Interpreter: the system Python 3.12 (no .venv in this project).
+    "python.defaultInterpreterPath": "C:\\Users\\PUSH\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+    "python-envs.defaultEnvManager": "ms-python.python:system",
+    "python-envs.pythonProjects": [
+        {
+            "path": ".",
+            "envManager": "ms-python.python:system",
+            "packageManager": "ms-python.python:pip"
+        }
+    ],
+    "python.terminal.activateEnvironment": false,
+
+    // Code navigation (Pylance) for the two editable source trees.
+    "python.analysis.extraPaths": ["src", "lm-evaluation-harness"],
+
+    // Test Explorer: run the project's pytest suite.
+    "python.testing.pytestEnabled": true,
+    "python.testing.unittestEnabled": false,
+    "python.testing.pytestArgs": ["tests", "-m", "not docker"]
+}

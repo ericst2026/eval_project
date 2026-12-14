@@ -1,0 +1,43 @@
+# Published scores: Qwen3.5-4B (post-trained) model card, "Benchmark Results > Language".
+# Values copied from huggingface.co/Qwen/Qwen3.5-4B (read 2026-11-26; key values cross-checked
+# with an independent search result). Do not edit values; add a new file for a new source.
+# The card publishes NO prompts, shots, sampling or sample counts per benchmark. Qwen3.5 has no
+# technical report; the blog (qwen.ai/blog?id=qwen3.5) could not be read (JavaScript page).
+id: qwen35_card
+title: Qwen3.5-4B model card - language benchmarks
+source: "Hugging Face model card Qwen/Qwen3.5-4B, Benchmark Results > Language"
+url: https://huggingface.co/Qwen/Qwen3.5-4B
+verified: "2026-11-26 against https://huggingface.co/Qwen/Qwen3.5-4B"
+model_kind: instruct        # post-trained chat model; evaluated in thinking mode (the default)
+suite: qwen35_card
+notes:
+  - "Mode not stated on the card. Assumed THINKING: it is the model's default and the comparison columns are thinking models (Qwen3-Next-80B-A3B-Thinking, Qwen3-30B-A3B-Thinking-2507)."
+  - "Sampling: the card's recommended thinking-mode settings (temperature 1.0, top_p 0.95, top_k 20, presence_penalty 1.5); output 32,768 tokens, 81,920 for competition math and code (card: Best Practices 1-2)."
+  - "Prompts: the card's 'Standardize Output Format' advice (MC: JSON `answer` field; math: \\boxed{}) or the benchmark's official harness (SuperGPQA, LongBench v2, IFBench, LiveCodeBench). Results vary run to run: compare the mean of repeated runs."
+benchmarks:
+  MMLU-Pro:         {setting: "thinking, 0-shot (card MC format)", evalkit: [{entry: evalkit_q35_mmlu_pro, metric: acc, filter: none}]}
+  MMLU-Redux:       {setting: "thinking, 0-shot; version not stated", evalkit: [{entry: evalkit_q35_mmlu_redux, metric: acc, filter: none}],
+                     note: "MMLU-Redux 2.0, label-verified questions (57 subjects); version 1.0 is reported separately"}
+  C-Eval:           {setting: "thinking, 0-shot", evalkit: [{entry: evalkit_q35_ceval, metric: acc, filter: none}],
+                     note: "validation split (test answers are not public)"}
+  SuperGPQA:        {setting: "thinking, official 0-shot prompt", evalkit: [{entry: evalkit_q35_supergpqa, metric: acc, filter: none}]}
+  GPQA Diamond:     {setting: "thinking", evalkit: null, why: "gated data (Idavidrein/gpqa): needs the owner's Hugging Face account"}
+  IFEval:           {setting: "thinking; metric not stated", evalkit: [{entry: ifeval, metric: prompt_level_strict_acc, filter: none}],
+                     note: "prompt-level strict (the Qwen2.5 report's IFEval metric); the other three IFEval metrics are in the job"}
+  IFBench:          {setting: "thinking; metric not stated", evalkit: [{entry: evalkit_q35_ifbench, metric: prompt_level_strict_acc, filter: none}],
+                     note: "prompt-level strict; loose and instruction-level are in the job"}
+  MultiChallenge:   {setting: "LLM-judged", evalkit: null, why: "needs a separate judge model"}
+  AA-LCR:           {setting: "LLM-judged, ~100K-token documents", evalkit: null, why: "needs a separate judge model"}
+  LongBench v2:     {setting: "thinking, official 0-shot prompt, 120K-token truncation", evalkit: [{entry: evalkit_q35_longbench_v2, metric: acc, filter: none}]}
+  HMMT Feb 25:      {setting: "thinking, 81,920 tokens, avg@4", evalkit: [{entry: evalkit_q35_hmmt_feb25, metric: avg_at_n, filter: all}]}
+  HMMT Nov 25:      {setting: "thinking, 81,920 tokens, avg@4", evalkit: [{entry: evalkit_q35_hmmt_nov25, metric: avg_at_n, filter: all}]}
+  LiveCodeBench v6: {setting: "thinking, 81,920 tokens, official prompt and tests", evalkit: [{entry: evalkit_q35_livecodebench_v6, metric: pass@1, filter: create_test}],
+                     note: "problems 2025-02-01..2025-05-01 available in the v6 release (Feb-Apr, 131); the card's window is not stated"}
+  OJBench:          {setting: "competition code", evalkit: null, why: "needs an online-judge setup (C++ and Python with special judges)"}
+  BFCL-V4:          {setting: "agent", evalkit: null, why: "agent / tool-calling harness (includes web search)"}
+  TAU2-Bench:       {setting: "agent", evalkit: null, why: "tool environment plus an LLM user simulator"}
+  VITA-Bench:       {setting: "agent", evalkit: null, why: "agent environment"}
+  DeepPlanning:     {setting: "agent", evalkit: null, why: "agent environment"}
+models:
+  Qwen3.5-4B: {MMLU-Pro: 79.1, MMLU-Redux: 88.8, C-Eval: 85.1, SuperGPQA: 52.9, GPQA Diamond: 76.2, IFEval: 89.8, IFBench: 59.2, MultiChallenge: 49.0, AA-LCR: 57.0, LongBench v2: 50.0, HMMT Feb 25: 74.0, HMMT Nov 25: 76.8, LiveCodeBench v6: 55.8, OJBench: 24.1, BFCL-V4: 50.3, TAU2-Bench: 79.9, VITA-Bench: 22.0, DeepPlanning: 17.6}
+  Qwen3.5-9B: {MMLU-Pro: 82.5, MMLU-Redux: 91.1, C-Eval: 88.2, SuperGPQA: 58.2, GPQA Diamond: 81.7, IFEval: 91.5, IFBench: 64.5, MultiChallenge: 54.5, AA-LCR: 63.0, LongBench v2: 55.2, HMMT Feb 25: 83.2, HMMT Nov 25: 82.9, LiveCodeBench v6: 65.6, OJBench: 29.2, BFCL-V4: 66.1, TAU2-Bench: 79.1, VITA-Bench: 29.8, DeepPlanning: 18.0}

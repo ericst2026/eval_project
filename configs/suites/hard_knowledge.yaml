@@ -1,0 +1,10 @@
+name: hard_knowledge
+description: Graduate-level knowledge
+priority: 2
+# GPQA needs gated data (Hugging Face login + accepting its terms) that is not in data/.
+# Delete this line after copying Idavidrein/gpqa into data/hf/ to include it.
+exclude: ["*gpqa*"]
+tasks:
+  - mmlu_pro                 # GEN CoT, 5-shot, 14 subjects
+  - gpqa_main_zeroshot       # LL, needs gated GPQA data
+  - gpqa_diamond_zeroshot    # LL, needs gated GPQA data

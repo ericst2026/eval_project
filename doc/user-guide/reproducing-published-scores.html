@@ -1,0 +1,3050 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Offline LLM evaluation platform built on lm-evaluation-harness">
+      
+      
+      
+      
+        <link rel="prev" href="generation-parameters.html">
+      
+      
+        <link rel="next" href="backends.html">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.1">
+    
+    
+      
+        <title>Reproducing published scores - evalkit - offline LLM evaluation</title>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+        <script src="../assets/vendor/iframe-worker-shim.js"></script>
+      
+    
+    
+      
+    
+    
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#reproducing-published-scores" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../index.html" title="evalkit - offline LLM evaluation" class="md-header__button md-logo" aria-label="evalkit - offline LLM evaluation" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            evalkit - offline LLM evaluation
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Reproducing published scores
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../index.html" title="evalkit - offline LLM evaluation" class="md-nav__button md-logo" aria-label="evalkit - offline LLM evaluation" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    evalkit - offline LLM evaluation
+  </label>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../index.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    User guide
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    User guide
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="installation.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Installation (offline)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="docker.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Running in Docker
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="quickstart.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Quickstart
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="your-own-model.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Evaluate your own model
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="concepts.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Concepts
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="model-profiles.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Model profiles
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="generation-parameters.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Models and generation parameters
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reproducing published scores
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="reproducing-published-scores.html" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reproducing published scores
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#which-published-numbers-to-use" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Which published numbers to use
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#settings-of-each-report-and-evalkits-reproduction-suites" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Settings of each report, and evalkit's reproduction suites
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-qwen35-4b-model-card-qwen35_card" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The Qwen3.5-4B model card (qwen35_card)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#running-a-reproduction" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Running a reproduction
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#how-many-documents-are-enough" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        How many documents are enough?
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="How many documents are enough?">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#mmlu-redux-which-questions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        MMLU-Redux: which questions?
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#fixes-found-by-reproducing-qwen3-4b-base" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Fixes found by reproducing Qwen3-4B-Base
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#decoding-settings" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Decoding settings
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#repeated-runs" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Repeated runs
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#always-report" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Always report
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="backends.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Backends
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="suites.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Suites and benchmarks
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="benchmark-coverage.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Benchmark coverage
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="vision-language.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Vision-language evaluation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="running.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Running evaluations
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="partial-evaluation.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Partial evaluation and resume
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="results.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Results and storage
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="statistics.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Statistics
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="reports.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reports
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="code-execution.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Code execution
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="mt-bench.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    MT-Bench and judges
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="simpleqa.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    SimpleQA
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="datasets.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Datasets
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="troubleshooting.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Troubleshooting
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reference
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Reference
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reference/cli.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Commands
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../catalog/BENCHMARK_CATALOG.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Benchmark catalog
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../catalog/GENERATION_PARAMETERS.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Generation parameters per task
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../catalog/GENERATION_PARAMETERS_code_sampled.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Generation parameters (code_sampled)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../catalog/OFFLINE_AUDIT.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Offline audit
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Development
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Development
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_1" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../development/guide/index.html" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Developer handbook
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_4_1" id="__nav_4_1_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_1_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4_1">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Developer handbook
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../development/guide/configuration.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Configuration
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../development/guide/data-loading.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Loading datasets
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../development/guide/prompts.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Prompt construction
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../development/guide/model-invocation.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Model invocation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../development/guide/scoring.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Scoring against ground truth
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../development/guide/results-storage.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Result storage
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../development/guide/troubleshooting.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Troubleshooting evaluations
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../development/guide/lm-eval-harness.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Inside lm-evaluation-harness
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../development/guide/new-model.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    How to add a model
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../development/guide/new-dataset.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    How to add a dataset
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../development/guide/benchmark-types.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Building benchmarks by type
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../development/architecture.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Architecture
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../development/conventions.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Code conventions
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../development/testing.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Testing
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_5" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../development/extending/index.html" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Extending evalkit
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_4_5" id="__nav_4_5_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Extending evalkit
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../development/extending/benchmarks.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Add a benchmark
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../development/extending/qwen35-tasks.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Case study: Qwen3.5 card tasks
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../development/extending/backends.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Add a model backend
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../development/extending/storage.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Add a storage backend
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../development/extending/metrics.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Add a metric
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../development/extending/dataset-formats.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Add a dataset format
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../development/extending/custom-evaluations.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Judges and custom evaluations
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../development/LM_EVAL_CHANGES.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Changes to lm-eval
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../development/upgrading-lm-eval.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Upgrading lm-eval
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../development/offline-bundle.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Offline bundle
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../development/REQUIREMENTS.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Requirements
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../development/PROGRESS.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Project status
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#which-published-numbers-to-use" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Which published numbers to use
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#settings-of-each-report-and-evalkits-reproduction-suites" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Settings of each report, and evalkit's reproduction suites
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-qwen35-4b-model-card-qwen35_card" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The Qwen3.5-4B model card (qwen35_card)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#running-a-reproduction" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Running a reproduction
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#how-many-documents-are-enough" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        How many documents are enough?
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="How many documents are enough?">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#mmlu-redux-which-questions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        MMLU-Redux: which questions?
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#fixes-found-by-reproducing-qwen3-4b-base" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Fixes found by reproducing Qwen3-4B-Base
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#decoding-settings" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Decoding settings
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#repeated-runs" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Repeated runs
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#always-report" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Always report
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+
+<h1 id="reproducing-published-scores">Reproducing published scores<a class="headerlink" href="#reproducing-published-scores" title="Permanent link">&para;</a></h1>
+<p>Checking that evalkit reproduces a model developer's published numbers is the
+best test of the whole pipeline. This page says which numbers exist, how to
+reproduce their settings, and how to read the comparison.</p>
+<h2 id="which-published-numbers-to-use">Which published numbers to use<a class="headerlink" href="#which-published-numbers-to-use" title="Permanent link">&para;</a></h2>
+<p>The classic benchmarks (MMLU, GSM8K, MATH, BBH, HumanEval, MBPP) are published
+for <strong>base</strong> (pre-trained) models in the Qwen2.5 and Qwen3 technical reports.
+Qwen3.5's model cards report only harder sets (MMLU-Pro, MMLU-Redux, GPQA, ...)
+for thinking-mode chat models, with no pipeline details, so they are not a good
+reproduction target.</p>
+<p>The values are stored in <code>configs/references/</code>, copied from the papers and
+checked against them (2026-11-24):</p>
+<table>
+<thead>
+<tr>
+<th>Reference id</th>
+<th>Source</th>
+<th>Models</th>
+<th>Settings published?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>qwen3_base</code></td>
+<td>Qwen3 Technical Report (arXiv:2505.09388), Section 3.3, Tables 3-8</td>
+<td>Qwen3-0.6B ... 235B-A22B Base; the report's re-run of Qwen2.5-0.5B ... 7B</td>
+<td>shot counts and chain-of-thought per benchmark</td>
+</tr>
+<tr>
+<td><code>qwen25_base</code></td>
+<td>Qwen2.5 Technical Report (arXiv:2412.15115), Section 5.1, Tables 4-5</td>
+<td>Qwen2.5-0.5B, 1.5B, 3B, 7B</td>
+<td>shot counts</td>
+</tr>
+<tr>
+<td><code>qwen25_instruct</code></td>
+<td>Qwen2.5 Technical Report, Section 5.2, Tables 8-10</td>
+<td>Qwen2.5-0.5B ... 7B-Instruct</td>
+<td><strong>none</strong> (only "IFEval strict-prompt")</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Example values (Qwen3 report, base models):</strong></p>
+<table>
+<thead>
+<tr>
+<th>Model</th>
+<th style="text-align: right;">MMLU</th>
+<th style="text-align: right;">GSM8K</th>
+<th style="text-align: right;">MATH</th>
+<th style="text-align: right;">BBH</th>
+<th style="text-align: right;">MBPP</th>
+<th style="text-align: right;">EvalPlus</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Qwen3-0.6B-Base</td>
+<td style="text-align: right;">52.81</td>
+<td style="text-align: right;">59.59</td>
+<td style="text-align: right;">32.44</td>
+<td style="text-align: right;">41.47</td>
+<td style="text-align: right;">36.60</td>
+<td style="text-align: right;">36.23</td>
+</tr>
+<tr>
+<td>Qwen3-1.7B-Base</td>
+<td style="text-align: right;">62.63</td>
+<td style="text-align: right;">75.44</td>
+<td style="text-align: right;">43.50</td>
+<td style="text-align: right;">54.47</td>
+<td style="text-align: right;">55.40</td>
+<td style="text-align: right;">52.70</td>
+</tr>
+<tr>
+<td>Qwen3-4B-Base</td>
+<td style="text-align: right;">72.99</td>
+<td style="text-align: right;">87.79</td>
+<td style="text-align: right;">54.10</td>
+<td style="text-align: right;">72.59</td>
+<td style="text-align: right;">67.00</td>
+<td style="text-align: right;">63.53</td>
+</tr>
+<tr>
+<td>Qwen3-8B-Base</td>
+<td style="text-align: right;">76.89</td>
+<td style="text-align: right;">89.84</td>
+<td style="text-align: right;">60.80</td>
+<td style="text-align: right;">78.40</td>
+<td style="text-align: right;">69.80</td>
+<td style="text-align: right;">67.65</td>
+</tr>
+</tbody>
+</table>
+<p>All 15 benchmarks and 12 models are in <code>configs/references/qwen3_base.yaml</code>.</p>
+<h2 id="settings-of-each-report-and-evalkits-reproduction-suites">Settings of each report, and evalkit's reproduction suites<a class="headerlink" href="#settings-of-each-report-and-evalkits-reproduction-suites" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Benchmark</th>
+<th>Qwen3 report (<code>qwen3_base_report</code>)</th>
+<th>Qwen2.5 report (<code>qwen25_base_report</code>)</th>
+<th>evalkit task</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>MMLU</td>
+<td>5-shot</td>
+<td>5-shot</td>
+<td><code>mmlu</code> (acc)</td>
+</tr>
+<tr>
+<td>MMLU-Redux</td>
+<td>5-shot</td>
+<td>5-shot</td>
+<td><code>evalkit_mmlu_redux_v1</code> (acc): version 1.0, 30 subjects, label-verified questions (<a href="#mmlu-redux-which-questions">why</a>)</td>
+</tr>
+<tr>
+<td>MMLU-Pro</td>
+<td>5-shot, CoT</td>
+<td>5-shot</td>
+<td><code>mmlu_pro</code> (CoT, exact_match)</td>
+</tr>
+<tr>
+<td>BBH</td>
+<td>3-shot, CoT</td>
+<td>3-shot</td>
+<td><code>bbh_cot_fewshot</code>, stop <code>Q:</code> instead of <code>Q</code>, 2,048 tokens (<a href="#fixes-found-by-reproducing-qwen3-4b-base">why</a>)</td>
+</tr>
+<tr>
+<td>GSM8K</td>
+<td>4-shot, CoT</td>
+<td>4-shot</td>
+<td><code>evalkit_gsm8k_cot</code> (answers compared as numbers) / <code>gsm8k</code> (flexible-extract)</td>
+</tr>
+<tr>
+<td>MATH</td>
+<td>4-shot, CoT</td>
+<td>4-shot</td>
+<td><code>evalkit_minerva_math</code> (math_equiv) / <code>minerva_math</code> (math_verify)</td>
+</tr>
+<tr>
+<td>MBPP</td>
+<td><strong>3-shot</strong> ("MBPP-3shot")</td>
+<td><strong>0-shot</strong> (EvalPlus)</td>
+<td><code>mbpp</code> / <code>evalkit_mbpp_plus_base</code></td>
+</tr>
+<tr>
+<td>EvalPlus</td>
+<td>0-shot, mean of HumanEval, MBPP, HumanEval+, MBPP+</td>
+<td>-</td>
+<td>mean of <code>humaneval</code>, <code>humaneval_plus</code>, <code>evalkit_mbpp_plus_base</code> (378 problems, base tests), <code>evalkit_mbpp_plus</code> (plus tests)</td>
+</tr>
+<tr>
+<td>HumanEval / HumanEval+ / MBPP / MBPP+</td>
+<td>(in EvalPlus)</td>
+<td>0-shot</td>
+<td><code>humaneval</code>, <code>humaneval_plus</code>, <code>evalkit_mbpp_plus_base</code>, <code>evalkit_mbpp_plus</code></td>
+</tr>
+<tr>
+<td>ARC-C / TruthfulQA / Winogrande / HellaSwag</td>
+<td>-</td>
+<td>25 / 0 / 5 / 10-shot</td>
+<td><code>arc_challenge</code>, <code>truthfulqa_mc2</code>, <code>winogrande</code>, <code>hellaswag</code></td>
+</tr>
+</tbody>
+</table>
+<p>Also in <code>qwen3_base_report</code>: CRUX-O (<code>evalkit_cruxeval_output_cot</code>, official CoT prompt
+and assert check), CRUX-I (<code>evalkit_cruxeval_input_cot</code>, no published value) and SuperGPQA
+(<code>evalkit_supergpqa</code>, official 5-shot prompt and extraction).
+Not reproducible here: GPQA (gated data), MultiPL-E (needs other languages' runtimes),
+TheoremQA (not in lm-eval v0.4.13), MGSM, MMMLU, INCLUDE (multilingual: left out).
+The report then says so instead of showing a number.</p>
+<h2 id="the-qwen35-4b-model-card-qwen35_card">The Qwen3.5-4B model card (<code>qwen35_card</code>)<a class="headerlink" href="#the-qwen35-4b-model-card-qwen35_card" title="Permanent link">&para;</a></h2>
+<p>The card publishes scores but no prompts, shots or sampling per benchmark. evalkit's tasks
+(<code>tasks/qwen35/</code>) run the post-trained model in <strong>thinking mode</strong> with the card's sampling
+(profile <code>qwen3.5-4b-thinking</code>) and use either the card's "Standardize Output Format" advice
+(multiple choice: JSON <code>answer</code> field; math: <code>\boxed{}</code>) or the benchmark's official harness:</p>
+<table>
+<thead>
+<tr>
+<th>Card benchmark</th>
+<th>evalkit task</th>
+<th>Prompt / scoring</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>MMLU-Pro, MMLU-Redux, C-Eval</td>
+<td><code>evalkit_q35_mmlu_pro</code>, <code>evalkit_q35_mmlu_redux</code> (2.0; <code>_v1</code> = 1.0), <code>evalkit_q35_ceval</code> (validation split)</td>
+<td>card MC format</td>
+</tr>
+<tr>
+<td>SuperGPQA</td>
+<td><code>evalkit_q35_supergpqa</code></td>
+<td>official 0-shot prompt and extraction</td>
+</tr>
+<tr>
+<td>IFEval, IFBench</td>
+<td><code>ifeval</code>, <code>evalkit_q35_ifbench</code></td>
+<td>official checkers (prompt-level strict)</td>
+</tr>
+<tr>
+<td>LongBench v2</td>
+<td><code>evalkit_q35_longbench_v2</code></td>
+<td>official prompt, 120K-token middle truncation, official extraction</td>
+</tr>
+<tr>
+<td>HMMT Feb 25 / Nov 25</td>
+<td><code>evalkit_q35_hmmt_feb25</code>, <code>_nov25</code></td>
+<td>card math format, avg@4, 81,920 tokens</td>
+</tr>
+<tr>
+<td>LiveCodeBench v6</td>
+<td><code>evalkit_q35_livecodebench_v6</code></td>
+<td>official prompt, code extraction and test grading (ported), 81,920 tokens</td>
+</tr>
+</tbody>
+</table>
+<p>Suite <code>qwen35_card</code> runs every question; <code>qwen35_card_sized</code> samples the large sets
+(MMLU-Pro 1,000, MMLU-Redux 600 + 400, C-Eval 700, SuperGPQA 1,000) and runs the rest in
+full. Even so, one sized run takes <strong>about 13 hours</strong> on one vLLM server (thinking answers are
+long: LongBench v2 4.6 h, HMMT 3.8 h, LiveCodeBench 1.9 h). Result of the first run, the
+causes found and the fixes: <code>outputs/reports/qwen3.5-4b_findings.md</code> (all 10 runnable
+benchmarks consistent with the card).</p>
+<p>How these tasks were built, file by file, including the evalkit changes they needed:
+<a href="../development/extending/qwen35-tasks.html">Case study: the Qwen3.5 model-card tasks</a>.</p>
+<p>Things to know when reading Qwen3.5 results:</p>
+<ul>
+<li><strong>Unfinished thinking</strong>: answers whose thinking reaches the token limit are empty and count as
+  wrong; the run log names the count per task. IFBench loses ~14% this way, mostly on
+  word-level constraints the model checks word by word.</li>
+<li><strong>Backspace for <code>\b</code></strong>: the model sometimes writes the control character U+0008 instead of
+  <code>\b</code>, so <code>\boxed{C}</code> arrives as <code>&lt;U+0008&gt;oxed{C}</code>; the qwen35 extractors repair it.</li>
+</ul>
+<p>The same model gets different scores in the two reports: the Qwen3 report gives
+Qwen2.5-7B <strong>MBPP 63.40</strong> (3-shot), the Qwen2.5 report <strong>74.9</strong> (0-shot).
+<strong>Compare only with the report whose settings you reproduce.</strong></p>
+<h2 id="running-a-reproduction">Running a reproduction<a class="headerlink" href="#running-a-reproduction" title="Permanent link">&para;</a></h2>
+<p>Base models need a profile <strong>without</strong> chat template, with greedy decoding:
+<code>configs/models/qwen3-base-example.yaml</code> (vLLM; serve e.g.
+<code>Qwen/Qwen3-4B-Base</code>) or the local <code>qwen2.5-0.5b</code> (in-process, CPU).</p>
+<div class="highlight"><pre><span></span><code>python<span class="w"> </span>main.py<span class="w"> </span>run<span class="w"> </span>--model<span class="w"> </span>qwen3-base-example<span class="w"> </span>--suite<span class="w"> </span>qwen3_base_report
+python<span class="w"> </span>main.py<span class="w"> </span>report<span class="w"> </span>reference<span class="w"> </span>&lt;job<span class="w"> </span>id&gt;<span class="w"> </span>--reference<span class="w"> </span>qwen3_base<span class="w">          </span><span class="c1"># model matched from the served name</span>
+python<span class="w"> </span>main.py<span class="w"> </span>report<span class="w"> </span>reference<span class="w"> </span>&lt;job<span class="w"> </span>id&gt;<span class="w"> </span>--reference<span class="w"> </span>qwen3_base<span class="w"> </span>--as<span class="w"> </span>Qwen3-4B-Base
+</code></pre></div>
+<p>The report lists, per benchmark: published value, measured value with 95%
+interval, difference, the report's setting and a verdict:</p>
+<table>
+<thead>
+<tr>
+<th>Verdict</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>consistent</td>
+<td>the published value lies inside the measured 95% interval</td>
+</tr>
+<tr>
+<td>differs</td>
+<td>outside it: a real difference, not noise of this run</td>
+</tr>
+<tr>
+<td>too few samples (n&lt;30)</td>
+<td>the interval is too unreliable for a verdict (use a larger <code>--limit</code> or a full run)</td>
+</tr>
+<tr>
+<td>not run / not reproducible</td>
+<td>no result in this job / evalkit cannot run this benchmark (reason given)</td>
+</tr>
+</tbody>
+</table>
+<p>It warns when the job used a chat template for a base-model reference (or the
+reverse), or a different suite than the reproduction suite.</p>
+<p><strong>Expect some "differs".</strong> The reports state shot counts but not their prompts,
+answer extraction or decoding; lm-eval's prompts differ. Differences of a few
+points on large benchmarks (MMLU, GSM8K) point to such pipeline differences;
+large gaps (10+ points) or many "differs" point to a setup problem (wrong model,
+chat template on a base model, quantization, truncated answers).</p>
+<h2 id="how-many-documents-are-enough">How many documents are enough?<a class="headerlink" href="#how-many-documents-are-enough" title="Permanent link">&para;</a></h2>
+<p>What decides how precise a score is, is the <strong>number</strong> of evaluated documents,
+not the percentage of the benchmark. For an accuracy near 50% the 95% interval is
+about ±98/√n points:</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: right;">Documents per benchmark</th>
+<th style="text-align: right;">95% interval</th>
+<th>Finds</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">50</td>
+<td style="text-align: right;">±14</td>
+<td>only gross errors (a broken pipeline: 0% or chance level)</td>
+</tr>
+<tr>
+<td style="text-align: right;">100</td>
+<td style="text-align: right;">±10</td>
+<td>setup errors (wrong template, wrong shots)</td>
+</tr>
+<tr>
+<td style="text-align: right;">230</td>
+<td style="text-align: right;">±6.5</td>
+<td>most real discrepancies</td>
+</tr>
+<tr>
+<td style="text-align: right;">400</td>
+<td style="text-align: right;">±5</td>
+<td>differences of ~5 points</td>
+</tr>
+<tr>
+<td style="text-align: right;">1,000+</td>
+<td style="text-align: right;">±3</td>
+<td>small pipeline differences</td>
+</tr>
+</tbody>
+</table>
+<p>A single <code>--limit</code> is applied per leaf task, so MMLU (57 subjects) gets 57 times
+the documents of GSM8K. Give each benchmark its own size with a suite entry
+<code>limit</code> instead. <code>qwen25_base_report_1h</code> does this for a 0.5B model on a CPU
+(about 80 minutes measured on this PC). With 12 benchmarks, about one "differs"
+can appear by chance even when everything is right: recheck a single
+"differs" with a larger sample before looking for a cause.</p>
+<p><strong>First comparison (2026-11-24, Qwen2.5-0.5B, <code>qwen25_base_report_1h</code>).</strong>
+7 benchmarks consistent. The 5 that differed had three causes, all evalkit
+problems, not the model: HumanEval+ (numpy blocked by the code sandbox), 0-shot
+MBPP / MBPP+ (answers not cut at the model's own end marker), and a too-small
+HellaSwag sample (50 documents, +13.9 points, 2 standard errors). MMLU-Redux
+also used a faulty prompt (still "consistent" by chance). All are fixed; see
+<a href="troubleshooting.html">Troubleshooting</a>.</p>
+<h3 id="mmlu-redux-which-questions">MMLU-Redux: which questions?<a class="headerlink" href="#mmlu-redux-which-questions" title="Permanent link">&para;</a></h3>
+<p>The reports cite MMLU-Redux (Gema et al. 2024) without saying which version or
+which questions. It exists as version 1.0 (30 subjects, 3,000 questions) and 2.0
+(57 subjects, 5,700), each question annotated as <code>ok</code> or with an error type
+(wrong label, no correct answer, ...). On Qwen3-4B-Base (vLLM, 2026-11-24),
+with the prompt that reproduces MMLU to 0.03 points, every definition was scored
+from one run over all questions:</p>
+<table>
+<thead>
+<tr>
+<th>Definition</th>
+<th style="text-align: right;">Questions</th>
+<th style="text-align: right;">Score (published 72.79)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2.0, label-verified (<code>evalkit_mmlu_redux</code>, lm-eval's choice)</td>
+<td style="text-align: right;">5,330</td>
+<td style="text-align: right;">77.19</td>
+</tr>
+<tr>
+<td>2.0, all, original labels (<code>evalkit_mmlu_redux_all</code>)</td>
+<td style="text-align: right;">5,700</td>
+<td style="text-align: right;">74.95</td>
+</tr>
+<tr>
+<td>2.0, all, corrected labels</td>
+<td style="text-align: right;">5,700</td>
+<td style="text-align: right;">75.79</td>
+</tr>
+<tr>
+<td>1.0, all, original labels</td>
+<td style="text-align: right;">2,960</td>
+<td style="text-align: right;">69.76</td>
+</tr>
+<tr>
+<td><strong>1.0, label-verified (<code>evalkit_mmlu_redux_v1</code>)</strong></td>
+<td style="text-align: right;">2,686</td>
+<td style="text-align: right;"><strong>73.01 ± 1.7</strong></td>
+</tr>
+</tbody>
+</table>
+<p>Only version 1.0 with the label-verified questions agrees, so the reproduction
+suites use <code>evalkit_mmlu_redux_v1</code>. Other suites keep <code>evalkit_mmlu_redux</code> (2.0,
+all 57 subjects), which is the better benchmark but not what the reports measured.</p>
+<h3 id="fixes-found-by-reproducing-qwen3-4b-base">Fixes found by reproducing Qwen3-4B-Base<a class="headerlink" href="#fixes-found-by-reproducing-qwen3-4b-base" title="Permanent link">&para;</a></h3>
+<p>Full runs of <code>qwen3_base_report</code> on Qwen3-4B-Base (2026-11-24) matched MMLU to
+0.03 points, MMLU-Pro, EvalPlus and MBPP, and differed on four benchmarks. Each
+difference had a pipeline cause, found in the stored samples:</p>
+<table>
+<thead>
+<tr>
+<th>Benchmark</th>
+<th>Cause</th>
+<th>Fix (reproduction suites)</th>
+<th>Effect on the same outputs</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>MMLU-Redux</td>
+<td>other question set (<a href="#mmlu-redux-which-questions">above</a>)</td>
+<td><code>evalkit_mmlu_redux_v1</code></td>
+<td>77.19 -&gt; 73.01 (published 72.79)</td>
+</tr>
+<tr>
+<td>GSM8K</td>
+<td>lm-eval compares strings: "$16.00" is scored wrong against "16" (2.4% of answers)</td>
+<td><code>evalkit_gsm8k_cot</code>: numbers compared as numbers</td>
+<td>85.29 -&gt; 87.72 (87.79)</td>
+</tr>
+<tr>
+<td>MATH</td>
+<td>math_verify cannot compare text answers ("Evelyn", "neither", "A")</td>
+<td><code>evalkit_minerva_math</code>, metric <code>math_equiv</code> = math_verify OR the MATH string check</td>
+<td>52.78 -&gt; 53.14 (54.10)</td>
+</tr>
+<tr>
+<td>BBH</td>
+<td>lm-eval's stop <code>"Q"</code> cuts any word with a capital Q; 1,024 tokens cut long traces (Dyck, word sorting)</td>
+<td>stop <code>"Q:"</code>, 2,048 tokens</td>
+<td>answers recovered, score within run-to-run noise (71.6 / 71.4; ~1.2 below, no pipeline cause left)</td>
+</tr>
+<tr>
+<td>EvalPlus</td>
+<td>lm-eval's <code>mbpp_plus</code> runs MBPP's 3 base asserts, never the plus tests; HumanEval answers ending in a code fence + prose; MBPP answers ending in <code>[BEGIN]</code></td>
+<td>parts <code>humaneval</code>, <code>humaneval_plus</code>, <code>evalkit_mbpp_plus_base</code>, <code>evalkit_mbpp_plus</code> (plus tests); stop at a fence line / <code>[BEGIN]</code></td>
+<td>59.21 -&gt; 64.93 (63.53)</td>
+</tr>
+</tbody>
+</table>
+<p>Details per round: <code>outputs/reports/qwen3-4b-base_findings.md</code>.</p>
+<h2 id="decoding-settings">Decoding settings<a class="headerlink" href="#decoding-settings" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Benchmark type</th>
+<th>What decides the score</th>
+<th>Decoding</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Multiple choice scored by likelihood (MMLU, ARC, HellaSwag, ...)</td>
+<td>which option gets the highest probability</td>
+<td>none: nothing is generated, temperature/top_p/top_k have no effect</td>
+</tr>
+<tr>
+<td>One generated answer per question (GSM8K, MATH, BBH, HumanEval/MBPP pass@1)</td>
+<td>the single answer</td>
+<td>greedy (temperature 0): deterministic</td>
+</tr>
+<tr>
+<td>Several answers per question (pass@k, AIME avg@k)</td>
+<td>many different answers</td>
+<td>sampling (temperature &gt; 0) is required; evalkit refuses greedy here</td>
+</tr>
+</tbody>
+</table>
+<p>What the developers report for their <strong>post-trained</strong> (chat) models, checked
+against the Qwen3 report (Section 4.6) and the Qwen3.5 model card:</p>
+<table>
+<thead>
+<tr>
+<th>Source</th>
+<th>Thinking mode</th>
+<th>Non-thinking mode</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Qwen3 report</td>
+<td>temperature 0.6, top_p 0.95, top_k 20</td>
+<td>temperature 0.7, top_p 0.8, top_k 20, presence_penalty 1.5</td>
+</tr>
+<tr>
+<td>Qwen3.5-4B model card</td>
+<td>temperature 1.0, top_p 0.95, top_k 20, presence_penalty 1.5</td>
+<td>temperature 0.7, top_p 0.8, top_k 20, presence_penalty 1.5</td>
+</tr>
+</tbody>
+</table>
+<p>The Qwen3 report also uses 32,768 output tokens (38,912 for AIME), averages AIME
+over 64 samples and GPQA-Diamond over 10. It does not mention min_p.</p>
+<p><strong>Recommended practice</strong> (and the shipped profiles):</p>
+<ul>
+<li>One decoding setting per model and mode, the same for every benchmark;
+  benchmarks differ in shots, output length, number of samples and answer
+  extraction, not in temperature.</li>
+<li>Give each model its <strong>developer-recommended</strong> setting (<code>qwen3.5-4b-card</code>,
+  <code>qwen3.5-4b-thinking</code>), and run the <strong>greedy control</strong> (<code>qwen3.5-4b</code>) as well,
+  which treats all models identically.</li>
+<li>With sampling, run each configuration 3-5 times and report mean ± SD.</li>
+</ul>
+<h2 id="repeated-runs">Repeated runs<a class="headerlink" href="#repeated-runs" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><span class="c1"># same questions (--seed), different samples (--sampling-seed) in each run</span>
+python<span class="w"> </span>main.py<span class="w"> </span>run<span class="w"> </span>--model<span class="w"> </span>qwen3.5-4b-card<span class="w"> </span>--suite<span class="w"> </span>core<span class="w"> </span>--limit<span class="w"> </span><span class="m">200</span><span class="w"> </span>--sample<span class="w"> </span>random<span class="w"> </span>--seed<span class="w"> </span><span class="m">1</span><span class="w"> </span>--sampling-seed<span class="w"> </span><span class="m">1</span>
+python<span class="w"> </span>main.py<span class="w"> </span>run<span class="w"> </span>--model<span class="w"> </span>qwen3.5-4b-card<span class="w"> </span>--suite<span class="w"> </span>core<span class="w"> </span>--limit<span class="w"> </span><span class="m">200</span><span class="w"> </span>--sample<span class="w"> </span>random<span class="w"> </span>--seed<span class="w"> </span><span class="m">1</span><span class="w"> </span>--sampling-seed<span class="w"> </span><span class="m">2</span>
+python<span class="w"> </span>main.py<span class="w"> </span>run<span class="w"> </span>--model<span class="w"> </span>qwen3.5-4b-card<span class="w"> </span>--suite<span class="w"> </span>core<span class="w"> </span>--limit<span class="w"> </span><span class="m">200</span><span class="w"> </span>--sample<span class="w"> </span>random<span class="w"> </span>--seed<span class="w"> </span><span class="m">1</span><span class="w"> </span>--sampling-seed<span class="w"> </span><span class="m">3</span>
+python<span class="w"> </span>main.py<span class="w"> </span>report<span class="w"> </span>runs<span class="w"> </span>&lt;job<span class="w"> </span><span class="m">1</span>&gt;<span class="w"> </span>&lt;job<span class="w"> </span><span class="m">2</span>&gt;<span class="w"> </span>&lt;job<span class="w"> </span><span class="m">3</span>&gt;
+</code></pre></div>
+<p><code>report runs</code> gives mean, standard deviation and range per suite entry, and
+refuses jobs whose model, settings, suite or subset differ. <strong>Sampled runs need
+different <code>--sampling-seed</code> values</strong>: the server returns the same sample for the
+same prompt and seed, so repeats with one seed would be identical copies;
+<code>report runs</code> refuses them. With greedy decoding
+the SD should be ~0; if not, the server is not deterministic.</p>
+<h2 id="always-report">Always report<a class="headerlink" href="#always-report" title="Permanent link">&para;</a></h2>
+<p>Model (exact name and revision), base or instruct, mode (thinking or not),
+chat template on/off, shots, decoding (temperature, top_p, top_k, penalties,
+max tokens, seed), number of samples, evalkit and lm-eval versions. evalkit
+stores all of these with every result.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.sections", "navigation.indexes", "navigation.top", "search.highlight", "content.code.copy"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>

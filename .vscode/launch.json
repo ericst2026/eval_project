@@ -1,0 +1,60 @@
+{
+    // Debug configurations: pick one in the Run and Debug view (Ctrl+Shift+D), then F5.
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "evalkit: main.py (type the arguments)",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "${workspaceFolder}/main.py",
+            "args": "${command:pickArgs}",
+            "cwd": "${workspaceFolder}",
+            "console": "integratedTerminal",
+            "justMyCode": true
+        },
+        {
+            "name": "evalkit: smoke run on the mock server",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "${workspaceFolder}/main.py",
+            "args": ["run", "--model", "mock", "--suite", "smoke", "--limit", "5", "--start-mock"],
+            "cwd": "${workspaceFolder}",
+            "console": "integratedTerminal",
+            "justMyCode": true
+        },
+        {
+            "name": "evalkit: run on a real model (asks model + suite)",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "${workspaceFolder}/main.py",
+            "args": ["run", "--model", "${input:model}", "--suite", "${input:suite}", "--limit", "${input:limit}"],
+            "cwd": "${workspaceFolder}",
+            "console": "integratedTerminal",
+            "justMyCode": true
+        },
+        {
+            "name": "Python: current file",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "${file}",
+            "cwd": "${workspaceFolder}",
+            "console": "integratedTerminal",
+            "justMyCode": true
+        },
+        {
+            "name": "pytest: current test file",
+            "type": "debugpy",
+            "request": "launch",
+            "module": "pytest",
+            "args": ["${file}", "-x", "-q", "-p", "no:cacheprovider"],
+            "cwd": "${workspaceFolder}",
+            "console": "integratedTerminal",
+            "justMyCode": true
+        }
+    ],
+    "inputs": [
+        {"id": "model", "type": "promptString", "description": "model profile (configs/models/<name>.yaml)", "default": "mock"},
+        {"id": "suite", "type": "promptString", "description": "suite (configs/suites/<name>.yaml)", "default": "smoke"},
+        {"id": "limit", "type": "promptString", "description": "documents per task (--limit)", "default": "5"}
+    ]
+}

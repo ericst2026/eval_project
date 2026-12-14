@@ -1,0 +1,13 @@
+# The example benchmarks that a CHAT or THINKING profile can run (generation only: chat
+# endpoints return no prompt logprobs, so the log-likelihood examples are left out).
+# Guide: doc/development/guide/benchmark-types.html
+#   python main.py run --model qwen3.5-4b-thinking --suite examples_chat --limit 5
+name: examples_chat
+description: Example benchmarks for chat / thinking models (tasks/examples, generation only)
+priority: 3
+tasks:
+  - {name: evalkit_example_arith_gen, num_fewshot: 0}
+  - {name: evalkit_example_qa, num_fewshot: 0}
+  - {name: evalkit_example_math_chat}
+  - {name: evalkit_example_ifeval}
+  - {name: evalkit_example_code_chat}

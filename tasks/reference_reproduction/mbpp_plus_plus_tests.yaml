@@ -1,0 +1,35 @@
+# MBPP+ with its PLUS tests (EvalPlus): lm-eval's `mbpp_plus` prompt and 378 problems, but
+# scored on the dataset's `test` field (the EvalPlus extra inputs, ~35x more tests per
+# problem) instead of the 3 original asserts. Why (2026-11-24): lm-eval's `mbpp_plus` only
+# overrides the prompt and inherits MBPP's target `test_list`, so it measures EvalPlus's
+# "MBPP" (base tests), not "MBPP+". EvalPlus = mean of humaneval, humaneval_plus,
+# mbpp_plus (= MBPP base tests) and this task (= MBPP+).
+# The 10 problems with `test_imports` (e.g. "import math") get them before the tests.
+# Answers stop at "[DONE]", "[END]", "[/BEGIN]", "[BEGIN]" or a fence (0-shot end markers, see mbpp_0shot.yaml).
+task: evalkit_mbpp_plus
+dataset_path: evalplus/mbppplus
+dataset_name: null
+unsafe_code: true
+output_type: generate_until
+test_split: test
+doc_to_text: "You are an expert Python programmer, and here is your task: {{prompt if prompt is defined else text}} Your code should pass these tests:\n\n{{test_list[0]}}\n{{test_list[1]}}\n{{test_list[2]}}\n[BEGIN]\n"
+doc_to_target: "{% if is_fewshot is defined %}{{code}}\n[DONE]{% else %}{% for line in test_imports %}{{line}}\n{% endfor %}{{test}}{% endif %}"
+target_delimiter: ""
+metric_list:
+  - metric: !function utils.pass_at_1
+    aggregation: mean
+    higher_is_better: true
+generation_kwargs:
+  until:
+    - "[DONE]"
+    - "[END]"
+    - "[/BEGIN]"
+    - "[BEGIN]"
+    - "```"
+  do_sample: false
+num_fewshot: 0
+fewshot_config:
+  sampler: first_n
+  samples: !function utils.list_fewshot_samples
+metadata:
+  version: 1.0

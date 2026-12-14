@@ -1,0 +1,41 @@
+# Qwen3.5-4B model card, "Vision Language" table: the benchmarks evalkit can run (tasks/vision/).
+# Profile: qwen3.5-4b-vl-thinking (thinking mode, card sampling, images via the chat endpoint).
+# Data: scripts/download_vision_benchmarks.py on a machine with internet, then copy into data/hf/.
+# Not comparable with the card (see each task's YAML header):
+#   * SimpleVQA and CharXiv: officially graded by an LLM judge; here a rule-based match_proxy.
+#   * ScreenSpot: the card reports ScreenSpot Pro.
+#   * MMBench: lmms-lab/MMBench holds the v1.0 dev questions, the card reports v1.1.
+# Not included yet: CC-OCR (four tracks with their own metrics, e.g. TEDS for tables) and
+# MMLongBench-Doc (PDF pages must be rendered to images; official answer extraction uses an LLM).
+name: vision_card
+description: Qwen3.5-4B model-card vision-language benchmarks (thinking mode, images)
+priority: 3
+tasks:
+  # STEM and Puzzle
+  - {name: evalkit_vl_mmmu}
+  - {name: evalkit_vl_mmmu_pro_standard}
+  - {name: evalkit_vl_mmmu_pro_vision}
+  - {name: evalkit_vl_mathvision}
+  - {name: evalkit_vl_mathvista}
+  # General VQA
+  - {name: evalkit_vl_mmbench_en_dev}
+  - {name: evalkit_vl_mmstar}
+  - {name: evalkit_vl_realworldqa}
+  - {name: evalkit_vl_hallusionbench}
+  - {name: evalkit_vl_simplevqa}
+  # Text recognition and documents
+  - {name: evalkit_vl_ocrbench}
+  - {name: evalkit_vl_charxiv_reasoning}
+  - {name: evalkit_vl_ai2d}
+  # Spatial intelligence
+  - {name: evalkit_vl_countbench}
+  - {name: evalkit_vl_embspatial}
+  - {name: evalkit_vl_refspatial}
+  - {name: evalkit_vl_erqa}
+  # Visual agent (grounding only)
+  - {name: evalkit_vl_screenspot}
+  # Tool calling (answered without tools)
+  - {name: evalkit_vl_vstar}
+  # Medical VQA
+  - {name: evalkit_vl_slake}
+  - {name: evalkit_vl_medxpertqa_mm}

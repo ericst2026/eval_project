@@ -1,0 +1,31 @@
+# EXAMPLE 7 - code, CHAT style, pass@1 (MBPP-instruct / LiveCodeBench style; chat and thinking models).
+# Guide: doc/development/guide/benchmark-types.html#7-code-chat-style
+# The prompt describes the function; the model answers in Markdown. The filter keeps only
+# the last ```python block; evalkit appends the tests and runs it in the sandbox.
+# metadata.chat_code: true tells evalkit this task reads code from a chat answer, so thinking
+# profiles may run it (completion-style code tasks are refused in thinking mode).
+task: evalkit_example_code_chat
+tag: [evalkit_examples]
+dataset_path: evalkit_example_code
+test_split: test
+unsafe_code: true
+output_type: generate_until
+doc_to_text: "{{text}}\nYour code must pass these tests:\n{{tests}}\nAnswer with the complete function in a ```python code block."
+doc_to_target: "{{tests}}"
+filter_list:
+  - name: extract_code
+    filter:
+      - function: custom
+        filter_fn: !function utils.build_chat_programs
+metric_list:
+  - metric: !function utils.pass_at_1
+    aggregation: mean
+    higher_is_better: true
+generation_kwargs:
+  until: []
+  do_sample: false
+  max_gen_toks: 1024
+num_fewshot: 0
+metadata:
+  version: 1.0
+  chat_code: true

@@ -1,0 +1,25 @@
+# Log-likelihood MMLU-Redux (evalkit custom task).
+# Why custom: lm-eval v0.4.13 only ships a GENERATIVE mmlu_redux. This task uses
+# lm-eval's MMLU prompt EXACTLY (same header line per subject, same question format,
+# same few-shot examples), so `evalkit_mmlu_redux` and `mmlu` are directly comparable.
+# Data: fxmarty/mmlu-redux-2.0-ok = MMLU questions whose labels were verified
+# correct (error_type == ok). It has no dev split, so the few-shot examples are the
+# first N questions of MMLU's dev split for the same subject (cais/mmlu, as `mmlu`),
+# never other test questions. Fixed 2026-11-24: before, the line breaks were lost
+# (question and options on one line), the header was missing and the examples were
+# taken from the test split.
+dataset_path: fxmarty/mmlu-redux-2.0-ok
+test_split: test
+output_type: multiple_choice
+doc_to_text: "{{question.strip()}}\nA. {{choices[0]}}\nB. {{choices[1]}}\nC. {{choices[2]}}\nD. {{choices[3]}}\nAnswer:"
+doc_to_choice: ["A", "B", "C", "D"]
+doc_to_target: answer
+metric_list:
+  - metric: acc
+    aggregation: mean
+    higher_is_better: true
+  - metric: acc_norm
+    aggregation: mean
+    higher_is_better: true
+metadata:
+  version: 2.0

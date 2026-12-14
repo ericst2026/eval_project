@@ -1,0 +1,24 @@
+# Vision-language, Qwen3.5 card (tasks/vision/utils.py): RealWorldQA (765): the question carries its own answer instruction; exact match of the final answer.
+# Qwen3.5-4B card: 79.5
+task: evalkit_vl_realworldqa
+dataset_path: xai-org/RealworldQA
+custom_dataset: !function utils.load_realworldqa
+test_split: test
+output_type: generate_until
+doc_to_image: !function utils.image_of
+doc_to_text: !function utils.realworldqa_doc_to_text
+doc_to_target: answer
+process_results: !function utils.realworldqa_process_results
+metric_list:
+  - metric: acc
+    aggregation: mean
+    higher_is_better: true
+  - metric: answer_found
+    aggregation: mean
+    higher_is_better: true
+generation_kwargs:
+  until: []
+  do_sample: false
+num_fewshot: 0
+metadata:
+  version: 1.0

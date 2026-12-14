@@ -1,0 +1,24 @@
+# Vision-language, Qwen3.5 card (tasks/vision/utils.py): MMStar (1,500): the question lists its options; the card's MC instruction is added.
+# Qwen3.5-4B card: 78.3
+task: evalkit_vl_mmstar
+dataset_path: Lin-Chen/MMStar
+custom_dataset: !function utils.load_mmstar
+test_split: test
+output_type: generate_until
+doc_to_image: !function utils.image_of
+doc_to_text: !function utils.mmstar_doc_to_text
+doc_to_target: answer
+process_results: !function utils.mmstar_process_results
+metric_list:
+  - metric: acc
+    aggregation: mean
+    higher_is_better: true
+  - metric: answer_found
+    aggregation: mean
+    higher_is_better: true
+generation_kwargs:
+  until: []
+  do_sample: false
+num_fewshot: 0
+metadata:
+  version: 1.0

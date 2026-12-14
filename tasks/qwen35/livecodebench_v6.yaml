@@ -1,0 +1,30 @@
+# LiveCodeBench v6 code generation, thinking mode, official prompt / extraction / grading (see
+# utils.py, lcb_harness.py). Problems with contest dates 2025-02-01 .. 2025-05-01 from
+# test6.jsonl (the v6 release ends in April 2025). pass@1, one answer per problem.
+# Qwen3.5 card: LiveCodeBench v6 55.8 (4B); window not stated on the card.
+task: evalkit_q35_livecodebench_v6
+dataset_path: livecodebench/code_generation_lite
+custom_dataset: !function utils.load_livecodebench_v6
+test_split: test
+unsafe_code: true
+output_type: generate_until
+description: "You are an expert Python programmer. You will be given a question (problem specification) and will generate a correct Python program that matches the specification and passes all tests."
+doc_to_text: !function utils.lcb_doc_to_text
+doc_to_target: ""
+target_delimiter: ""
+metric_list:
+  - metric: !function utils.pass_at_1
+    aggregation: mean
+    higher_is_better: true
+filter_list:
+  - name: create_test
+    filter:
+      - function: custom
+        filter_fn: !function utils.lcb_build_programs
+generation_kwargs:
+  until: []
+  do_sample: false
+num_fewshot: 0
+metadata:
+  version: 1.0
+  chat_code: true

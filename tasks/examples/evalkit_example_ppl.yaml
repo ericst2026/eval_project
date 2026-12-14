@@ -1,0 +1,21 @@
+# EXAMPLE 10 - perplexity of whole documents (language modelling; WikiText style).
+# Guide: doc/development/guide/benchmark-types.html#10-perplexity-of-whole-documents
+# loglikelihood_rolling scores every token of the document (in windows of the model's max
+# length). lm-eval counts words and bytes of doc_to_target itself. PPL request type:
+# completions endpoint with prompt logprobs.
+task: evalkit_example_ppl
+tag: [evalkit_examples]
+dataset_path: evalkit_example_ppl
+test_split: test
+output_type: loglikelihood_rolling
+doc_to_text: ""
+doc_to_target: "{{text}}"
+metric_list:
+  - metric: word_perplexity
+    higher_is_better: false
+  - metric: byte_perplexity
+    higher_is_better: false
+  - metric: bits_per_byte
+    higher_is_better: false
+metadata:
+  version: 1.0

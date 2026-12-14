@@ -1,0 +1,25 @@
+# MMLU-Redux 2.0 (57 subjects), label-verified questions (error_type ok), thinking-mode chat version: 0-shot, the card's
+# multiple-choice instruction, answer read from the final answer (tasks/qwen35/utils.py).
+# All subjects in one task (see utils.load_*): the field `subject` is kept in every record.
+task: evalkit_q35_mmlu_redux
+dataset_path: edinburgh-dawg/mmlu-redux-2.0
+custom_dataset: !function utils.load_mmlu_redux_2
+test_split: test
+process_docs: !function utils.process_mmlu_redux
+output_type: generate_until
+doc_to_text: !function utils.mc_doc_to_text
+doc_to_target: answer_letter
+process_results: !function utils.mc_process_results
+metric_list:
+  - metric: acc
+    aggregation: mean
+    higher_is_better: true
+  - metric: answer_found
+    aggregation: mean
+    higher_is_better: true
+generation_kwargs:
+  until: []
+  do_sample: false
+num_fewshot: 0
+metadata:
+  version: 1.0

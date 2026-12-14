@@ -1,0 +1,3184 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Offline LLM evaluation platform built on lm-evaluation-harness">
+      
+      
+      
+      
+        <link rel="prev" href="lm-eval-harness.html">
+      
+      
+        <link rel="next" href="new-dataset.html">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.1">
+    
+    
+      
+        <title>How to add a model - evalkit - offline LLM evaluation</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+        <script src="../../assets/vendor/iframe-worker-shim.js"></script>
+      
+    
+    
+      
+    
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#add-a-new-model" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../../index.html" title="evalkit - offline LLM evaluation" class="md-header__button md-logo" aria-label="evalkit - offline LLM evaluation" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            evalkit - offline LLM evaluation
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              How to add a model
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../../index.html" title="evalkit - offline LLM evaluation" class="md-nav__button md-logo" aria-label="evalkit - offline LLM evaluation" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    evalkit - offline LLM evaluation
+  </label>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../index.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    User guide
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    User guide
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/installation.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Installation (offline)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/docker.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Running in Docker
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/quickstart.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Quickstart
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/your-own-model.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Evaluate your own model
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/concepts.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Concepts
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/model-profiles.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Model profiles
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/generation-parameters.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Models and generation parameters
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/reproducing-published-scores.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reproducing published scores
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/backends.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Backends
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/suites.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Suites and benchmarks
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/benchmark-coverage.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Benchmark coverage
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/vision-language.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Vision-language evaluation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/running.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Running evaluations
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/partial-evaluation.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Partial evaluation and resume
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/results.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Results and storage
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/statistics.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Statistics
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/reports.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reports
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/code-execution.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Code execution
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/mt-bench.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    MT-Bench and judges
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/simpleqa.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    SimpleQA
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/datasets.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Datasets
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/troubleshooting.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Troubleshooting
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reference
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Reference
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/cli.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Commands
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../catalog/BENCHMARK_CATALOG.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Benchmark catalog
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../catalog/GENERATION_PARAMETERS.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Generation parameters per task
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../catalog/GENERATION_PARAMETERS_code_sampled.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Generation parameters (code_sampled)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../catalog/OFFLINE_AUDIT.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Offline audit
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Development
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Development
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_1" checked>
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="index.html" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Developer handbook
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_4_1" id="__nav_4_1_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_1_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_4_1">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Developer handbook
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="configuration.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Configuration
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="data-loading.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Loading datasets
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="prompts.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Prompt construction
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="model-invocation.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Model invocation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="scoring.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Scoring against ground truth
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="results-storage.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Result storage
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="troubleshooting.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Troubleshooting evaluations
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="lm-eval-harness.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Inside lm-evaluation-harness
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    How to add a model
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="new-model.html" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    How to add a model
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#a-a-model-served-by-vllm" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        (a) A model served by vLLM
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="(a) A model served by vLLM">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#1-what-the-server-must-offer" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. What the server must offer
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2-tokenizer" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. Tokenizer
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3-the-profile" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. The profile
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#4-verify-before-a-long-run" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. Verify before a long run
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#b-a-local-hugging-face-model-backend-hf" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        (b) A local Hugging Face model (backend hf)
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="(b) A local Hugging Face model (backend hf)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#files" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Files
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#profile" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Profile
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#what-differs-from-vllm" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What differs from vLLM
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#c-a-new-backend-type" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        (c) A new backend type
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="(c) A new backend type">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#files-to-create-or-change" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Files to create or change
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#the-plugin" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The plugin
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#the-lm-eval-model-class" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The lm-eval model class
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#places-that-check-for-vllm-by-name" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Places that check for "vllm" by name
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#tests" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Tests
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#docs-to-update" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Docs to update
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="new-dataset.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    How to add a dataset
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="benchmark-types.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Building benchmarks by type
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../architecture.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Architecture
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../conventions.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Code conventions
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../testing.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Testing
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_5" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../extending/index.html" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Extending evalkit
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_4_5" id="__nav_4_5_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Extending evalkit
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../extending/benchmarks.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Add a benchmark
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../extending/qwen35-tasks.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Case study: Qwen3.5 card tasks
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../extending/backends.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Add a model backend
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../extending/storage.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Add a storage backend
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../extending/metrics.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Add a metric
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../extending/dataset-formats.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Add a dataset format
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../extending/custom-evaluations.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Judges and custom evaluations
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../LM_EVAL_CHANGES.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Changes to lm-eval
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../upgrading-lm-eval.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Upgrading lm-eval
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../offline-bundle.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Offline bundle
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../REQUIREMENTS.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Requirements
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../PROGRESS.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Project status
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#a-a-model-served-by-vllm" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        (a) A model served by vLLM
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="(a) A model served by vLLM">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#1-what-the-server-must-offer" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. What the server must offer
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2-tokenizer" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. Tokenizer
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3-the-profile" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. The profile
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#4-verify-before-a-long-run" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. Verify before a long run
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#b-a-local-hugging-face-model-backend-hf" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        (b) A local Hugging Face model (backend hf)
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="(b) A local Hugging Face model (backend hf)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#files" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Files
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#profile" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Profile
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#what-differs-from-vllm" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What differs from vLLM
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#c-a-new-backend-type" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        (c) A new backend type
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="(c) A new backend type">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#files-to-create-or-change" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Files to create or change
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#the-plugin" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The plugin
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#the-lm-eval-model-class" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The lm-eval model class
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#places-that-check-for-vllm-by-name" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Places that check for "vllm" by name
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#tests" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Tests
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#docs-to-update" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Docs to update
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+
+<h1 id="add-a-new-model">Add a new model<a class="headerlink" href="#add-a-new-model" title="Permanent link">&para;</a></h1>
+<p>Three cases, from the most common to the most work:</p>
+<ul>
+<li>(a) a model <strong>served by vLLM</strong> (or another server with the same
+  OpenAI-compatible API): only a new profile YAML;</li>
+<li>(b) a <strong>local Hugging Face model</strong> run in-process with backend <code>hf</code>: a profile
+  plus files under <code>data/models/</code>;</li>
+<li>(c) a <strong>new backend type</strong> (another server API or inference engine): Python code.</li>
+</ul>
+<p>How profiles are read and where each field ends up is in
+<a href="configuration.html">Configuration</a>; how requests are actually sent is in
+<a href="model-invocation.html">Model invocation</a>. The user-level field reference is
+<a href="../../user-guide/model-profiles.html">Model profiles</a>.</p>
+<h2 id="a-a-model-served-by-vllm">(a) A model served by vLLM<a class="headerlink" href="#a-a-model-served-by-vllm" title="Permanent link">&para;</a></h2>
+<h3 id="1-what-the-server-must-offer">1. What the server must offer<a class="headerlink" href="#1-what-the-server-must-offer" title="Permanent link">&para;</a></h3>
+<ul>
+<li>The OpenAI-compatible API under <code>&lt;base_url&gt;</code> = <code>http://host:port/v1</code>.
+  <code>VLLMBackend.preflight()</code> (<code>backends/vllm.py, ~line 73</code>) calls
+  <code>GET &lt;base_url&gt;/models</code> for every URL of <code>base_urls</code> before the job starts.</li>
+<li>For log-likelihood (LL) and perplexity (PPL) tasks: the <strong>completions</strong>
+  endpoint with prompt logprobs (<code>echo</code> + <code>logprobs</code>); the template
+  <code>configs/models/vllm-example.yaml</code> suggests starting vLLM with <code>--max-logprobs 20</code>.</li>
+<li>A <code>max_model_len</code> at least as large as the profile's <code>max_length</code>.</li>
+<li>For vision tasks: a checkpoint with the vision encoder, served on the chat
+  endpoint (the server renders the images).</li>
+</ul>
+<h3 id="2-tokenizer">2. Tokenizer<a class="headerlink" href="#2-tokenizer" title="Permanent link">&para;</a></h3>
+<p>The completions endpoint sends prompts as <strong>token ids</strong> rendered locally, and
+thinking mode renders a probe prompt at job start; both need the tokenizer
+files (no weights) in <code>data/tokenizers/&lt;org&gt;/&lt;repo&gt;/</code>. On a machine with
+internet:</p>
+<div class="highlight"><pre><span></span><code><span class="n">python</span> <span class="n">main</span><span class="p">.</span><span class="n">py</span> <span class="n">dev</span> <span class="n">tokenizers</span> <span class="p">-</span><span class="n">-repo</span> <span class="n">Qwen</span><span class="p">/</span><span class="n">Qwen3</span><span class="p">.</span><span class="n">5</span><span class="p">-</span><span class="n">4B</span>
+</code></pre></div>
+<p><code>tokenizers.download_tokenizers()</code> downloads only <code>TOKENIZER_FILES</code>
+(<code>tokenizer.json</code>, <code>tokenizer_config.json</code>, chat templates, <code>config.json</code>, ...)
+and records revision and license in <code>data/tokenizers/INDEX.json</code>. Without
+<code>--repo</code> it downloads every Qwen &gt;= 3 language model (<code>qwen_repos()</code>). Copy the
+folder to the offline machine. If the folder name matches <code>served_model_name</code>
+(case-insensitive; quantization suffixes like <code>-FP8</code> are ignored; see
+<code>tokenizers.find_tokenizer()</code>), the profile needs no <code>tokenizer:</code> line;
+otherwise set <code>tokenizer:</code> to a folder (<code>${DATA_DIR}/tokenizers/...</code>) or a
+model name.</p>
+<h3 id="3-the-profile">3. The profile<a class="headerlink" href="#3-the-profile" title="Permanent link">&para;</a></h3>
+<p>Copy the closest shipped profile to <code>configs/models/&lt;name&gt;.yaml</code>:</p>
+<table>
+<thead>
+<tr>
+<th>Starting point</th>
+<th>Use for</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>configs/models/qwen3.5-4b.yaml</code></td>
+<td>post-trained model, non-thinking, greedy, completions endpoint (all request types)</td>
+</tr>
+<tr>
+<td><code>configs/models/qwen3.5-4b-thinking.yaml</code></td>
+<td>reasoning model in thinking mode, model-card sampling, completions endpoint (GEN/EXEC only)</td>
+</tr>
+<tr>
+<td><code>configs/models/qwen3.5-4b-vl-thinking.yaml</code></td>
+<td>vision-language, chat endpoint, <code>max_images: 8</code></td>
+</tr>
+<tr>
+<td><code>configs/models/qwen3-4b-base.yaml</code></td>
+<td>base model (plain prompts, no chat template)</td>
+</tr>
+<tr>
+<td><code>configs/models/vllm-example.yaml</code></td>
+<td>annotated template with two replicas</td>
+</tr>
+</tbody>
+</table>
+<p>Decisions, field by field:</p>
+<table>
+<thead>
+<tr>
+<th>Decision</th>
+<th>Field(s)</th>
+<th>How to decide</th>
+<th>Enforced by</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Endpoint</td>
+<td><code>endpoint</code></td>
+<td><code>completions</code> if the suite has LL/PPL tasks (multiple choice, perplexity) or you want evalkit to render prompts exactly; <code>chat</code> if the server must render the template (images) or has no completions endpoint.</td>
+<td><code>VLLMBackend.capabilities()</code>: <code>chat</code> -&gt; <code>{GEN, EXEC}</code> only</td>
+</tr>
+<tr>
+<td>Server</td>
+<td><code>served_model_name</code>, <code>base_urls</code></td>
+<td><code>--served-model-name</code> of vLLM; one URL per replica</td>
+<td><code>lm_eval_model()</code> refuses empty values</td>
+</tr>
+<tr>
+<td>Throughput</td>
+<td><code>max_concurrent_per_replica</code>, <code>timeout_s</code>, <code>retry.max_retries</code></td>
+<td>The thinking profile uses 64, 3600 s and 30 retries (long reasoning, survive a restart); lower concurrency if the server runs out of memory</td>
+<td><code>ReplicaPool</code>; lm-eval's retry wrapper</td>
+</tr>
+<tr>
+<td>Context</td>
+<td><code>max_length</code></td>
+<td>The window used for prompt + answer, at most the server's <code>max_model_len</code>. It must exceed the largest token limit of any task (e.g. AIME asks for 32,768), else <code>EvalkitCompletions.generate_until()</code> stops. It also caps RULER lengths.</td>
+<td><code>lm_models.py</code> (<code>generate_until()</code>), <code>long_context.ruler_lengths()</code></td>
+</tr>
+<tr>
+<td>Default output length</td>
+<td><code>max_gen_toks</code></td>
+<td>Used only when the task and overrides set no limit</td>
+<td>lm-eval API model</td>
+</tr>
+<tr>
+<td>Chat template</td>
+<td><code>apply_chat_template</code>, <code>system_instruction</code></td>
+<td><code>true</code> for post-trained models, <code>false</code> for base models</td>
+<td><code>simple_evaluate()</code></td>
+</tr>
+<tr>
+<td>Thinking mode</td>
+<td><code>thinking</code>, <code>think_end_token</code></td>
+<td>Reasoning models: <code>true</code> or <code>false</code>; omit for models without a mode. <code>true</code> needs <code>apply_chat_template: true</code>. In thinking mode LL/PPL tasks, plain-code EXEC tasks (not <code>metadata.chat_code</code>) and <code>gen_prefix</code> tasks are refused, so make two profiles (as Qwen3.5 has).</td>
+<td><code>_apply_thinking()</code>, <code>thinking.verify_template()</code>, <code>executor._check_decoding()</code></td>
+</tr>
+<tr>
+<td>Decoding</td>
+<td><code>gen_kwargs</code></td>
+<td>Send <strong>every</strong> sampling knob explicitly (temperature, top_p, top_k, min_p, penalties), so results do not depend on the server's generation config. Greedy: <code>temperature: 0.0</code>.</td>
+<td><code>generation.task_overrides()</code></td>
+</tr>
+<tr>
+<td>Per-task settings</td>
+<td><code>task_gen_kwargs</code></td>
+<td>Globs on leaf task or suite entry, applied after the suite. Order matters: put <code>"*"</code> first and specific globs after it (the thinking profile gives <code>"evalkit_q35_hmmt*"</code> 81,920 tokens after <code>"*": {max_gen_toks: 32768}</code>). Keep benchmark protocols in the suite, model tuning here.</td>
+<td><code>task_overrides()</code></td>
+</tr>
+<tr>
+<td>Images</td>
+<td><code>max_images</code></td>
+<td><code>&gt; 0</code> only for vision models; needs <code>endpoint: chat</code></td>
+<td><code>_validate()</code>, <code>executor._check_images()</code></td>
+</tr>
+<tr>
+<td>Server-specific extras</td>
+<td><code>chat_template_args</code>, <code>chat_extra_body</code></td>
+<td>Template arguments (thinking is set via <code>thinking:</code>); extra JSON for chat requests of MT-Bench/SimpleQA/judges</td>
+<td><code>lm_models.py</code>, <code>chat_client.py</code></td>
+</tr>
+<tr>
+<td>Auth</td>
+<td><code>api_key_env</code></td>
+<td>Name of an env var, if the server was started with <code>--api-key</code></td>
+<td><code>preflight()</code></td>
+</tr>
+</tbody>
+</table>
+<p>A minimal non-thinking profile for a new model:</p>
+<div class="highlight"><pre><span></span><code><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">mymodel-7b</span>
+<span class="nt">description</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">MyModel 7B on vLLM, non-thinking, greedy</span>
+<span class="nt">backend</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">vllm</span>
+<span class="nt">endpoint</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">completions</span>
+<span class="nt">served_model_name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">myorg/MyModel-7B</span><span class="w">       </span><span class="c1"># tokenizer: data/tokenizers/myorg/MyModel-7B</span>
+<span class="nt">base_urls</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">http</span><span class="p p-Indicator">:</span><span class="nv">//10.0.0.5</span><span class="p p-Indicator">:</span><span class="nv">8000/v1</span><span class="p p-Indicator">]</span>
+<span class="nt">max_concurrent_per_replica</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">16</span>
+<span class="nt">timeout_s</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">900</span>
+<span class="nt">retry</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">max_retries</span><span class="p">:</span><span class="w"> </span><span class="nv">3</span><span class="p p-Indicator">}</span>
+<span class="nt">max_length</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">65536</span>
+<span class="nt">max_gen_toks</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">2048</span>
+<span class="nt">gen_kwargs</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">temperature</span><span class="p">:</span><span class="w"> </span><span class="nv">0.0</span><span class="p p-Indicator">,</span><span class="nt"> top_p</span><span class="p">:</span><span class="w"> </span><span class="nv">1.0</span><span class="p p-Indicator">,</span><span class="nt"> top_k</span><span class="p">:</span><span class="w"> </span><span class="nv">-1</span><span class="p p-Indicator">,</span><span class="nt"> min_p</span><span class="p">:</span><span class="w"> </span><span class="nv">0.0</span><span class="p p-Indicator">,</span>
+<span class="nt">             repetition_penalty</span><span class="p">:</span><span class="w"> </span><span class="nv">1.0</span><span class="p p-Indicator">,</span><span class="nt"> presence_penalty</span><span class="p">:</span><span class="w"> </span><span class="nv">0.0</span><span class="p p-Indicator">,</span><span class="nt"> frequency_penalty</span><span class="p">:</span><span class="w"> </span><span class="nv">0.0</span><span class="p p-Indicator">}</span>
+<span class="nt">task_gen_kwargs</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{}</span>
+<span class="nt">apply_chat_template</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
+<span class="nt">thinking</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">false</span><span class="w">                           </span><span class="c1"># only if the model HAS a thinking mode</span>
+<span class="nt">system_instruction</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">null</span>
+<span class="nt">api_key_env</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">null</span>
+</code></pre></div>
+<h3 id="4-verify-before-a-long-run">4. Verify before a long run<a class="headerlink" href="#4-verify-before-a-long-run" title="Permanent link">&para;</a></h3>
+<p>Each step is cheap; run them in this order.</p>
+<div class="highlight"><pre><span></span><code><span class="c"># 1. The profile loads, the tokenizer is found, thinking is translated (no server contact)</span>
+<span class="n">python</span> <span class="n">-c</span> <span class="s2">"import sys; sys.path.insert(0,'src'); from evalkit.config import load_model_profile as l; p=l('mymodel-7b'); print(p.tokenizer, p.chat_template_args)"</span>
+
+<span class="c"># 2. Per-task decoding the run would send (builds every task, no model call)</span>
+<span class="n">python</span> <span class="n">main</span><span class="p">.</span><span class="n">py</span> <span class="n">params</span> <span class="p">-</span><span class="n">-model</span> <span class="n">mymodel</span><span class="p">-</span><span class="n">7b</span> <span class="p">-</span><span class="n">-suite</span> <span class="n">core</span> <span class="p">-</span><span class="n">-out</span> <span class="n">outputs</span><span class="p">/.</span><span class="n">tmp</span><span class="p">/</span><span class="n">params-mymodel</span><span class="p">.</span><span class="nb">md</span>
+
+<span class="c"># 3. Thinking profiles: does the SERVER answer in the profile's mode? (2 short requests)</span>
+<span class="n">python</span> <span class="n">main</span><span class="p">.</span><span class="n">py</span> <span class="n">check-thinking</span> <span class="p">-</span><span class="n">-model</span> <span class="n">mymodel</span><span class="p">-</span><span class="n">7b</span>
+
+<span class="c"># 4. Sampled suites (pass@k, avg@k): greedy is deterministic, seeds differ (12 short requests)</span>
+<span class="n">python</span> <span class="n">main</span><span class="p">.</span><span class="n">py</span> <span class="n">check-sampling</span> <span class="p">-</span><span class="n">-model</span> <span class="n">mymodel</span><span class="p">-</span><span class="n">7b</span>
+
+<span class="c"># 5. Small pilot through the whole pipeline</span>
+<span class="n">python</span> <span class="n">main</span><span class="p">.</span><span class="n">py</span> <span class="n">run</span> <span class="p">-</span><span class="n">-model</span> <span class="n">mymodel</span><span class="p">-</span><span class="n">7b</span> <span class="p">-</span><span class="n">-suite</span> <span class="n">smoke</span> <span class="p">-</span><span class="n">-limit</span> <span class="n">5</span>
+<span class="n">python</span> <span class="n">main</span><span class="p">.</span><span class="n">py</span> <span class="n">report</span> <span class="n">run</span> <span class="p">&lt;</span><span class="n">job_id</span><span class="p">&gt;</span>
+</code></pre></div>
+<ul>
+<li><code>check-thinking</code> (<code>sampling_check.check_thinking()</code>) needs <code>thinking:</code> set; it
+  sends one completions request with the locally rendered prompt and one chat
+  request with <code>chat_template_kwargs</code>, and checks for reasoning before
+  <code>&lt;/think&gt;</code> and the answer 391.</li>
+<li><code>check-sampling</code> (<code>sampling_check.check_sampling()</code>) needs <code>backend: vllm</code>; it
+  posts four cases to <code>&lt;base_urls[0]&gt;/completions</code>.</li>
+<li>The pilot's <code>--limit 5</code> takes the first 5 documents of each leaf task
+  (<code>--sample random</code> for a seeded sample). In a pilot of a thinking profile,
+  look for the warning "never finished thinking (token limit)" from
+  <code>executor._run_task()</code>, and in <code>samples.jsonl</code> for <code>thinking_finished: false</code>.</li>
+<li>After a pilot, start the real job fresh. Changing any field in
+  <code>executor.GENERATION_SETTINGS</code> (<code>served_model_name</code>, <code>endpoint</code>, <code>gen_kwargs</code>,
+  <code>task_gen_kwargs</code>, <code>max_gen_toks</code>, <code>max_length</code>, <code>apply_chat_template</code>,
+  <code>chat_template_args</code>, ...) makes <code>--resume</code> refuse the old job.</li>
+<li>Do not run pilots against a server that is busy with a measured run: they
+  change its load and the measured throughput.</li>
+</ul>
+<h2 id="b-a-local-hugging-face-model-backend-hf">(b) A local Hugging Face model (backend <code>hf</code>)<a class="headerlink" href="#b-a-local-hugging-face-model-backend-hf" title="Permanent link">&para;</a></h2>
+<p>Backend <code>hf</code> loads <code>.safetensors</code> weights in-process with transformers
+(<code>backends/hf.py</code>, model class <code>evalkit-hf</code> in <code>backends/hf_model.py</code>). No
+server, GPU if torch sees one, otherwise CPU (practical only for small models).</p>
+<h3 id="files">Files<a class="headerlink" href="#files" title="Permanent link">&para;</a></h3>
+<p>Put the model under <code>data/models/&lt;org&gt;/&lt;repo&gt;/</code> (<code>paths.MODELS_DIR</code>), as the
+shipped models are:</p>
+<div class="highlight"><pre><span></span><code>data/models/Qwen/Qwen2.5-0.5B/
+    config.json  generation_config.json  model.safetensors
+    tokenizer.json  tokenizer_config.json  vocab.json  merges.txt  LICENSE  README.md
+data/models/INDEX.json      # revision, license, params_millions, files per model
+</code></pre></div>
+<p><code>hf.model_files()</code> (<code>~line 105</code>) accepts:</p>
+<ul>
+<li>a <code>save_pretrained</code> folder (<code>config.json</code> + <code>model.safetensors</code>, or shards +
+  <code>model.safetensors.index.json</code>): loaded directly (<code>ModelFiles.standard_folder</code>);</li>
+<li>a single <code>.safetensors</code> file or a folder of weights without <code>config.json</code>:
+  the architecture comes from the <code>config.json</code> of the tokenizer folder, and
+  <code>load_from_weights()</code> refuses missing or unexpected tensors.</li>
+</ul>
+<p>Only <code>.safetensors</code> is accepted (pickled <code>.bin</code>/<code>.pt</code> are refused);
+<code>trust_remote_code</code> is always <code>False</code>.</p>
+<h3 id="profile">Profile<a class="headerlink" href="#profile" title="Permanent link">&para;</a></h3>
+<p>From <code>configs/models/qwen2.5-0.5b.yaml</code>:</p>
+<div class="highlight"><pre><span></span><code><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">qwen2.5-0.5b</span>
+<span class="nt">backend</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">hf</span>
+<span class="nt">model_path</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">${DATA_DIR}/models/Qwen/Qwen2.5-0.5B</span><span class="w">   </span><span class="c1"># tokenizer + config in the same folder</span>
+<span class="nt">device</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">auto</span><span class="w">            </span><span class="c1"># auto | cpu | cuda | cuda:0</span>
+<span class="nt">dtype</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">float32</span><span class="w">          </span><span class="c1"># CPU; bfloat16 on a GPU</span>
+<span class="nt">batch_size</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">8</span><span class="w">           </span><span class="c1"># or "auto" (GPU only)</span>
+<span class="nt">max_length</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">32768</span>
+<span class="nt">max_gen_toks</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">1024</span>
+<span class="nt">gen_kwargs</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">temperature</span><span class="p">:</span><span class="w"> </span><span class="nv">0.0</span><span class="p p-Indicator">}</span>
+<span class="nt">apply_chat_template</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">false</span><span class="w">   </span><span class="c1"># base model</span>
+<span class="nt">system_instruction</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">null</span>
+</code></pre></div>
+<p>If the tokenizer is not next to the weights, set <code>tokenizer:</code> (folder or model
+name in <code>data/tokenizers/</code>). Template with comments: <code>configs/models/hf-example.yaml</code>.</p>
+<h3 id="what-differs-from-vllm">What differs from vLLM<a class="headerlink" href="#what-differs-from-vllm" title="Permanent link">&para;</a></h3>
+<ul>
+<li><code>HFBackend.preflight()</code> checks <code>torch</code> and <code>accelerate</code> are installed
+  (<code>requirements/hf-local.txt</code>), warns on CPU, refuses <code>device: cuda</code> without
+  CUDA, checks the files, and runs <code>thinking.verify_template()</code>.</li>
+<li>Capabilities: all four request types (full logits in-process), <code>{GEN, EXEC}</code>
+  in thinking mode.</li>
+<li><code>serves_chat_api</code> is <code>False</code>: <code>mt_bench</code>, <code>simpleqa</code> and judges are refused by
+  <code>executor._check_judge()</code>.</li>
+<li><code>EvalkitHF</code> replaces the folder's <code>generation_config.json</code> with a neutral one
+  (<code>neutral_generation_config()</code>), so its defaults (e.g. <code>repetition_penalty</code>)
+  never change decoding; dropped values are logged.</li>
+<li>Sampling uses <code>torch_random_seed = --sampling-seed</code>
+  (<code>executor._run_task()</code> passes it to <code>simple_evaluate()</code>).</li>
+<li>No <code>requests.jsonl</code> is written, so records have no per-request latency.</li>
+</ul>
+<p>Pilot: <code>python main.py run --model qwen2.5-0.5b --suite smoke --limit 5</code>. On a
+shared CPU this is slow, so keep <code>--limit</code> small.</p>
+<h2 id="c-a-new-backend-type">(c) A new backend type<a class="headerlink" href="#c-a-new-backend-type" title="Permanent link">&para;</a></h2>
+<p>Use this when the model is reached in a way neither <code>vllm</code> nor <code>hf</code> covers:
+another server API (TGI, llama.cpp, a cloud API) or another engine. The short
+recipe is in <a href="../extending/backends.html">Add a model backend</a>; this section lists
+every place in the code that matters.</p>
+<h3 id="files-to-create-or-change">Files to create or change<a class="headerlink" href="#files-to-create-or-change" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Change</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>src/evalkit/backends/&lt;name&gt;.py</code> (new)</td>
+<td>A <code>BackendPlugin</code> subclass (interface in <code>backends/base.py</code>)</td>
+</tr>
+<tr>
+<td><code>src/evalkit/backends/__init__.py</code></td>
+<td>Add an instance to the tuple in <code>BACKENDS</code>; that is the registry <code>get_backend()</code> reads</td>
+</tr>
+<tr>
+<td><code>src/evalkit/backends/lm_models.py</code> or a new module</td>
+<td>Only if lm-eval has no suitable model class: a class registered with <code>@register_model("evalkit-&lt;name&gt;")</code></td>
+</tr>
+<tr>
+<td><code>src/evalkit/config/models.py</code></td>
+<td>Only if the backend needs new profile fields: add them to <code>ModelProfile</code> (unknown keys are rejected automatically) and validation to <code>_validate()</code></td>
+</tr>
+<tr>
+<td><code>src/evalkit/runner/executor.py</code></td>
+<td>Add new fields that change outputs to <code>GENERATION_SETTINGS</code> (resume safety)</td>
+</tr>
+<tr>
+<td><code>configs/models/&lt;name&gt;-example.yaml</code> (new)</td>
+<td>A commented template profile</td>
+</tr>
+<tr>
+<td><code>tests/</code></td>
+<td>See <a href="#tests">Tests</a></td>
+</tr>
+<tr>
+<td>docs</td>
+<td>See <a href="#docs-to-update">Docs to update</a></td>
+</tr>
+</tbody>
+</table>
+<h3 id="the-plugin">The plugin<a class="headerlink" href="#the-plugin" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code><span class="sd">"""Backend for &lt;server&gt;: &lt;how it is reached&gt;."""</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">__future__</span><span class="w"> </span><span class="kn">import</span> <span class="n">annotations</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Any</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">requests</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">evalkit.backends.base</span><span class="w"> </span><span class="kn">import</span> <span class="n">EXEC</span><span class="p">,</span> <span class="n">GEN</span><span class="p">,</span> <span class="n">LL</span><span class="p">,</span> <span class="n">PPL</span><span class="p">,</span> <span class="n">BackendPlugin</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">evalkit.config</span><span class="w"> </span><span class="kn">import</span> <span class="n">ModelProfile</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">evalkit.errors</span><span class="w"> </span><span class="kn">import</span> <span class="n">BackendError</span><span class="p">,</span> <span class="n">ConfigError</span>
+
+
+<span class="k">class</span><span class="w"> </span><span class="nc">MyServerBackend</span><span class="p">(</span><span class="n">BackendPlugin</span><span class="p">):</span>
+    <span class="n">name</span> <span class="o">=</span> <span class="s2">"myserver"</span>            <span class="c1"># `backend: myserver` in profiles</span>
+    <span class="n">serves_chat_api</span> <span class="o">=</span> <span class="kc">False</span>      <span class="c1"># True only if custom evaluations can chat with it (see below)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">capabilities</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">profile</span><span class="p">:</span> <span class="n">ModelProfile</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">frozenset</span><span class="p">[</span><span class="nb">str</span><span class="p">]:</span>
+        <span class="k">if</span> <span class="n">profile</span><span class="o">.</span><span class="n">thinking</span><span class="p">:</span>
+            <span class="k">return</span> <span class="nb">frozenset</span><span class="p">({</span><span class="n">GEN</span><span class="p">,</span> <span class="n">EXEC</span><span class="p">})</span>          <span class="c1"># as vllm/hf: no option scoring after an open &lt;think&gt;</span>
+        <span class="k">return</span> <span class="nb">frozenset</span><span class="p">({</span><span class="n">LL</span><span class="p">,</span> <span class="n">PPL</span><span class="p">,</span> <span class="n">GEN</span><span class="p">,</span> <span class="n">EXEC</span><span class="p">})</span>     <span class="c1"># claim LL/PPL only with prompt-token logprobs</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">lm_eval_model</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">profile</span><span class="p">:</span> <span class="n">ModelProfile</span><span class="p">,</span> <span class="n">request_log</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]]:</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">profile</span><span class="o">.</span><span class="n">base_urls</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="n">ConfigError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"model profile '</span><span class="si">{</span><span class="n">profile</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s2">': base_urls is empty"</span><span class="p">)</span>
+        <span class="k">return</span> <span class="s2">"evalkit-myserver"</span><span class="p">,</span> <span class="p">{</span>
+            <span class="s2">"model"</span><span class="p">:</span> <span class="n">profile</span><span class="o">.</span><span class="n">served_model_name</span><span class="p">,</span> <span class="s2">"base_url"</span><span class="p">:</span> <span class="n">profile</span><span class="o">.</span><span class="n">base_urls</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span>
+            <span class="s2">"request_log"</span><span class="p">:</span> <span class="n">request_log</span><span class="p">,</span> <span class="s2">"max_length"</span><span class="p">:</span> <span class="n">profile</span><span class="o">.</span><span class="n">max_length</span><span class="p">,</span>
+            <span class="s2">"max_gen_toks"</span><span class="p">:</span> <span class="n">profile</span><span class="o">.</span><span class="n">max_gen_toks</span><span class="p">,</span> <span class="s2">"timeout"</span><span class="p">:</span> <span class="n">profile</span><span class="o">.</span><span class="n">timeout_s</span><span class="p">,</span>
+            <span class="s2">"max_retries"</span><span class="p">:</span> <span class="n">profile</span><span class="o">.</span><span class="n">retry</span><span class="o">.</span><span class="n">max_retries</span><span class="p">,</span>
+        <span class="p">}</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">preflight</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">profile</span><span class="p">:</span> <span class="n">ModelProfile</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="kn">from</span><span class="w"> </span><span class="nn">evalkit.thinking</span><span class="w"> </span><span class="kn">import</span> <span class="n">verify_template</span>
+
+        <span class="n">verify_template</span><span class="p">(</span><span class="n">profile</span><span class="p">)</span>                   <span class="c1"># no-op unless `thinking:` is set</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="n">requests</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">profile</span><span class="o">.</span><span class="n">base_urls</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">rstrip</span><span class="p">(</span><span class="s2">"/"</span><span class="p">)</span> <span class="o">+</span> <span class="s2">"/health"</span><span class="p">,</span> <span class="n">timeout</span><span class="o">=</span><span class="mi">10</span><span class="p">)</span><span class="o">.</span><span class="n">raise_for_status</span><span class="p">()</span>
+        <span class="k">except</span> <span class="n">requests</span><span class="o">.</span><span class="n">RequestException</span> <span class="k">as</span> <span class="n">exc</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="n">BackendError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"cannot reach </span><span class="si">{</span><span class="n">profile</span><span class="o">.</span><span class="n">base_urls</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="si">}</span><span class="s2"> (</span><span class="si">{</span><span class="n">exc</span><span class="si">}</span><span class="s2">); is the server running?"</span><span class="p">)</span> <span class="kn">from</span><span class="w"> </span><span class="nn">exc</span>
+</code></pre></div>
+<p>How each method is used:</p>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Called from</th>
+<th>Contract</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>capabilities(profile)</code></td>
+<td><code>capabilities.check_tasks()</code> in <code>run_job()</code> before the job is created</td>
+<td>Subset of <code>{"LL","PPL","GEN","EXEC"}</code>; tasks outside it raise <code>CapabilityError</code></td>
+</tr>
+<tr>
+<td><code>lm_eval_model(profile, request_log)</code></td>
+<td><code>runner/lm_factory.py</code> -&gt; <code>build_lm()</code>, once per job on the first lm-eval task</td>
+<td><code>(model_type, model_args)</code> for <code>lm_eval.api.registry.get_model(model_type).create_from_arg_obj(model_args)</code>; raise <code>ConfigError</code> for unusable profiles</td>
+</tr>
+<tr>
+<td><code>preflight(profile)</code></td>
+<td><code>run_job()</code> after the job is opened, before any task</td>
+<td>Raise <code>BackendError</code> with a fix; default does nothing</td>
+</tr>
+<tr>
+<td><code>serves_chat_api</code></td>
+<td><code>executor._check_judge()</code></td>
+<td>Whether <code>mt_bench</code>/<code>simpleqa</code> and judges may use this backend</td>
+</tr>
+</tbody>
+</table>
+<h3 id="the-lm-eval-model-class">The lm-eval model class<a class="headerlink" href="#the-lm-eval-model-class" title="Permanent link">&para;</a></h3>
+<p>If an lm-eval class already speaks the protocol (for example
+<code>local-chat-completions</code> in <code>lm_eval/models/openai_completions.py</code>), return
+its registered name from <code>lm_eval_model()</code> and you are done. To add behaviour,
+subclass it and register it as <code>backends/lm_models.py</code> does:</p>
+<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">lm_eval.api.registry</span><span class="w"> </span><span class="kn">import</span> <span class="n">register_model</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">lm_eval.models.openai_completions</span><span class="w"> </span><span class="kn">import</span> <span class="n">LocalChatCompletion</span>
+
+<span class="nd">@register_model</span><span class="p">(</span><span class="s2">"evalkit-myserver"</span><span class="p">)</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">EvalkitMyServer</span><span class="p">(</span><span class="n">LocalChatCompletion</span><span class="p">):</span>
+    <span class="o">...</span>
+</code></pre></div>
+<p>The registration runs on import, so the module must be imported before
+<code>get_model()</code>: either add the import to <code>backends/__init__.py</code> -&gt;
+<code>register_lm_eval_models()</code> (as for <code>lm_models.py</code>), or import it inside
+<code>lm_eval_model()</code> (as <code>HFBackend.lm_eval_model()</code> imports <code>hf_model.py</code>, which
+keeps torch out of the API code path).</p>
+<p>What evalkit's own classes do that a new class should consider
+(<code>backends/lm_models.py</code> -&gt; <code>_ReplicaMixin.amodel_call()</code>):</p>
+<ul>
+<li>write one JSON line per request to <code>request_log</code> with <code>key</code> =
+  <code>request_key(context)</code>; <code>runner/records.py</code> -&gt; <code>load_request_log()</code> joins
+  these to records for latency, errors and <code>thinking_finished</code>. Without it,
+  records simply have no latency;</li>
+<li>thinking mode: send no stop sequences, keep the text after the last
+  <code>think_end_token</code> (<code>thinking.split_answer()</code>), apply the task's stops to
+  that answer (<code>cut_at_stops()</code>);</li>
+<li>at most 4 stop sequences go to an OpenAI-style server (<code>MAX_SERVER_STOP</code>);</li>
+<li>a different seed per repeat of a sampled prompt (<code>_request_seed()</code>);</li>
+<li>refuse token limits <code>&gt;= max_length</code> and <code>do_sample</code> with temperature 0
+  (<code>EvalkitCompletions.generate_until()</code>).</li>
+</ul>
+<h3 id="places-that-check-for-vllm-by-name">Places that check for <code>"vllm"</code> by name<a class="headerlink" href="#places-that-check-for-vllm-by-name" title="Permanent link">&para;</a></h3>
+<p>These are not driven by the plugin interface; a new backend that should
+behave like vLLM there needs a code change:</p>
+<table>
+<thead>
+<tr>
+<th>Code</th>
+<th>Behaviour</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>runner/lm_factory.py</code> -&gt; <code>build_lm()</code></td>
+<td>adds <code>model_args["seed"] = --sampling-seed</code> only if <code>profile.backend == "vllm"</code></td>
+</tr>
+<tr>
+<td><code>chat_client.py</code> -&gt; <code>ChatClient.__init__()</code></td>
+<td>raises <code>CapabilityError</code> unless <code>profile.backend == "vllm"</code>, even when the plugin sets <code>serves_chat_api = True</code></td>
+</tr>
+<tr>
+<td><code>config/models.py</code> -&gt; <code>_validate()</code></td>
+<td><code>max_images</code> requires <code>backend == "vllm"</code> and <code>endpoint == "chat"</code></td>
+</tr>
+<tr>
+<td><code>sampling_check.py</code></td>
+<td><code>check-sampling</code> requires <code>backend == "vllm"</code>; <code>check-thinking</code> posts to <code>base_urls[0]</code> <code>/completions</code> and <code>/chat/completions</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="tests">Tests<a class="headerlink" href="#tests" title="Permanent link">&para;</a></h3>
+<ul>
+<li><code>tests/test_config_and_backends.py</code>: the mapping (model type and arguments
+  from a profile, like <code>test_vllm_completions_maps_to_evalkit_model()</code>) and the
+  capability set (like <code>test_chat_endpoint_cannot_run_loglikelihood()</code>, which
+  calls <code>check_tasks()</code>); a profile with a missing required value raises
+  <code>ConfigError</code>.</li>
+<li>If you wrote a model class: a unit test of its request/response handling
+  with a monkeypatched HTTP call (see <code>test_chat_template_args_sent_to_chat_endpoints()</code>
+  and <code>test_stop_sequences_are_capped_for_the_server_and_applied_locally()</code>).</li>
+<li>End-to-end: a small fake server (pattern: <code>mock_server.py</code>, <code>MockServer</code>)
+  and a job like <code>tests/test_runner_e2e.py</code> -&gt;
+  <code>test_partial_job_stores_everything_and_resumes()</code>, which registers a
+  temporary <code>FileStorage</code> in <code>STORAGE_BACKENDS</code> and runs <code>run_job()</code> on the
+  <code>smoke</code> suite with a 3-document subset.</li>
+<li><code>test_every_shipped_suite_and_profile_loads()</code> covers new example profiles
+  only if they are loaded there; add your template profile to it.</li>
+</ul>
+<p>Run only the affected files, e.g. <code>python -m pytest tests/test_config_and_backends.py -q</code>
+(see <a href="../testing.html">Testing</a>).</p>
+<h3 id="docs-to-update">Docs to update<a class="headerlink" href="#docs-to-update" title="Permanent link">&para;</a></h3>
+<ul>
+<li><a href="../../user-guide/backends.html">Backends</a>: the table of backends and the
+  capability matrix.</li>
+<li><a href="../extending/backends.html">Add a model backend</a> if the recipe changed.</li>
+<li><a href="../../user-guide/model-profiles.html">Model profiles</a> for new profile fields.</li>
+<li>This page and <a href="model-invocation.html">Model invocation</a> for new code paths.</li>
+<li><code>python main.py dev docs --no-build</code> if CLI options changed (regenerates
+  <code>outputs/catalog/cli.md</code>).</li>
+</ul>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.sections", "navigation.indexes", "navigation.top", "search.highlight", "content.code.copy"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>

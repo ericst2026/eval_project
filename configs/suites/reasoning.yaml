@@ -1,0 +1,10 @@
+name: reasoning
+description: Multi-step reasoning
+priority: 2
+tasks:
+  - bbh_cot_fewshot      # GEN, chain-of-thought, 3-shot (lm-eval's `bbh` group is this)
+  - bbh_fewshot          # GEN, direct answer, 3-shot
+  - leaderboard_musr     # LL, MuSR (only exists under the leaderboard name)
+  - logiqa2              # LL
+  - drop                 # GEN
+  # optional: acp_bench (14 bool/mcq tasks); acp_*_gen need extra pip packages

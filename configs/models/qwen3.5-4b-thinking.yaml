@@ -1,0 +1,46 @@
+# Qwen3.5-4B in THINKING mode, same vLLM server as qwen3.5-4b.yaml.
+# Settings follow the official model card (huggingface.co/Qwen/Qwen3.5-4B, read 2026-11-24):
+#   * thinking mode is the model's default; Qwen's own benchmark tables are thinking-model results
+#   * recommended sampling, thinking mode, general tasks:
+#       temperature 1.0, top_p 0.95, top_k 20, min_p 0.0, presence_penalty 1.5, repetition_penalty 1.0
+#   * recommended output length 32,768 tokens (81,920 for competition math / programming)
+# What evalkit does in thinking mode (evalkit.thinking):
+#   * checks at job start that the chat template really opens a thinking block
+#   * sends no stop sequences to the server (they could match inside the reasoning)
+#   * scores only the text after </think>; the task's stop sequences apply to that answer
+#   * an answer whose thinking never finished (token limit) is empty -> counted wrong, and logged
+#   * runs GENERATION tasks only: multiple-choice / perplexity tasks are refused
+# Sampling means one answer per question varies between runs: compare repeated runs.
+name: qwen3.5-4b-thinking
+description: Qwen3.5-4B on vLLM (192.168.170.108), THINKING mode, model-card sampling
+backend: vllm
+endpoint: completions            # generation tasks only in thinking mode
+served_model_name: qwen3.5-4b
+base_urls:
+  - http://192.168.170.108:8000/v1
+max_concurrent_per_replica: 64   # measured 2026-11-26: 1,317 tok/s at 16, 5,255 at 64, 6,587 at 128
+timeout_s: 3600                  # long reasoning: up to 32,768 output tokens per answer
+retry: {max_retries: 30}          # ~5 min of retries: survives a server restart
+max_length: 262144               # = server max_model_len: LongBench v2 prompts (up to 128K) + 32K output
+max_gen_toks: 32768              # model card: 32,768 for most queries
+gen_kwargs:                      # model card, thinking mode, general tasks
+  temperature: 1.0
+  top_p: 0.95
+  top_k: 20
+  min_p: 0.0
+  presence_penalty: 1.5
+  repetition_penalty: 1.0
+  frequency_penalty: 0.0
+# Task limits (e.g. 256-2,048 tokens) are made for answers without reasoning: in thinking
+# mode the reasoning needs room, so every generation task gets the model card's budget.
+task_gen_kwargs:
+  "*": {max_gen_toks: 32768}
+  # model card: "for benchmarking on highly complex problems, such as those found in math and
+  # programming competitions, we suggest setting the max output length to 81,920 tokens"
+  "evalkit_q35_hmmt*": {max_gen_toks: 81920}
+  "evalkit_q35_livecodebench*": {max_gen_toks: 81920}
+apply_chat_template: true
+thinking: true                   # THINKING mode (verified at job start)
+think_end_token: "</think>"
+system_instruction: null
+api_key_env: null

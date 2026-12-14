@@ -1,0 +1,3291 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Offline LLM evaluation platform built on lm-evaluation-harness">
+      
+      
+      
+      
+        <link rel="prev" href="benchmarks.html">
+      
+      
+        <link rel="next" href="backends.html">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.1">
+    
+    
+      
+        <title>Case study: Qwen3.5 card tasks - evalkit - offline LLM evaluation</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+        <script src="../../assets/vendor/iframe-worker-shim.js"></script>
+      
+    
+    
+      
+    
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#case-study-the-qwen35-model-card-tasks-tasksqwen35" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../../index.html" title="evalkit - offline LLM evaluation" class="md-header__button md-logo" aria-label="evalkit - offline LLM evaluation" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            evalkit - offline LLM evaluation
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Case study: Qwen3.5 card tasks
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../../index.html" title="evalkit - offline LLM evaluation" class="md-nav__button md-logo" aria-label="evalkit - offline LLM evaluation" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    evalkit - offline LLM evaluation
+  </label>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../index.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    User guide
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    User guide
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/installation.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Installation (offline)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/docker.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Running in Docker
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/quickstart.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Quickstart
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/your-own-model.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Evaluate your own model
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/concepts.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Concepts
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/model-profiles.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Model profiles
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/generation-parameters.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Models and generation parameters
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/reproducing-published-scores.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reproducing published scores
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/backends.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Backends
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/suites.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Suites and benchmarks
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/benchmark-coverage.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Benchmark coverage
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/vision-language.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Vision-language evaluation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/running.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Running evaluations
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/partial-evaluation.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Partial evaluation and resume
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/results.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Results and storage
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/statistics.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Statistics
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/reports.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reports
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/code-execution.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Code execution
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/mt-bench.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    MT-Bench and judges
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/simpleqa.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    SimpleQA
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/datasets.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Datasets
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/troubleshooting.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Troubleshooting
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reference
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Reference
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/cli.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Commands
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../catalog/BENCHMARK_CATALOG.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Benchmark catalog
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../catalog/GENERATION_PARAMETERS.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Generation parameters per task
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../catalog/GENERATION_PARAMETERS_code_sampled.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Generation parameters (code_sampled)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../catalog/OFFLINE_AUDIT.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Offline audit
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Development
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Development
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_1" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../guide/index.html" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Developer handbook
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_4_1" id="__nav_4_1_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_1_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4_1">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Developer handbook
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../guide/configuration.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Configuration
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../guide/data-loading.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Loading datasets
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../guide/prompts.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Prompt construction
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../guide/model-invocation.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Model invocation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../guide/scoring.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Scoring against ground truth
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../guide/results-storage.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Result storage
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../guide/troubleshooting.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Troubleshooting evaluations
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../guide/lm-eval-harness.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Inside lm-evaluation-harness
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../guide/new-model.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    How to add a model
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../guide/new-dataset.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    How to add a dataset
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../guide/benchmark-types.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Building benchmarks by type
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../architecture.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Architecture
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../conventions.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Code conventions
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../testing.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Testing
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_5" checked>
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="index.html" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Extending evalkit
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_4_5" id="__nav_4_5_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_5_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_4_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Extending evalkit
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="benchmarks.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Add a benchmark
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Case study: Qwen3.5 card tasks
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="qwen35-tasks.html" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Case study: Qwen3.5 card tasks
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#1-why-new-tasks-were-needed" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. Why new tasks were needed
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-everything-that-was-added-or-changed" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. Everything that was added or changed
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-data-and-dependencies" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. Data and dependencies
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-the-model-profile" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. The model profile
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5-the-tasks" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. The tasks
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="5. The tasks">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#51-multiple-choice-mmlu-pro-mmlu-redux-c-eval" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5.1 Multiple choice: MMLU-Pro, MMLU-Redux, C-Eval
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#52-supergpqa-evalkit_q35_supergpqa" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5.2 SuperGPQA (evalkit_q35_supergpqa)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#53-ifbench-evalkit_q35_ifbench" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5.3 IFBench (evalkit_q35_ifbench)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#54-longbench-v2-evalkit_q35_longbench_v2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5.4 LongBench v2 (evalkit_q35_longbench_v2)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#55-hmmt-feb-25-nov-25-evalkit_q35_hmmt_feb25-_nov25" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5.5 HMMT Feb 25 / Nov 25 (evalkit_q35_hmmt_feb25, _nov25)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#56-livecodebench-v6-evalkit_q35_livecodebench_v6" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5.6 LiveCodeBench v6 (evalkit_q35_livecodebench_v6)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#6-changes-to-evalkits-code" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6. Changes to evalkit's code
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="6. Changes to evalkit&#39;s code">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#61-code-tasks-in-thinking-mode-runnerplanpy-runnerexecutorpy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6.1 Code tasks in thinking mode (runner/plan.py, runner/executor.py)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#62-per-task-program-time-limit-sandboxsettingspy-sandboxscoringpy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6.2 Per-task program time limit (sandbox/settings.py, sandbox/scoring.py)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#63-offline-loader-offlinepy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6.3 Offline loader (offline.py)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#64-unfinished-thinking-warning-runnerexecutorpy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6.4 Unfinished-thinking warning (runner/executor.py)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#65-reusing-slow-process_docs-results-srcevalkitprocess_memopy-new" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6.5 Reusing slow process_docs results (src/evalkit/process_memo.py, new)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#7-suites-and-the-reference-file" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7. Suites and the reference file
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#8-tests" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        8. Tests
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#9-running-checking-and-correcting" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        9. Running, checking and correcting
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#10-checklist-for-a-new-model-card" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        10. Checklist for a new model card
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="backends.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Add a model backend
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="storage.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Add a storage backend
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="metrics.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Add a metric
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="dataset-formats.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Add a dataset format
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="custom-evaluations.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Judges and custom evaluations
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../LM_EVAL_CHANGES.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Changes to lm-eval
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../upgrading-lm-eval.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Upgrading lm-eval
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../offline-bundle.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Offline bundle
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../REQUIREMENTS.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Requirements
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../PROGRESS.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Project status
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#1-why-new-tasks-were-needed" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. Why new tasks were needed
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-everything-that-was-added-or-changed" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. Everything that was added or changed
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-data-and-dependencies" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. Data and dependencies
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-the-model-profile" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. The model profile
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5-the-tasks" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. The tasks
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="5. The tasks">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#51-multiple-choice-mmlu-pro-mmlu-redux-c-eval" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5.1 Multiple choice: MMLU-Pro, MMLU-Redux, C-Eval
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#52-supergpqa-evalkit_q35_supergpqa" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5.2 SuperGPQA (evalkit_q35_supergpqa)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#53-ifbench-evalkit_q35_ifbench" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5.3 IFBench (evalkit_q35_ifbench)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#54-longbench-v2-evalkit_q35_longbench_v2" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5.4 LongBench v2 (evalkit_q35_longbench_v2)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#55-hmmt-feb-25-nov-25-evalkit_q35_hmmt_feb25-_nov25" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5.5 HMMT Feb 25 / Nov 25 (evalkit_q35_hmmt_feb25, _nov25)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#56-livecodebench-v6-evalkit_q35_livecodebench_v6" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5.6 LiveCodeBench v6 (evalkit_q35_livecodebench_v6)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#6-changes-to-evalkits-code" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6. Changes to evalkit's code
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="6. Changes to evalkit&#39;s code">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#61-code-tasks-in-thinking-mode-runnerplanpy-runnerexecutorpy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6.1 Code tasks in thinking mode (runner/plan.py, runner/executor.py)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#62-per-task-program-time-limit-sandboxsettingspy-sandboxscoringpy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6.2 Per-task program time limit (sandbox/settings.py, sandbox/scoring.py)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#63-offline-loader-offlinepy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6.3 Offline loader (offline.py)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#64-unfinished-thinking-warning-runnerexecutorpy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6.4 Unfinished-thinking warning (runner/executor.py)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#65-reusing-slow-process_docs-results-srcevalkitprocess_memopy-new" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6.5 Reusing slow process_docs results (src/evalkit/process_memo.py, new)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#7-suites-and-the-reference-file" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7. Suites and the reference file
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#8-tests" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        8. Tests
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#9-running-checking-and-correcting" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        9. Running, checking and correcting
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#10-checklist-for-a-new-model-card" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        10. Checklist for a new model card
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+
+<h1 id="case-study-the-qwen35-model-card-tasks-tasksqwen35">Case study: the Qwen3.5 model-card tasks (<code>tasks/qwen35/</code>)<a class="headerlink" href="#case-study-the-qwen35-model-card-tasks-tasksqwen35" title="Permanent link">&para;</a></h1>
+<p>This page records, step by step, how the tasks for the Qwen3.5-4B model card were built
+(2026-11-26/27): which data was downloaded, every new file, every change to evalkit's own
+code, the tests, and how the first run was checked and corrected. Follow it to rebuild the
+tasks from scratch, or to build the same kind of task set for another model card.</p>
+<p>Results and the analysis of the runs: <code>outputs/reports/qwen3.5-4b_findings.md</code>. How to <em>run</em>
+the suite: <a href="../../user-guide/reproducing-published-scores.html#the-qwen35-4b-model-card-qwen35_card">Reproducing published scores</a>.</p>
+<h2 id="1-why-new-tasks-were-needed">1. Why new tasks were needed<a class="headerlink" href="#1-why-new-tasks-were-needed" title="Permanent link">&para;</a></h2>
+<p>The card (huggingface.co/Qwen/Qwen3.5-4B, "Benchmark Results &gt; Language") gives scores for a
+post-trained model in <strong>thinking mode</strong>, with no prompts, shots or extraction rules. lm-eval
+v0.4.13 has only some of these benchmarks, and those it has are written for base models:</p>
+<table>
+<thead>
+<tr>
+<th>Card benchmark</th>
+<th>In lm-eval v0.4.13?</th>
+<th>Why it could not be used as is</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>MMLU-Pro</td>
+<td><code>mmlu_pro</code></td>
+<td>5-shot, greedy, stops at <code>Question:</code>, 2,048 tokens, regex <code>answer is (X)</code>: cuts the thinking off and cannot read the card's <code>"answer": "C"</code> format</td>
+</tr>
+<tr>
+<td>MMLU-Redux</td>
+<td><code>mmlu-redux</code> (generative)</td>
+<td>takes the <em>first</em> capital letter A-D anywhere in the output (a random one after thinking); 57 separate subject tasks</td>
+</tr>
+<tr>
+<td>C-Eval</td>
+<td><code>ceval-valid</code></td>
+<td><code>multiple_choice</code> (log-probabilities of A-D): nothing is generated, so there is no thinking</td>
+</tr>
+<tr>
+<td>LongBench v2</td>
+<td><code>longbench2</code></td>
+<td><code>multiple_choice</code> as well; no 120K-token truncation, which the official harness does</td>
+</tr>
+<tr>
+<td>IFEval</td>
+<td><code>ifeval</code></td>
+<td><strong>fits: used unchanged</strong></td>
+</tr>
+<tr>
+<td>SuperGPQA, IFBench, HMMT Feb/Nov 25, LiveCodeBench v6</td>
+<td>no</td>
+<td>written from the official harnesses</td>
+</tr>
+</tbody>
+</table>
+<p>Rule followed throughout: <strong>the data and the checking are the benchmark's own</strong>; only the
+prompt format (the card's "Standardize Output Format" advice, or the official harness's
+prompt), the decoding and the answer reading were written for a thinking chat model. Nothing
+was tuned toward the card's numbers.</p>
+<h2 id="2-everything-that-was-added-or-changed">2. Everything that was added or changed<a class="headerlink" href="#2-everything-that-was-added-or-changed" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>New / changed</th>
+<th>What</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>tasks/qwen35/utils.py</code></td>
+<td>new</td>
+<td>prompts, loaders, answer extraction, scoring for all tasks</td>
+</tr>
+<tr>
+<td><code>tasks/qwen35/*.yaml</code> (11 files)</td>
+<td>new</td>
+<td>one lm-eval task per benchmark (section 5)</td>
+</tr>
+<tr>
+<td><code>tasks/qwen35/longbench_v2_0shot.txt</code></td>
+<td>new</td>
+<td>official LongBench v2 0-shot template</td>
+</tr>
+<tr>
+<td><code>tasks/qwen35/supergpqa_zero_shot_prompt.yaml</code></td>
+<td>new</td>
+<td>official SuperGPQA 0-shot template</td>
+</tr>
+<tr>
+<td><code>tasks/qwen35/lcb_harness.py</code></td>
+<td>new</td>
+<td>port of LiveCodeBench's test runner</td>
+</tr>
+<tr>
+<td><code>tasks/qwen35/ifbench/</code></td>
+<td>new, vendored</td>
+<td>official IFBench checkers (Apache-2.0, unmodified, with <code>LICENSE</code>)</td>
+</tr>
+<tr>
+<td><code>src/evalkit/runner/plan.py</code></td>
+<td>changed</td>
+<td><code>PlannedTask.chat_code</code> (section 6.1)</td>
+</tr>
+<tr>
+<td><code>src/evalkit/runner/executor.py</code></td>
+<td>changed</td>
+<td>thinking-mode code-task check; unfinished-thinking warning (6.1, 6.4)</td>
+</tr>
+<tr>
+<td><code>src/evalkit/sandbox/settings.py</code>, <code>sandbox/scoring.py</code>, <code>configs/sandbox.yaml</code></td>
+<td>changed</td>
+<td>per-task program time limit (6.2)</td>
+</tr>
+<tr>
+<td><code>src/evalkit/offline.py</code></td>
+<td>changed</td>
+<td><code>SPLIT_RENAMES</code> entries; save_to_disk folders (6.3)</td>
+</tr>
+<tr>
+<td><code>src/evalkit/process_memo.py</code></td>
+<td>new</td>
+<td>in-memory reuse of slow <code>process_docs</code> results (6.5)</td>
+</tr>
+<tr>
+<td><code>configs/models/qwen3.5-4b-thinking.yaml</code></td>
+<td>changed</td>
+<td>card sampling and token budgets (section 4)</td>
+</tr>
+<tr>
+<td><code>configs/suites/qwen35_card.yaml</code>, <code>qwen35_card_sized.yaml</code></td>
+<td>new</td>
+<td>suites (section 7)</td>
+</tr>
+<tr>
+<td><code>configs/references/qwen35_card.yaml</code></td>
+<td>new</td>
+<td>the card's published values (section 7)</td>
+</tr>
+<tr>
+<td><code>configs/datasets.yaml</code></td>
+<td>changed</td>
+<td>registry entries for the new datasets (section 3)</td>
+</tr>
+<tr>
+<td><code>requirements/base.txt</code>, <code>wheels/common/</code></td>
+<td>changed</td>
+<td><code>emoji</code>, <code>syllapy</code> for IFBench (section 3)</td>
+</tr>
+<tr>
+<td><code>pyproject.toml</code></td>
+<td>changed</td>
+<td><code>extend-exclude = ["tasks/qwen35/ifbench"]</code> (vendored code is not linted)</td>
+</tr>
+<tr>
+<td><code>tests/test_qwen35_tasks.py</code>, <code>tests/test_process_memo.py</code></td>
+<td>new</td>
+<td>tests (section 8)</td>
+</tr>
+</tbody>
+</table>
+<p>No file of the vendored lm-eval was changed.</p>
+<h2 id="3-data-and-dependencies">3. Data and dependencies<a class="headerlink" href="#3-data-and-dependencies" title="Permanent link">&para;</a></h2>
+<p>All datasets are public (no Hugging Face account) and small. Download on a machine with
+internet, pinned to the revisions used here, into <code>data/hf/&lt;org&gt;/&lt;repo&gt;/</code>:</p>
+<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">huggingface_hub</span><span class="w"> </span><span class="kn">import</span> <span class="n">snapshot_download</span>
+
+<span class="k">for</span> <span class="n">repo</span><span class="p">,</span> <span class="n">rev</span><span class="p">,</span> <span class="n">patterns</span> <span class="ow">in</span> <span class="p">[</span>
+    <span class="p">(</span><span class="s2">"ceval/ceval-exam"</span><span class="p">,</span> <span class="s2">"617524a00b307ff6f9933702f724131fe12ca7ce"</span><span class="p">,</span> <span class="kc">None</span><span class="p">),</span>
+    <span class="p">(</span><span class="s2">"MathArena/hmmt_feb_2025"</span><span class="p">,</span> <span class="s2">"6fdc4277120810ff75aa22d2d5489b91f7a262a1"</span><span class="p">,</span> <span class="kc">None</span><span class="p">),</span>
+    <span class="p">(</span><span class="s2">"MathArena/hmmt_nov_2025"</span><span class="p">,</span> <span class="s2">"118dbfb45c4c9467c672268ed55166642897aa46"</span><span class="p">,</span> <span class="kc">None</span><span class="p">),</span>
+    <span class="p">(</span><span class="s2">"allenai/IFBench_test"</span><span class="p">,</span> <span class="s2">"ed7c12452594b7028b15807b86d3938150b663ae"</span><span class="p">,</span> <span class="kc">None</span><span class="p">),</span>
+    <span class="c1"># only the v6 additions (problems Jan-Apr 2025); the full repo is several GB</span>
+    <span class="p">(</span><span class="s2">"livecodebench/code_generation_lite"</span><span class="p">,</span> <span class="s2">"0fe84c3912ea0c4d4a78037083943e8f0c4dd505"</span><span class="p">,</span>
+     <span class="p">[</span><span class="s2">"test6.jsonl"</span><span class="p">,</span> <span class="s2">"README.md"</span><span class="p">]),</span>
+    <span class="p">(</span><span class="s2">"m-a-p/SuperGPQA"</span><span class="p">,</span> <span class="s2">"4430d4458112c7d4497fdcf94d7cc223313d6acf"</span><span class="p">,</span> <span class="kc">None</span><span class="p">),</span>
+<span class="p">]:</span>
+    <span class="n">snapshot_download</span><span class="p">(</span><span class="n">repo</span><span class="p">,</span> <span class="n">repo_type</span><span class="o">=</span><span class="s2">"dataset"</span><span class="p">,</span> <span class="n">revision</span><span class="o">=</span><span class="n">rev</span><span class="p">,</span> <span class="n">local_dir</span><span class="o">=</span><span class="sa">f</span><span class="s2">"data/hf/</span><span class="si">{</span><span class="n">repo</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span>
+                      <span class="n">allow_patterns</span><span class="o">=</span><span class="n">patterns</span><span class="p">)</span>
+</code></pre></div>
+<p>Already present before: <code>TIGER-Lab/MMLU-Pro</code>, <code>edinburgh-dawg/mmlu-redux-2.0</code>,
+<code>edinburgh-dawg/mmlu-redux</code> (1.0), <code>recursal/longbench-v2</code>, <code>google/IFEval</code>.
+The Qwen3.5 tokenizer (for LongBench truncation) is in <code>data/tokenizers/Qwen/Qwen3.5-4B/</code>.</p>
+<p>Then:</p>
+<ol>
+<li><strong>Registry</strong> (<code>configs/datasets.yaml</code>): one entry per repo with <code>source: huggingface</code>,
+   <code>path</code>, <code>format</code>, <code>revision</code>, <code>license</code>, <code>url</code> (as for every other dataset). LiveCodeBench's
+   entry has a <code>note</code> that only <code>test6.jsonl</code> is present.</li>
+<li><strong>Split names</strong> (<code>src/evalkit/offline.py</code>, <code>SPLIT_RENAMES</code>): SuperGPQA's single JSONL file
+   is named <code>SuperGPQA-all.jsonl</code>, so the loader would call the split <code>SuperGPQA-all</code>; the Hub
+   calls it <code>train</code>:
+   <div class="highlight"><pre><span></span><code><span class="s2">"m-a-p/SuperGPQA"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"SuperGPQA-all"</span><span class="p">:</span> <span class="s2">"train"</span><span class="p">},</span>  <span class="c1"># one JSONL file (HF split: train)</span>
+</code></pre></div></li>
+<li><strong>NLTK data</strong> for IFBench in <code>data/nltk_data/</code> (evalkit sets <code>NLTK_DATA</code> to it,
+   <code>src/evalkit/paths.py</code>): <code>stopwords</code>, <code>averaged_perceptron_tagger_eng</code>, <code>punkt</code>
+   (<code>python -m nltk.downloader -d data/nltk_data stopwords averaged_perceptron_tagger_eng punkt</code>).</li>
+<li><strong>Python packages</strong> for IFBench's checkers: <code>emoji==2.16.0</code>, <code>syllapy==0.8.0</code> (pure Python,
+   pinned in <code>requirements/base.txt</code>, wheels in <code>wheels/common/</code>, checksums in
+   <code>wheels/SHA256SUMS.txt</code>).</li>
+<li><code>python main.py check-data</code> to confirm every task loads.</li>
+</ol>
+<h2 id="4-the-model-profile">4. The model profile<a class="headerlink" href="#4-the-model-profile" title="Permanent link">&para;</a></h2>
+<p><code>configs/models/qwen3.5-4b-thinking.yaml</code> follows the card's "Best Practices":</p>
+<div class="highlight"><pre><span></span><code><span class="nt">gen_kwargs</span><span class="p">:</span><span class="w">                      </span><span class="c1"># card, thinking mode, general tasks</span>
+<span class="w">  </span><span class="nt">temperature</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">1.0</span>
+<span class="w">  </span><span class="nt">top_p</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">0.95</span>
+<span class="w">  </span><span class="nt">top_k</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">20</span>
+<span class="w">  </span><span class="nt">min_p</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">0.0</span>
+<span class="w">  </span><span class="nt">presence_penalty</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">1.5</span>
+<span class="w">  </span><span class="nt">repetition_penalty</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">1.0</span>
+<span class="w">  </span><span class="nt">frequency_penalty</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">0.0</span>
+<span class="nt">max_gen_toks</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">32768</span><span class="w">              </span><span class="c1"># card: 32,768 for most queries</span>
+<span class="nt">max_length</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">262144</span><span class="w">               </span><span class="c1"># = server max_model_len: LongBench prompts (~120K) + output</span>
+<span class="nt">task_gen_kwargs</span><span class="p">:</span><span class="w">                 </span><span class="c1"># the profile's budget replaces the tasks' short limits</span>
+<span class="w">  </span><span class="s">"*"</span><span class="p p-Indicator">:</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">max_gen_toks</span><span class="p">:</span><span class="w"> </span><span class="nv">32768</span><span class="p p-Indicator">}</span>
+<span class="w">  </span><span class="s">"evalkit_q35_hmmt*"</span><span class="p p-Indicator">:</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">max_gen_toks</span><span class="p">:</span><span class="w"> </span><span class="nv">81920</span><span class="p p-Indicator">}</span><span class="w">           </span><span class="c1"># card: 81,920 for competition math</span>
+<span class="w">  </span><span class="s">"evalkit_q35_livecodebench*"</span><span class="p p-Indicator">:</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">max_gen_toks</span><span class="p">:</span><span class="w"> </span><span class="nv">81920</span><span class="p p-Indicator">}</span><span class="w">  </span><span class="c1"># ... and programming</span>
+<span class="nt">max_concurrent_per_replica</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">64</span><span class="w">   </span><span class="c1"># measured: 5,255 tok/s at 64 parallel requests</span>
+<span class="nt">timeout_s</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">3600</span>
+<span class="nt">retry</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">max_retries</span><span class="p">:</span><span class="w"> </span><span class="nv">30</span><span class="p p-Indicator">}</span>
+<span class="nt">apply_chat_template</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
+<span class="nt">thinking</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">true</span>
+</code></pre></div>
+<p>Check the server first: <code>python main.py check-thinking --model qwen3.5-4b-thinking</code> and
+<code>python main.py check-sampling --model qwen3.5-4b-thinking</code>.</p>
+<p>In thinking mode evalkit removes the thinking block and scores only the text after
+<code>&lt;/think&gt;</code>; an answer whose thinking reaches the token limit is empty (counted wrong, and
+logged). All task YAMLs therefore use <code>until: []</code> (stop sequences could match inside the
+reasoning) and <code>do_sample: false</code> as a placeholder that the profile's sampling replaces.</p>
+<h2 id="5-the-tasks">5. The tasks<a class="headerlink" href="#5-the-tasks" title="Permanent link">&para;</a></h2>
+<p>All share <code>tasks/qwen35/utils.py</code>. lm-eval loads <code>!function utils.xxx</code> from the YAML's folder.</p>
+<h3 id="51-multiple-choice-mmlu-pro-mmlu-redux-c-eval">5.1 Multiple choice: MMLU-Pro, MMLU-Redux, C-Eval<a class="headerlink" href="#51-multiple-choice-mmlu-pro-mmlu-redux-c-eval" title="Permanent link">&para;</a></h3>
+<p><strong>Prompt</strong>: the question, the options as <code>A. ...</code>, then the card's instruction verbatim:</p>
+<div class="highlight"><pre><span></span><code><span class="n">MC_INSTRUCTION</span> <span class="o">=</span> <span class="s1">'Please show your choice in the `answer` field with only the choice letter, e.g., `"answer": "C"`.'</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">mc_prompt</span><span class="p">(</span><span class="n">question</span><span class="p">,</span> <span class="n">options</span><span class="p">):</span>
+    <span class="n">lines</span> <span class="o">=</span> <span class="p">[</span><span class="n">question</span><span class="o">.</span><span class="n">strip</span><span class="p">(),</span> <span class="s2">""</span><span class="p">]</span> <span class="o">+</span> <span class="p">[</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">LETTERS</span><span class="p">[</span><span class="n">i</span><span class="p">]</span><span class="si">}</span><span class="s2">. </span><span class="si">{</span><span class="nb">str</span><span class="p">(</span><span class="n">o</span><span class="p">)</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span><span class="si">}</span><span class="s2">"</span> <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">o</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">options</span><span class="p">)]</span>
+    <span class="k">return</span> <span class="s2">"</span><span class="se">\n</span><span class="s2">"</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">lines</span><span class="p">)</span> <span class="o">+</span> <span class="s2">"</span><span class="se">\n\n</span><span class="s2">"</span> <span class="o">+</span> <span class="n">MC_INSTRUCTION</span>
+</code></pre></div>
+<p><strong>Extraction</strong> (<code>extract_choice</code>): the JSON <code>answer</code> field first, then <code>answer is (X)</code> /
+<code>Answer: X</code>, the C-Eval form <code>“答案”: “B”</code>, <code>\boxed{X}</code>; the <strong>last</strong> match wins. If none,
+the last line when it is only a letter (<code>**B**</code>) or restates exactly one option's text
+(<code>B. Personal values</code>). Two letters (<code>"AC"</code>) or letters mentioned in passing give no answer.
+Before matching, <code>unbackspace()</code> turns the control character U+0008 into <code>\b</code> (the model
+sometimes writes <code>\x08oxed{C}</code> for <code>\boxed{C}</code>, see section 9). The metric <code>answer_found</code>
+(share of answers with an extracted letter) is reported next to <code>acc</code>, so extraction
+failures are visible in every run.</p>
+<p><strong>Data per benchmark</strong> (<code>process_docs</code> adds <code>options</code> and <code>answer_letter</code>):</p>
+<table>
+<thead>
+<tr>
+<th>Task</th>
+<th>Data</th>
+<th><code>process_docs</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>evalkit_q35_mmlu_pro</code></td>
+<td><code>TIGER-Lab/MMLU-Pro</code> test, 12,032</td>
+<td><code>process_mmlu_pro</code>: drops <code>N/A</code> padding options</td>
+</tr>
+<tr>
+<td><code>evalkit_q35_mmlu_redux</code></td>
+<td><code>edinburgh-dawg/mmlu-redux-2.0</code> test, 57 subjects</td>
+<td><code>process_mmlu_redux</code>: keeps <code>error_type == "ok"</code> (5,330)</td>
+</tr>
+<tr>
+<td><code>evalkit_q35_mmlu_redux_v1</code></td>
+<td><code>edinburgh-dawg/mmlu-redux</code> (1.0), 30 subjects</td>
+<td>same (2,722)</td>
+</tr>
+<tr>
+<td><code>evalkit_q35_ceval</code></td>
+<td><code>ceval/ceval-exam</code> <strong>validation</strong> (test answers are not public)</td>
+<td><code>process_ceval</code> (1,346)</td>
+</tr>
+</tbody>
+</table>
+<p><strong>All subjects in one task.</strong> MMLU-Redux and C-Eval are stored one config per subject. One
+task per subject would run them one after another, each waiting for its slowest thinking
+answer (minutes). So the YAML uses lm-eval's <code>custom_dataset</code> to build one dataset of all
+subjects, keeping <code>subject</code> in every record:</p>
+<div class="highlight"><pre><span></span><code><span class="nt">dataset_path</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">edinburgh-dawg/mmlu-redux-2.0</span>
+<span class="nt">custom_dataset</span><span class="p">:</span><span class="w"> </span><span class="kt">!function</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">utils.load_mmlu_redux_2</span>
+<span class="nt">test_split</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">test</span>
+</code></pre></div>
+<div class="highlight"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">_all_subjects</span><span class="p">(</span><span class="n">repo</span><span class="p">,</span> <span class="n">split</span><span class="p">,</span> <span class="n">columns</span><span class="p">):</span>
+    <span class="n">parts</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">subject</span> <span class="ow">in</span> <span class="n">_subjects</span><span class="p">(</span><span class="n">repo</span><span class="p">):</span>                       <span class="c1"># sub-folders of data/hf/&lt;repo&gt;</span>
+        <span class="n">part</span> <span class="o">=</span> <span class="n">datasets</span><span class="o">.</span><span class="n">load_dataset</span><span class="p">(</span><span class="n">repo</span><span class="p">,</span> <span class="n">subject</span><span class="p">,</span> <span class="n">split</span><span class="o">=</span><span class="n">split</span><span class="p">)</span>
+        <span class="n">part</span> <span class="o">=</span> <span class="n">part</span><span class="o">.</span><span class="n">select_columns</span><span class="p">(</span><span class="nb">list</span><span class="p">(</span><span class="n">columns</span><span class="p">))</span><span class="o">.</span><span class="n">map</span><span class="p">(</span><span class="k">lambda</span> <span class="n">d</span><span class="p">,</span> <span class="n">s</span><span class="o">=</span><span class="n">subject</span><span class="p">:</span> <span class="p">{</span><span class="s2">"subject"</span><span class="p">:</span> <span class="n">s</span><span class="p">})</span>
+        <span class="n">parts</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">part</span><span class="o">.</span><span class="n">cast</span><span class="p">(</span><span class="n">parts</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">features</span><span class="p">)</span> <span class="k">if</span> <span class="n">parts</span> <span class="k">else</span> <span class="n">part</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">datasets</span><span class="o">.</span><span class="n">DatasetDict</span><span class="p">({</span><span class="s2">"test"</span><span class="p">:</span> <span class="n">datasets</span><span class="o">.</span><span class="n">concatenate_datasets</span><span class="p">(</span><span class="n">parts</span><span class="p">)})</span>
+</code></pre></div>
+<p>Only the used columns are kept and cast to the first subject's types: unused MMLU-Redux
+columns (<code>correct_answer</code>, <code>potential_reason</code>) have different types in different subjects,
+and <code>concatenate_datasets</code> refuses them.</p>
+<h3 id="52-supergpqa-evalkit_q35_supergpqa">5.2 SuperGPQA (<code>evalkit_q35_supergpqa</code>)<a class="headerlink" href="#52-supergpqa-evalkit_q35_supergpqa" title="Permanent link">&para;</a></h3>
+<p>The official repository's 0-shot prompt (<code>config/prompt/zero-shot.yaml</code>, copied to
+<code>supergpqa_zero_shot_prompt.yaml</code>), filled as <code>infer/data_loader.py</code> does (options as
+<code>A) ...</code>), and its 0-shot extraction (<code>eval/eval.py</code>): label patterns, else the option text.
+The extraction code is shared with the base-model reproduction task
+(<code>tasks/reference_reproduction/supergpqa/utils.py</code>, official regexes in
+<code>answer_patterns.json</code>) and loaded by <code>_supergpqa_official()</code>. Data: <code>m-a-p/SuperGPQA</code>, 26,529.</p>
+<h3 id="53-ifbench-evalkit_q35_ifbench">5.3 IFBench (<code>evalkit_q35_ifbench</code>)<a class="headerlink" href="#53-ifbench-evalkit_q35_ifbench" title="Permanent link">&para;</a></h3>
+<p>The prompt is the dataset's <code>prompt</code>. Checking is the official code, vendored unmodified
+from github.com/allenai/IFBench (<code>src/ifbench/*.py</code> → <code>tasks/qwen35/ifbench/</code>, Apache-2.0,
+<code>LICENSE</code> kept). <code>_ifbench_lib()</code> puts <code>tasks/qwen35</code> on <code>sys.path</code> so the package's own
+<code>from ifbench import ...</code> works. <code>ifbench_process_results</code> runs
+<code>test_instruction_following_strict</code> and <code>..._loose</code> and returns the four IFEval-style
+metrics; instruction-level ones use <code>agg_inst_level_acc</code> (flatten, then mean).</p>
+<h3 id="54-longbench-v2-evalkit_q35_longbench_v2">5.4 LongBench v2 (<code>evalkit_q35_longbench_v2</code>)<a class="headerlink" href="#54-longbench-v2-evalkit_q35_longbench_v2" title="Permanent link">&para;</a></h3>
+<p>As the official <code>pred.py</code>: template <code>prompts/0shot.txt</code> (copied to <code>longbench_v2_0shot.txt</code>,
+placeholders <code>$DOC$ $Q$ $C_A$ ... $C_D$</code>), prompt truncated to <strong>120,000 tokens</strong> (the value
+for 128K-context models in <code>config/model2maxlen.json</code>) by keeping the first and last 60,000
+tokens of the Qwen3.5 tokenizer's encoding, answer read with <code>extract_answer</code>
+(<code>The correct answer is (X)</code>). Thinking mode replaces the harness's separate CoT pass.</p>
+<div class="highlight"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">longbench_prompt</span><span class="p">(</span><span class="n">doc</span><span class="p">):</span>
+    <span class="n">prompt</span> <span class="o">=</span> <span class="n">template</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="s2">"$DOC$"</span><span class="p">,</span> <span class="n">doc</span><span class="p">[</span><span class="s2">"context"</span><span class="p">]</span><span class="o">.</span><span class="n">strip</span><span class="p">())</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="s2">"$Q$"</span><span class="p">,</span> <span class="o">...</span><span class="p">)</span><span class="o">...</span>
+    <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">prompt</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">2_000_000</span><span class="p">:</span>                    <span class="c1"># speed only: same kept tokens</span>
+        <span class="n">prompt</span> <span class="o">=</span> <span class="n">prompt</span><span class="p">[:</span><span class="mi">1_000_000</span><span class="p">]</span> <span class="o">+</span> <span class="n">prompt</span><span class="p">[</span><span class="o">-</span><span class="mi">1_000_000</span><span class="p">:]</span>
+    <span class="n">ids</span> <span class="o">=</span> <span class="n">tokenizer</span><span class="o">.</span><span class="n">encode</span><span class="p">(</span><span class="n">prompt</span><span class="p">)</span>
+    <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">ids</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">120000</span><span class="p">:</span>
+        <span class="n">ids</span> <span class="o">=</span> <span class="n">ids</span><span class="p">[:</span><span class="mi">60000</span><span class="p">]</span> <span class="o">+</span> <span class="n">ids</span><span class="p">[</span><span class="o">-</span><span class="mi">60000</span><span class="p">:]</span>
+        <span class="n">prompt</span> <span class="o">=</span> <span class="n">tokenizer</span><span class="o">.</span><span class="n">decode</span><span class="p">(</span><span class="n">ids</span><span class="p">,</span> <span class="n">skip_special_tokens</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">prompt</span>
+</code></pre></div>
+<p><code>process_longbench</code> builds every prompt once (<code>dataset.map</code>) and drops the multi-megabyte
+<code>context</code> column. Building takes ~3.5 minutes, so the result is reused within the process
+(section 6.5).</p>
+<h3 id="55-hmmt-feb-25-nov-25-evalkit_q35_hmmt_feb25-_nov25">5.5 HMMT Feb 25 / Nov 25 (<code>evalkit_q35_hmmt_feb25</code>, <code>_nov25</code>)<a class="headerlink" href="#55-hmmt-feb-25-nov-25-evalkit_q35_hmmt_feb25-_nov25" title="Permanent link">&para;</a></h3>
+<p>Data <code>MathArena/hmmt_feb_2025</code> / <code>hmmt_nov_2025</code> (30 problems each). Prompt: the problem and
+the card's math instruction <code>Please reason step by step, and put your final answer within
+\boxed{}.</code> Four sampled answers per problem, scored as their mean (<strong>avg@4</strong>, as MathArena
+reports):</p>
+<div class="highlight"><pre><span></span><code><span class="nt">repeats</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">4</span>
+<span class="nt">filter_list</span><span class="p">:</span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">all</span>
+<span class="w">    </span><span class="nt">filter</span><span class="p">:</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">function</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">take_first_k</span>
+<span class="w">        </span><span class="nt">k</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">4</span>
+<span class="nt">generation_kwargs</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">until</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[],</span><span class="nt"> do_sample</span><span class="p">:</span><span class="w"> </span><span class="nv">true</span><span class="p p-Indicator">,</span><span class="nt"> temperature</span><span class="p">:</span><span class="w"> </span><span class="nv">1.0</span><span class="p p-Indicator">,</span><span class="nt"> top_p</span><span class="p">:</span><span class="w"> </span><span class="nv">0.95</span><span class="p p-Indicator">,</span><span class="nt"> top_k</span><span class="p">:</span><span class="w"> </span><span class="nv">20</span><span class="p p-Indicator">,</span><span class="nt"> min_p</span><span class="p">:</span><span class="w"> </span><span class="nv">0.0</span><span class="p p-Indicator">}</span>
+</code></pre></div>
+<p><code>math_process_results</code> takes the last <code>\boxed{...}</code> (balanced braces) of each answer and
+compares it with the gold answer: equal after normalisation (<code>\dfrac</code>→<code>\frac</code>, spaces, <code>$</code>,
+<code>\text{}</code>), else <code>math_verify</code>. Note: with <code>take_first_k</code>, <code>process_results</code> receives the
+document's answers as <strong>one nested list</strong> (<code>results[0]</code> is the list); the function flattens it.</p>
+<h3 id="56-livecodebench-v6-evalkit_q35_livecodebench_v6">5.6 LiveCodeBench v6 (<code>evalkit_q35_livecodebench_v6</code>)<a class="headerlink" href="#56-livecodebench-v6-evalkit_q35_livecodebench_v6" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Data</strong> (<code>load_livecodebench_v6</code>): <code>test6.jsonl</code>, problems with contest dates
+  2025-02-01 .. 2025-05-01 (131; the card's window is not stated). Private tests are stored
+  as base64 → zlib → pickle → JSON string; they are decoded with a restricted unpickler that
+  refuses every global (<code>_StringsOnlyUnpickler</code>), so a crafted file cannot run code.</li>
+<li><strong>Prompt</strong>: the official generic template (<code>lcb_runner/prompts/code_generation.py</code>), with or
+  without starter code; the official system message is the YAML's <code>description</code> (lm-eval sends
+  it as the system message when the chat template is applied).</li>
+<li><strong>Extraction</strong>: the code between the last two lines containing <code>```</code>
+  (<code>lcb_runner/utils/extraction_utils.extract_code</code>).</li>
+<li><strong>Grading</strong>: <code>lcb_harness.py</code>, a port of the official <code>testing_util.py</code> (same import
+  prelude, stdin programs wrapped in a function, same output comparison: stripped lines, then
+  <code>Decimal</code>; stop at the first failing test). Two changes were needed in evalkit's sandbox:
+  <code>unittest.mock</code> cannot be imported there (it imports <code>ssl</code>, which subclasses the blocked
+  <code>socket.socket</code>), so the patches are applied by hand in <code>call_method</code>; and <code>signal.alarm</code>
+  does not exist on Windows, so the 6-second per-test limit is a watchdog thread
+  (<code>_thread.interrupt_main</code>).</li>
+<li><code>lcb_build_programs</code> (an lm-eval <code>custom</code> filter) writes one program per answer:
+  harness + <code>SOLUTION = "&lt;code&gt;"</code> + <code>TESTS = ...</code> + <code>main(SOLUTION, TESTS)</code>. evalkit runs it in
+  its sandbox; exit without error = pass. Metric: <code>pass@1</code>.</li>
+<li><code>metadata: {chat_code: true}</code> marks the task as a code task whose code comes out of a chat
+  answer (section 6.1).</li>
+</ul>
+<h2 id="6-changes-to-evalkits-code">6. Changes to evalkit's code<a class="headerlink" href="#6-changes-to-evalkits-code" title="Permanent link">&para;</a></h2>
+<h3 id="61-code-tasks-in-thinking-mode-runnerplanpy-runnerexecutorpy">6.1 Code tasks in thinking mode (<code>runner/plan.py</code>, <code>runner/executor.py</code>)<a class="headerlink" href="#61-code-tasks-in-thinking-mode-runnerplanpy-runnerexecutorpy" title="Permanent link">&para;</a></h3>
+<p>evalkit refused every code-execution (EXEC) task in thinking mode, because tasks like
+HumanEval expect bare code that continues the prompt. LiveCodeBench reads its code out of a
+markdown answer, so it must be allowed. A task opts in with <code>metadata.chat_code: true</code>:</p>
+<div class="highlight"><pre><span></span><code><span class="c1"># plan.py, PlannedTask</span>
+<span class="n">chat_code</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span>                <span class="c1"># EXEC task that reads code from a chat answer (metadata.chat_code)</span>
+<span class="c1"># plan.py, _plan_one(...)</span>
+<span class="n">chat_code</span><span class="o">=</span><span class="nb">bool</span><span class="p">((</span><span class="n">cfg</span><span class="o">.</span><span class="n">metadata</span> <span class="ow">or</span> <span class="p">{})</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"chat_code"</span><span class="p">)))</span>
+
+<span class="c1"># executor.py, _check_decoding: before</span>
+<span class="n">code</span> <span class="o">=</span> <span class="p">[</span><span class="n">t</span><span class="o">.</span><span class="n">name</span> <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="n">plan</span> <span class="k">if</span> <span class="n">t</span><span class="o">.</span><span class="n">request_type</span> <span class="o">==</span> <span class="s2">"EXEC"</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">t</span><span class="o">.</span><span class="n">prefills_reply</span><span class="p">]</span>
+<span class="c1"># after</span>
+<span class="n">code</span> <span class="o">=</span> <span class="p">[</span><span class="n">t</span><span class="o">.</span><span class="n">name</span> <span class="k">for</span> <span class="n">t</span> <span class="ow">in</span> <span class="n">plan</span> <span class="k">if</span> <span class="n">t</span><span class="o">.</span><span class="n">request_type</span> <span class="o">==</span> <span class="s2">"EXEC"</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">t</span><span class="o">.</span><span class="n">prefills_reply</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">t</span><span class="o">.</span><span class="n">chat_code</span><span class="p">]</span>
+</code></pre></div>
+<h3 id="62-per-task-program-time-limit-sandboxsettingspy-sandboxscoringpy">6.2 Per-task program time limit (<code>sandbox/settings.py</code>, <code>sandbox/scoring.py</code>)<a class="headerlink" href="#62-per-task-program-time-limit-sandboxsettingspy-sandboxscoringpy" title="Permanent link">&para;</a></h3>
+<p>The sandbox limit was one value for all programs (10 s). A LiveCodeBench program runs all of a
+problem's tests (official limit: 6 s <em>per test</em>), so it needs more. New setting, glob →
+seconds:</p>
+<div class="highlight"><pre><span></span><code><span class="c1"># configs/sandbox.yaml</span>
+<span class="nt">task_timeout_s</span><span class="p">:</span>
+<span class="w">  </span><span class="s">"evalkit_q35_livecodebench*"</span><span class="p p-Indicator">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">120</span>
+</code></pre></div>
+<div class="highlight"><pre><span></span><code><span class="c1"># settings.py</span>
+<span class="n">task_timeout_s</span><span class="p">:</span> <span class="nb">dict</span> <span class="o">=</span> <span class="n">field</span><span class="p">(</span><span class="n">default_factory</span><span class="o">=</span><span class="nb">dict</span><span class="p">)</span>       <span class="c1"># new SandboxSettings field (validated: positive)</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">settings_for_task</span><span class="p">(</span><span class="n">settings</span><span class="p">,</span> <span class="n">task</span><span class="p">):</span>
+    <span class="k">for</span> <span class="n">pattern</span><span class="p">,</span> <span class="n">seconds</span> <span class="ow">in</span> <span class="n">settings</span><span class="o">.</span><span class="n">task_timeout_s</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+        <span class="k">if</span> <span class="n">fnmatch</span><span class="o">.</span><span class="n">fnmatchcase</span><span class="p">(</span><span class="n">task</span><span class="p">,</span> <span class="n">pattern</span><span class="p">):</span>
+            <span class="k">return</span> <span class="n">dataclasses</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="n">settings</span><span class="p">,</span> <span class="n">timeout_s</span><span class="o">=</span><span class="nb">int</span><span class="p">(</span><span class="n">seconds</span><span class="p">))</span>
+    <span class="k">return</span> <span class="n">settings</span>
+
+<span class="c1"># scoring.py, score_task: run_programs(programs, settings, ...) became</span>
+<span class="n">task_settings</span> <span class="o">=</span> <span class="n">settings_for_task</span><span class="p">(</span><span class="n">settings</span><span class="p">,</span> <span class="n">task</span><span class="p">)</span>
+<span class="n">log</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"executing </span><span class="si">%d</span><span class="s2"> programs of </span><span class="si">%s</span><span class="s2"> in the sandbox (time limit </span><span class="si">%s</span><span class="s2">s each)"</span><span class="p">,</span> <span class="o">...</span><span class="p">)</span>
+<span class="n">results</span> <span class="o">=</span> <span class="n">run_programs</span><span class="p">(</span><span class="n">programs</span><span class="p">,</span> <span class="n">task_settings</span><span class="p">,</span> <span class="n">scratch</span><span class="p">)</span>
+</code></pre></div>
+<h3 id="63-offline-loader-offlinepy">6.3 Offline loader (<code>offline.py</code>)<a class="headerlink" href="#63-offline-loader-offlinepy" title="Permanent link">&para;</a></h3>
+<ul>
+<li><code>SPLIT_RENAMES</code>: <code>m-a-p/SuperGPQA</code> (new, section 3). The MMLU-Redux entries
+  (<code>edinburgh-dawg/mmlu-redux-2.0</code>, <code>edinburgh-dawg/mmlu-redux</code>: <code>{"train": "test"}</code>) were
+  already there from the Qwen3 base-model work and are used by these tasks.</li>
+<li><code>_data_files_under</code>: <code>edinburgh-dawg/mmlu-redux</code> (1.0) holds a <code>Dataset.save_to_disk</code> folder
+  (<code>.arrow</code> + <code>dataset_info.json</code>) <strong>and</strong> a <code>test.csv</code> export in which the options are one
+  string. When an <code>.arrow</code> file has a <code>dataset_info.json</code> next to it, only the arrow files of
+  that folder are used:
+  <div class="highlight"><pre><span></span><code><span class="n">saved</span> <span class="o">=</span> <span class="p">{</span><span class="n">p</span><span class="o">.</span><span class="n">parent</span> <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">files</span> <span class="k">if</span> <span class="n">p</span><span class="o">.</span><span class="n">suffix</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span> <span class="o">==</span> <span class="s2">".arrow"</span> <span class="ow">and</span> <span class="p">(</span><span class="n">p</span><span class="o">.</span><span class="n">parent</span> <span class="o">/</span> <span class="s2">"dataset_info.json"</span><span class="p">)</span><span class="o">.</span><span class="n">is_file</span><span class="p">()}</span>
+<span class="k">return</span> <span class="p">[</span><span class="n">p</span> <span class="k">for</span> <span class="n">p</span> <span class="ow">in</span> <span class="n">files</span> <span class="k">if</span> <span class="n">p</span><span class="o">.</span><span class="n">parent</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">saved</span> <span class="ow">or</span> <span class="n">p</span><span class="o">.</span><span class="n">suffix</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span> <span class="o">==</span> <span class="s2">".arrow"</span><span class="p">]</span>
+</code></pre></div></li>
+</ul>
+<h3 id="64-unfinished-thinking-warning-runnerexecutorpy">6.4 Unfinished-thinking warning (<code>runner/executor.py</code>)<a class="headerlink" href="#64-unfinished-thinking-warning-runnerexecutorpy" title="Permanent link">&para;</a></h3>
+<p>With repeats (HMMT, 4 answers per problem) the warning counted problems but said "answers".
+It now gives both: <code>9 of 30 questions (21 of 120 answers) never finished thinking</code>
+(helper <code>_empty_answers</code>).</p>
+<h3 id="65-reusing-slow-process_docs-results-srcevalkitprocess_memopy-new">6.5 Reusing slow <code>process_docs</code> results (<code>src/evalkit/process_memo.py</code>, new)<a class="headerlink" href="#65-reusing-slow-process_docs-results-srcevalkitprocess_memopy-new" title="Permanent link">&para;</a></h3>
+<p>evalkit builds each task more than once per job (planning counts its documents, then
+<code>simple_evaluate</code> builds it to run), and lm-eval re-executes a task's <code>utils.py</code> as a fresh
+module on every build (<code>lm_eval.utils.import_function</code>), so a cache inside the task file is
+lost. LongBench's prompts were therefore built three times per run (~3.5 min each).
+<code>process_memo.memoized(dataset, version, build)</code> keeps the result in this process's memory
+(nothing on disk), keyed by the dataset's fingerprint, its length and a version tuple; the
+newest 4 results are kept. LongBench's key includes the truncation length and a hash of the
+template:</p>
+<div class="highlight"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">process_longbench</span><span class="p">(</span><span class="n">dataset</span><span class="p">):</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="kn">from</span><span class="w"> </span><span class="nn">evalkit.process_memo</span><span class="w"> </span><span class="kn">import</span> <span class="n">memoized</span>
+    <span class="k">except</span> <span class="ne">ImportError</span><span class="p">:</span>  <span class="c1"># plain lm-eval without evalkit</span>
+        <span class="k">return</span> <span class="n">_build_longbench</span><span class="p">(</span><span class="n">dataset</span><span class="p">)</span>
+    <span class="n">template</span> <span class="o">=</span> <span class="n">hashlib</span><span class="o">.</span><span class="n">sha256</span><span class="p">(</span><span class="n">_longbench_template</span><span class="p">()</span><span class="o">.</span><span class="n">encode</span><span class="p">(</span><span class="s2">"utf-8"</span><span class="p">))</span><span class="o">.</span><span class="n">hexdigest</span><span class="p">()</span>
+    <span class="k">return</span> <span class="n">memoized</span><span class="p">(</span><span class="n">dataset</span><span class="p">,</span> <span class="p">(</span><span class="s2">"longbench_v2"</span><span class="p">,</span> <span class="n">LONGBENCH_MAX_LEN</span><span class="p">,</span> <span class="n">template</span><span class="p">),</span> <span class="n">_build_longbench</span><span class="p">)</span>
+</code></pre></div>
+<p>Measured: first build 207 s, second 1.8 s, identical prompts. Use it in any task whose
+<code>process_docs</code> is slow.</p>
+<h2 id="7-suites-and-the-reference-file">7. Suites and the reference file<a class="headerlink" href="#7-suites-and-the-reference-file" title="Permanent link">&para;</a></h2>
+<ul>
+<li><code>configs/suites/qwen35_card.yaml</code>: the 11 tasks, every question.</li>
+<li><code>configs/suites/qwen35_card_sized.yaml</code>: the same, with seeded random samples of the large
+  sets (<code>limit</code>: MMLU-Pro 1,000, MMLU-Redux 600, MMLU-Redux 1.0 400, C-Eval 700, SuperGPQA
+  1,000); the rest in full. One run takes about 13 hours on one vLLM server.</li>
+<li><code>configs/references/qwen35_card.yaml</code>: the card's values (4B and 9B), the mapping from each
+  card benchmark to task, metric and filter (IFEval / IFBench: <code>prompt_level_strict_acc</code>;
+  HMMT: <code>avg_at_n</code> / filter <code>all</code>; LiveCodeBench: <code>pass@1</code> / filter <code>create_test</code>), and a
+  <code>why</code> for every benchmark that cannot run (GPQA gated, LLM-judged, agent benchmarks).</li>
+</ul>
+<h2 id="8-tests">8. Tests<a class="headerlink" href="#8-tests" title="Permanent link">&para;</a></h2>
+<p><code>tests/test_qwen35_tasks.py</code> loads <code>tasks/qwen35/utils.py</code> directly and checks: the
+multiple-choice extraction (card format, phrasings, the forms seen in run 1, refusals), the
+prompt ending, <code>\boxed{}</code> parsing and math equality (including the nested <code>take_first_k</code>
+input), LongBench's official extraction, LiveCodeBench's code extraction and private-test
+decoding, and that a pickled object in the test data is refused.
+<code>tests/test_process_memo.py</code> checks the reuse and its bounds. Run
+<code>python -m pytest -q</code> and <code>ruff check .</code>.</p>
+<h2 id="9-running-checking-and-correcting">9. Running, checking and correcting<a class="headerlink" href="#9-running-checking-and-correcting" title="Permanent link">&para;</a></h2>
+<ol>
+<li><strong>Pilot</strong>: small suites with <code>limit: 40</code> per task (IFBench 20, LongBench and
+   LiveCodeBench 12). This found
+   the <code>take_first_k</code> nested list (HMMT crashed with <code>'list' object has no attribute
+   'rfind'</code>), the <code>unittest.mock</code> / <code>ssl</code> problem in the sandbox, and that per-subject tasks
+   were too slow, before any full run.</li>
+<li><strong>Run 1</strong>: <code>python main.py run --model qwen3.5-4b-thinking --suite qwen35_card_sized --seed 1 --sampling-seed 1</code></li>
+<li><strong>Compare</strong>: <code>python main.py report reference &lt;job&gt; --reference qwen35_card --as Qwen3.5-4B</code>.</li>
+<li><strong>Check the stored answers</strong> (<code>outputs/jobs/&lt;job&gt;/tasks/&lt;task&gt;/samples.jsonl</code>), per task:</li>
+<li><code>answer_found</code> / <code>boxed_found</code> below ~99%: read every finished answer without an
+     extracted answer. Run 1 found clear answers in unhandled forms (U+0008 for <code>\b</code>,
+     <code>\boxed{"A"}</code>, a lone <code>**B**</code>, a restated option, <code>“答案”</code>) and the extractor was
+     extended for exactly those (section 5.1), with a test per form.</li>
+<li>Unfinished thinking (<code>thinking_finished: false</code>): count it per task and look for a
+     pattern (IFBench: word-level constraints such as consonant clusters and palindromes).
+     The card's own token budgets were kept.</li>
+<li>Sample bias: compare the sample's mix (e.g. SuperGPQA difficulty) with the full set.</li>
+<li><strong>Repeat</strong> with <code>--sampling-seed 2</code>, <code>3</code> (same questions, different samples) and
+   <code>python main.py report runs &lt;job1&gt; &lt;job2&gt; &lt;job3&gt;</code> for the mean and SD.</li>
+</ol>
+<h2 id="10-checklist-for-a-new-model-card">10. Checklist for a new model card<a class="headerlink" href="#10-checklist-for-a-new-model-card" title="Permanent link">&para;</a></h2>
+<ol>
+<li>List the card's benchmarks; for each, find lm-eval's task and decide whether its prompt,
+   decoding and extraction fit the model's mode (section 1). Use the official harness's
+   prompt and checker where one exists; otherwise the card's format advice.</li>
+<li>Download the data with pinned revisions; add registry entries; <code>check-data</code>.</li>
+<li>Write the profile with the card's sampling and token budgets; <code>check-thinking</code>, <code>check-sampling</code>.</li>
+<li>Write the tasks (<code>until: []</code> in thinking mode; report an <code>answer_found</code>-style metric).</li>
+<li>Add tests for every extraction rule, from real answers.</li>
+<li>Pilot, run, compare, read the answers, fix only what the answers prove, repeat.</li>
+</ol>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.sections", "navigation.indexes", "navigation.top", "search.highlight", "content.code.copy"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>

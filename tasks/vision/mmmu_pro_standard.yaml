@@ -1,0 +1,25 @@
+# Vision-language, Qwen3.5 card (tasks/vision/utils.py): MMMU-Pro, standard setting with 10 options (1,730 questions). The card's MMMU-Pro score is the
+# mean of this task and evalkit_vl_mmmu_pro_vision.
+# Qwen3.5-4B card: 66.3 (mean of standard + vision)
+task: evalkit_vl_mmmu_pro_standard
+dataset_path: MMMU/MMMU_Pro
+custom_dataset: !function utils.load_mmmu_pro_standard
+test_split: test
+output_type: generate_until
+doc_to_image: !function utils.mmmu_images
+doc_to_text: !function utils.mmmu_pro_doc_to_text
+doc_to_target: answer
+process_results: !function utils.mmmu_pro_process_results
+metric_list:
+  - metric: acc
+    aggregation: mean
+    higher_is_better: true
+  - metric: answer_found
+    aggregation: mean
+    higher_is_better: true
+generation_kwargs:
+  until: []
+  do_sample: false
+num_fewshot: 0
+metadata:
+  version: 1.0

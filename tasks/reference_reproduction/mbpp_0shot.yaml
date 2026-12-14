@@ -1,0 +1,37 @@
+# MBPP exactly as lm-eval's `mbpp` (v1.0: same prompt, data, stop sequence) but 0-shot.
+# Exists because the Qwen3 report runs MBPP twice: "MBPP-3shot" and, inside EvalPlus,
+# 0-shot (Qwen2.5 also reports MBPP 0-shot). One job cannot hold `mbpp` with two
+# different shot counts, so the 0-shot run has its own task name.
+# One difference (2026-11-24): with no example the model never sees "[DONE]" and ends
+# its code with "[END]", "[/BEGIN]", "[BEGIN]" or a Markdown fence instead, then often keeps
+# writing prose; with only "[DONE]" as stop that text became part of the program and
+# every answer failed. All markers stop the answer (evalkit sends the first 4 to vLLM, its
+# limit, and cuts the rest itself), like EvalPlus, which keeps only the code.
+# "[BEGIN]" added 2026-11-24: 37 of 500 Qwen3-4B-Base answers ended with it (NameError: BEGIN).
+task: evalkit_mbpp_0shot
+dataset_path: google-research-datasets/mbpp
+dataset_name: full
+unsafe_code: true
+output_type: generate_until
+test_split: test
+doc_to_text: "You are an expert Python programmer, and here is your task: {{text}} Your code should pass these tests:\n\n{{test_list[0]}}\n{{test_list[1]}}\n{{test_list[2]}}\n[BEGIN]\n"
+doc_to_target: "{% if is_fewshot is defined %}{{code}}\n[DONE]{% else %}{{test_list[0]}}\n{{test_list[1]}}\n{{test_list[2]}}{% endif %}"
+target_delimiter: ""
+metric_list:
+  - metric: !function utils.pass_at_1
+    aggregation: mean
+    higher_is_better: true
+generation_kwargs:
+  until:
+    - "[DONE]"
+    - "[END]"
+    - "[/BEGIN]"
+    - "[BEGIN]"
+    - "```"
+  do_sample: false
+num_fewshot: 0
+fewshot_config:
+  sampler: first_n
+  samples: !function utils.list_fewshot_samples
+metadata:
+  version: 1.1

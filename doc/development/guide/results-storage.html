@@ -1,0 +1,3628 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Offline LLM evaluation platform built on lm-evaluation-harness">
+      
+      
+      
+      
+        <link rel="prev" href="scoring.html">
+      
+      
+        <link rel="next" href="troubleshooting.html">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.1">
+    
+    
+      
+        <title>Result storage - evalkit - offline LLM evaluation</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+        <script src="../../assets/vendor/iframe-worker-shim.js"></script>
+      
+    
+    
+      
+    
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#how-results-are-stored" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../../index.html" title="evalkit - offline LLM evaluation" class="md-header__button md-logo" aria-label="evalkit - offline LLM evaluation" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            evalkit - offline LLM evaluation
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Result storage
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../../index.html" title="evalkit - offline LLM evaluation" class="md-nav__button md-logo" aria-label="evalkit - offline LLM evaluation" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    evalkit - offline LLM evaluation
+  </label>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../index.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    User guide
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    User guide
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/installation.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Installation (offline)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/docker.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Running in Docker
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/quickstart.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Quickstart
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/your-own-model.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Evaluate your own model
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/concepts.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Concepts
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/model-profiles.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Model profiles
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/generation-parameters.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Models and generation parameters
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/reproducing-published-scores.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reproducing published scores
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/backends.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Backends
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/suites.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Suites and benchmarks
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/benchmark-coverage.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Benchmark coverage
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/vision-language.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Vision-language evaluation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/running.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Running evaluations
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/partial-evaluation.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Partial evaluation and resume
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/results.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Results and storage
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/statistics.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Statistics
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/reports.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reports
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/code-execution.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Code execution
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/mt-bench.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    MT-Bench and judges
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/simpleqa.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    SimpleQA
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/datasets.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Datasets
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/troubleshooting.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Troubleshooting
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reference
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Reference
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/cli.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Commands
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../catalog/BENCHMARK_CATALOG.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Benchmark catalog
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../catalog/GENERATION_PARAMETERS.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Generation parameters per task
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../catalog/GENERATION_PARAMETERS_code_sampled.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Generation parameters (code_sampled)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../catalog/OFFLINE_AUDIT.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Offline audit
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Development
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Development
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_1" checked>
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="index.html" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Developer handbook
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_4_1" id="__nav_4_1_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_1_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_4_1">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Developer handbook
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="configuration.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Configuration
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="data-loading.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Loading datasets
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="prompts.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Prompt construction
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="model-invocation.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Model invocation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="scoring.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Scoring against ground truth
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Result storage
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="results-storage.html" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Result storage
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#who-writes-what" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Who writes what
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Who writes what">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#atomic-writes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Atomic writes
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#job-folder-layout" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Job folder layout
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Job folder layout">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#job-id" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Job id
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#jobjson-the-manifest" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        job.json (the manifest)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#status-values-and-transitions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Status values and transitions
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#subsetjson" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        subset.json
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#resultjson" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        result.json
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="result.json">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#benchmark-summaries" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Benchmark summaries
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#samplesjsonl" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        samples.jsonl
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#work-caches-and-logs" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        work/: caches and logs
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="work/: caches and logs">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#requestsjsonl" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        requests.jsonl
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#request_cache_rank0db" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        request_cache_rank0.db
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#task_cachejsonl" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        &lt;task&gt;_cache.jsonl
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#resume-semantics" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Resume semantics
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#progress-events" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Progress events
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#reports-and-outputsreports" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Reports and outputs/reports/
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#other-folders-under-outputs" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Other folders under outputs/
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-eval_dashboard-importer" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The eval_dashboard importer
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#reading-results-in-python" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Reading results in Python
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#adding-a-storage-backend" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Adding a storage backend
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="troubleshooting.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Troubleshooting evaluations
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="lm-eval-harness.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Inside lm-evaluation-harness
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="new-model.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    How to add a model
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="new-dataset.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    How to add a dataset
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="benchmark-types.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Building benchmarks by type
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../architecture.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Architecture
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../conventions.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Code conventions
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../testing.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Testing
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_5" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../extending/index.html" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Extending evalkit
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_4_5" id="__nav_4_5_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Extending evalkit
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../extending/benchmarks.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Add a benchmark
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../extending/qwen35-tasks.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Case study: Qwen3.5 card tasks
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../extending/backends.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Add a model backend
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../extending/storage.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Add a storage backend
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../extending/metrics.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Add a metric
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../extending/dataset-formats.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Add a dataset format
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../extending/custom-evaluations.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Judges and custom evaluations
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../LM_EVAL_CHANGES.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Changes to lm-eval
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../upgrading-lm-eval.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Upgrading lm-eval
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../offline-bundle.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Offline bundle
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../REQUIREMENTS.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Requirements
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../PROGRESS.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Project status
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#who-writes-what" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Who writes what
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Who writes what">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#atomic-writes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Atomic writes
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#job-folder-layout" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Job folder layout
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Job folder layout">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#job-id" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Job id
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#jobjson-the-manifest" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        job.json (the manifest)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#status-values-and-transitions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Status values and transitions
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#subsetjson" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        subset.json
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#resultjson" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        result.json
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="result.json">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#benchmark-summaries" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Benchmark summaries
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#samplesjsonl" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        samples.jsonl
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#work-caches-and-logs" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        work/: caches and logs
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="work/: caches and logs">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#requestsjsonl" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        requests.jsonl
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#request_cache_rank0db" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        request_cache_rank0.db
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#task_cachejsonl" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        &lt;task&gt;_cache.jsonl
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#resume-semantics" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Resume semantics
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#progress-events" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Progress events
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#reports-and-outputsreports" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Reports and outputs/reports/
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#other-folders-under-outputs" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Other folders under outputs/
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-eval_dashboard-importer" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The eval_dashboard importer
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#reading-results-in-python" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Reading results in Python
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#adding-a-storage-backend" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Adding a storage backend
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+
+<h1 id="how-results-are-stored">How results are stored<a class="headerlink" href="#how-results-are-stored" title="Permanent link">&para;</a></h1>
+<p>Everything a job produces goes through one interface, <code>StorageBackend</code>
+(<code>src/evalkit/storage/base.py</code>). The only backend that exists is <code>FileStorage</code>
+(<code>src/evalkit/storage/files.py</code>, registered as <code>files</code> in <code>STORAGE_BACKENDS</code> in
+<code>src/evalkit/storage/__init__.py</code>), which writes plain JSON / JSONL under
+<code>outputs/jobs/</code>. <strong>evalkit has no MongoDB backend.</strong> MongoDB is used only by the
+separate eval_dashboard project, which imports job folders (see
+<a href="#the-eval_dashboard-importer">The eval_dashboard importer</a>).</p>
+<p>The user-facing summary is in <a href="../../user-guide/results.html">Results and storage</a>;
+this page is the developer view: which code writes which file, when, with which
+fields, and what resume relies on.</p>
+<h2 id="who-writes-what">Who writes what<a class="headerlink" href="#who-writes-what" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Step (in order)</th>
+<th>Code</th>
+<th>Storage call</th>
+<th>File</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Job created</td>
+<td><code>runner/executor.py</code> <code>_open_job</code> → <code>runner/job.py</code> <code>new_manifest</code></td>
+<td><code>save_job</code></td>
+<td><code>job.json</code></td>
+</tr>
+<tr>
+<td>Task starts</td>
+<td><code>runner/task_state.py</code> <code>ensure_subset</code></td>
+<td><code>save_subset</code> (only if none stored yet)</td>
+<td><code>tasks/.../subset.json</code></td>
+</tr>
+<tr>
+<td>Task status → <code>running</code></td>
+<td><code>task_state.py</code> <code>set_task_status</code></td>
+<td><code>save_job</code></td>
+<td><code>job.json</code></td>
+</tr>
+<tr>
+<td>lm-eval model created (once per job)</td>
+<td><code>runner/lm_factory.py</code> <code>build_lm</code></td>
+<td><code>work_dir</code></td>
+<td><code>work/requests.jsonl</code> (appended per HTTP request)</td>
+</tr>
+<tr>
+<td>Each request answered</td>
+<td>lm-eval <code>CachingLM</code> / <code>CacheHook</code> (via <code>request_cache_path</code>)</td>
+<td><code>work_dir</code></td>
+<td><code>work/request_cache_rank0.db</code></td>
+</tr>
+<tr>
+<td><code>simple_evaluate</code> returned</td>
+<td><code>executor.py</code> <code>_run_task</code> → <code>runner/records.py</code> <code>build_records</code></td>
+<td><code>save_samples</code></td>
+<td><code>tasks/.../samples.jsonl</code></td>
+</tr>
+<tr>
+<td>Metric rows</td>
+<td><code>runner/results.py</code> <code>metric_rows</code> + <code>task_state.py</code> <code>row_context</code></td>
+<td><code>save_task_result</code></td>
+<td><code>tasks/.../result.json</code> (+ <code>summary.json/.md</code> of the benchmark)</td>
+</tr>
+<tr>
+<td>Task status → <code>done</code> / <code>awaiting_sandbox</code></td>
+<td><code>set_task_status</code></td>
+<td><code>save_job</code></td>
+<td><code>job.json</code></td>
+</tr>
+<tr>
+<td>EXEC tasks scored</td>
+<td><code>sandbox/scoring.py</code> <code>score_task</code></td>
+<td><code>save_samples</code>, <code>save_task_result</code>, <code>save_job</code></td>
+<td>rewrites <code>samples.jsonl</code>, <code>result.json</code>, <code>job.json</code>; scratch in <code>work/sandbox/</code></td>
+</tr>
+<tr>
+<td>Custom evaluations (MT-Bench, SimpleQA)</td>
+<td><code>runner/custom_tasks.py</code> <code>run_custom_task</code></td>
+<td>same calls; cache in <code>work_dir</code></td>
+<td><code>work/&lt;task&gt;_cache.jsonl</code></td>
+</tr>
+<tr>
+<td>Job ends</td>
+<td><code>executor.py</code> <code>run_job</code></td>
+<td><code>save_job</code></td>
+<td><code>job.json</code> (<code>status</code>, <code>finished_at</code>)</td>
+</tr>
+</tbody>
+</table>
+<p><code>samples.jsonl</code> is written <strong>before</strong> <code>result.json</code>, and <code>result.json</code> before
+the status in <code>job.json</code> becomes <code>done</code>. A task therefore only counts as
+finished when every file is complete.</p>
+<h3 id="atomic-writes">Atomic writes<a class="headerlink" href="#atomic-writes" title="Permanent link">&para;</a></h3>
+<p><code>files.py</code> <code>_write_json</code> writes <code>&lt;file&gt;.tmp</code> and then <code>os.replace</code>s it onto the
+target, so a crash never leaves half a JSON file (<code>job.json</code>, <code>subset.json</code>,
+<code>result.json</code>, <code>summary.json</code>). <code>save_samples</code> does the same with
+<code>samples.jsonl.tmp</code>. Not atomic: <code>summary.md</code> (plain <code>write_text</code>),
+<code>work/requests.jsonl</code> and <code>work/&lt;task&gt;_cache.jsonl</code> (append-only, one line per
+write). A leftover <code>*.tmp</code> file means the process died during that write; it is
+safe to delete.</p>
+<h2 id="job-folder-layout">Job folder layout<a class="headerlink" href="#job-folder-layout" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code>outputs/jobs/&lt;job_id&gt;/
+├── job.json                       manifest: model, suite, subset, settings, versions, task status
+├── tasks/
+│   ├── &lt;task&gt;/                    a suite entry that is a single task (e.g. ifeval)
+│   │   ├── subset.json            documents chosen for this task
+│   │   ├── samples.jsonl          one record per evaluated document
+│   │   └── result.json            metric rows (written last)
+│   └── &lt;entry&gt;/                   a suite entry with subtasks (e.g. mmlu)
+│       ├── summary.json           combined result of the finished subtasks
+│       ├── summary.md             the same, readable
+│       └── &lt;subtask&gt;/             subset.json, samples.jsonl, result.json
+└── work/                          always on local disk (StorageBackend.work_dir)
+    ├── request_cache_rank0.db     lm-eval CachingLM SQLite cache (resume)
+    ├── requests.jsonl             one line per HTTP request attempt
+    ├── &lt;task&gt;_cache.jsonl         custom evaluations: answers + judgments (resume)
+    └── sandbox/                   scratch folder for code execution
+</code></pre></div>
+<p>Which folder a leaf task uses is decided by <code>FileStorage._task_dir</code>: the task's
+<code>suite_entry</code> from <code>job.json</code>; when it equals the task name, or when an old flat
+folder <code>tasks/&lt;task&gt;/</code> already contains <code>subset.json</code> or <code>result.json</code>, the flat
+folder is used. Jobs from before 2026-11-24 are flat; <code>python main.py jobs
+--regroup &lt;job|all&gt;</code> (<code>FileStorage.regroup</code>, refused while the job is
+<code>running</code>) moves them into entry folders and writes the summaries.</p>
+<p>Example (<code>20261126-142838_qwen3.5-4b-thinking_qwen35_card_sized</code>, 11 single-task
+entries, so everything is flat): <code>work/request_cache_rank0.db</code> 11 MB,
+<code>work/requests.jsonl</code> 5,468 lines, <code>work/sandbox/</code> empty after scoring.</p>
+<h3 id="job-id">Job id<a class="headerlink" href="#job-id" title="Permanent link">&para;</a></h3>
+<p><code>runner/job.py</code> <code>new_job_id(model, suite)</code>: local time <code>YYYYMMDD-HHMMSS</code>, <code>_</code>,
+then <code>&lt;profile&gt;_&lt;suite&gt;</code> with every run of characters outside <code>[A-Za-z0-9._-]</code>
+replaced by <code>-</code>. Example: <code>20261126-142838_qwen3.5-4b-thinking_qwen35_card_sized</code>.
+Ids sort by start time; two jobs of the same profile and suite started in the
+same second would collide (nothing checks for it). <code>FileStorage.list_jobs</code>
+sorts by <code>created_at</code> (UTC ISO string), newest first.</p>
+<h2 id="jobjson-the-manifest"><code>job.json</code> (the manifest)<a class="headerlink" href="#jobjson-the-manifest" title="Permanent link">&para;</a></h2>
+<p>Created by <code>new_manifest</code> (<code>runner/job.py</code>), completed in <code>_open_job</code>
+(<code>runner/executor.py</code>), updated by every <code>set_task_status</code> call.</p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Content</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>job_id</code></td>
+<td>see above</td>
+</tr>
+<tr>
+<td><code>status</code></td>
+<td><code>running</code> → <code>finished</code> / <code>failed</code> (see <a href="#status-values-and-transitions">Status values</a>)</td>
+</tr>
+<tr>
+<td><code>created_at</code>, <code>finished_at</code></td>
+<td>UTC ISO-8601 (<code>now_iso</code>); <code>finished_at</code> is <code>null</code> until the job ends normally</td>
+</tr>
+<tr>
+<td><code>model</code></td>
+<td><code>ModelProfile.to_record()</code> (<code>config/models.py</code>): every profile field plus <code>source</code> (YAML path) and <code>retry: {max_retries}</code></td>
+</tr>
+<tr>
+<td><code>suite</code></td>
+<td><code>{name, source, entries: [{name, num_fewshot, limit}]}</code></td>
+</tr>
+<tr>
+<td><code>subset</code></td>
+<td><code>SubsetSpec.to_record()</code>: <code>{mode, size, seed}</code>, plus <code>entry_limits</code> <code>{entry: limit}</code> when the suite has per-entry limits</td>
+</tr>
+<tr>
+<td><code>settings</code></td>
+<td><code>bootstrap_iters</code>, the fixed <code>SEEDS</code> (<code>random_seed</code> 0, <code>numpy_random_seed</code>/<code>torch_random_seed</code>/<code>fewshot_random_seed</code> 1234), <code>sampling_seed</code>, <code>ruler_lengths</code> (<code>null</code> without RULER), <code>judge</code> (<code>null</code> without judged tasks), <code>exclude</code></td>
+</tr>
+<tr>
+<td><code>versions</code></td>
+<td><code>runner/job.py</code> <code>versions()</code>: <code>evalkit</code>, <code>lm_eval</code> (<code>lm_eval.__version__</code>), <code>lm_eval_commit</code> (from <code>src/lm_eval_pin.json</code>), <code>lm_eval_local_changes</code> (the <code>##</code> headings of <code>doc/development/LM_EVAL_CHANGES.html</code>, via <code>local_harness_changes</code>), <code>python</code>, <code>platform</code></td>
+</tr>
+<tr>
+<td><code>tasks</code></td>
+<td><code>{leaf task: {...}}</code> in run order (see below)</td>
+</tr>
+</tbody>
+</table>
+<p>Per task (built in <code>_open_job</code> from <code>PlannedTask</code>, <code>runner/plan.py</code>):
+<code>name</code>, <code>suite_entry</code>, <code>request_type</code> (<code>LL</code>/<code>PPL</code>/<code>GEN</code>/<code>EXEC</code>), <code>num_fewshot</code>,
+<code>n_total</code> (documents in the evaluation split), <code>dataset</code>, <code>sampling</code> (the task
+YAML sets <code>do_sample</code>), <code>repeats</code>, <code>pass_k</code>, <code>gen_overrides</code> (the generation
+settings evalkit passes to lm-eval, <code>executor.profile_gen_kwargs_for</code>), <code>limit</code>
+(suite entry limit), <code>status</code>, <code>error</code> (set by <code>set_task_status</code>; at most 500
+characters, <code>"&lt;ExceptionType&gt;: &lt;message&gt;"</code>).</p>
+<p><strong>No secrets.</strong> <code>to_record</code> stores <code>api_key_env</code>, the <em>name</em> of the environment
+variable; the key itself is read only in <code>backends/vllm.py</code> <code>lm_eval_model</code> /
+<code>chat_client.py</code> and never written.</p>
+<p>Shortened example:</p>
+<div class="highlight"><pre><span></span><code><span class="p">{</span>
+<span class="w">  </span><span class="nt">"job_id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"20261126-142838_qwen3.5-4b-thinking_qwen35_card_sized"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"status"</span><span class="p">:</span><span class="w"> </span><span class="s2">"finished"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"created_at"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2026-11-26T05:28:38+00:00"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"finished_at"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2026-11-26T18:44:02+00:00"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"model"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"qwen3.5-4b-thinking"</span><span class="p">,</span><span class="w"> </span><span class="nt">"backend"</span><span class="p">:</span><span class="w"> </span><span class="s2">"vllm"</span><span class="p">,</span><span class="w"> </span><span class="nt">"endpoint"</span><span class="p">:</span><span class="w"> </span><span class="s2">"completions"</span><span class="p">,</span>
+<span class="w">            </span><span class="nt">"served_model_name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"qwen3.5-4b"</span><span class="p">,</span><span class="w"> </span><span class="nt">"base_urls"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"http://&lt;server&gt;:8000/v1"</span><span class="p">],</span>
+<span class="w">            </span><span class="nt">"tokenizer"</span><span class="p">:</span><span class="w"> </span><span class="s2">"D:\\cosmos\\eval_project\\data\\tokenizers\\Qwen\\Qwen3.5-4B"</span><span class="p">,</span>
+<span class="w">            </span><span class="nt">"max_concurrent_per_replica"</span><span class="p">:</span><span class="w"> </span><span class="mi">64</span><span class="p">,</span><span class="w"> </span><span class="nt">"timeout_s"</span><span class="p">:</span><span class="w"> </span><span class="mi">3600</span><span class="p">,</span><span class="w"> </span><span class="nt">"retry"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">"max_retries"</span><span class="p">:</span><span class="w"> </span><span class="mi">30</span><span class="p">},</span>
+<span class="w">            </span><span class="nt">"max_length"</span><span class="p">:</span><span class="w"> </span><span class="mi">262144</span><span class="p">,</span><span class="w"> </span><span class="nt">"max_gen_toks"</span><span class="p">:</span><span class="w"> </span><span class="mi">32768</span><span class="p">,</span><span class="w"> </span><span class="nt">"gen_kwargs"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">"temperature"</span><span class="p">:</span><span class="w"> </span><span class="mf">1.0</span><span class="p">,</span><span class="w"> </span><span class="nt">"..."</span><span class="p">:</span><span class="w"> </span><span class="s2">"..."</span><span class="p">},</span>
+<span class="w">            </span><span class="nt">"task_gen_kwargs"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">"evalkit_q35_hmmt*"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">"max_gen_toks"</span><span class="p">:</span><span class="w"> </span><span class="mi">81920</span><span class="p">}},</span>
+<span class="w">            </span><span class="nt">"thinking"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span><span class="w"> </span><span class="nt">"think_end_token"</span><span class="p">:</span><span class="w"> </span><span class="s2">"&lt;/think&gt;"</span><span class="p">,</span><span class="w"> </span><span class="nt">"api_key_env"</span><span class="p">:</span><span class="w"> </span><span class="kc">null</span><span class="p">,</span><span class="w"> </span><span class="nt">"..."</span><span class="p">:</span><span class="w"> </span><span class="s2">"..."</span><span class="p">},</span>
+<span class="w">  </span><span class="nt">"suite"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"qwen35_card_sized"</span><span class="p">,</span><span class="w"> </span><span class="nt">"source"</span><span class="p">:</span><span class="w"> </span><span class="s2">"...\\configs\\suites\\qwen35_card_sized.yaml"</span><span class="p">,</span>
+<span class="w">            </span><span class="nt">"entries"</span><span class="p">:</span><span class="w"> </span><span class="p">[{</span><span class="nt">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"evalkit_q35_mmlu_pro"</span><span class="p">,</span><span class="w"> </span><span class="nt">"num_fewshot"</span><span class="p">:</span><span class="w"> </span><span class="kc">null</span><span class="p">,</span><span class="w"> </span><span class="nt">"limit"</span><span class="p">:</span><span class="w"> </span><span class="mi">1000</span><span class="p">},</span><span class="w"> </span><span class="s2">"..."</span><span class="p">]},</span>
+<span class="w">  </span><span class="nt">"subset"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">"mode"</span><span class="p">:</span><span class="w"> </span><span class="s2">"full"</span><span class="p">,</span><span class="w"> </span><span class="nt">"size"</span><span class="p">:</span><span class="w"> </span><span class="kc">null</span><span class="p">,</span><span class="w"> </span><span class="nt">"seed"</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span>
+<span class="w">             </span><span class="nt">"entry_limits"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">"evalkit_q35_mmlu_pro"</span><span class="p">:</span><span class="w"> </span><span class="mi">1000</span><span class="p">,</span><span class="w"> </span><span class="nt">"..."</span><span class="p">:</span><span class="w"> </span><span class="s2">"..."</span><span class="p">}},</span>
+<span class="w">  </span><span class="nt">"settings"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">"bootstrap_iters"</span><span class="p">:</span><span class="w"> </span><span class="mi">1000</span><span class="p">,</span><span class="w"> </span><span class="nt">"random_seed"</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="nt">"numpy_random_seed"</span><span class="p">:</span><span class="w"> </span><span class="mi">1234</span><span class="p">,</span>
+<span class="w">               </span><span class="nt">"torch_random_seed"</span><span class="p">:</span><span class="w"> </span><span class="mi">1234</span><span class="p">,</span><span class="w"> </span><span class="nt">"fewshot_random_seed"</span><span class="p">:</span><span class="w"> </span><span class="mi">1234</span><span class="p">,</span><span class="w"> </span><span class="nt">"sampling_seed"</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span>
+<span class="w">               </span><span class="nt">"ruler_lengths"</span><span class="p">:</span><span class="w"> </span><span class="kc">null</span><span class="p">,</span><span class="w"> </span><span class="nt">"judge"</span><span class="p">:</span><span class="w"> </span><span class="kc">null</span><span class="p">,</span><span class="w"> </span><span class="nt">"exclude"</span><span class="p">:</span><span class="w"> </span><span class="p">[]},</span>
+<span class="w">  </span><span class="nt">"versions"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">"evalkit"</span><span class="p">:</span><span class="w"> </span><span class="s2">"0.1.0"</span><span class="p">,</span><span class="w"> </span><span class="nt">"lm_eval"</span><span class="p">:</span><span class="w"> </span><span class="s2">"0.4.13"</span><span class="p">,</span>
+<span class="w">               </span><span class="nt">"lm_eval_commit"</span><span class="p">:</span><span class="w"> </span><span class="s2">"ddd67220430a2470529f25fd5c05a576ca1057a0"</span><span class="p">,</span>
+<span class="w">               </span><span class="nt">"lm_eval_local_changes"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"1. RULER QA tasks read SQuAD / HotpotQA from local files"</span><span class="p">,</span><span class="w"> </span><span class="s2">"..."</span><span class="p">],</span>
+<span class="w">               </span><span class="nt">"python"</span><span class="p">:</span><span class="w"> </span><span class="s2">"3.12.10"</span><span class="p">,</span><span class="w"> </span><span class="nt">"platform"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Windows-10-10.0.19045-SP0"</span><span class="p">},</span>
+<span class="w">  </span><span class="nt">"tasks"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="nt">"evalkit_q35_mmlu_pro"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"evalkit_q35_mmlu_pro"</span><span class="p">,</span><span class="w"> </span><span class="nt">"suite_entry"</span><span class="p">:</span><span class="w"> </span><span class="s2">"evalkit_q35_mmlu_pro"</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">"request_type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"GEN"</span><span class="p">,</span><span class="w"> </span><span class="nt">"num_fewshot"</span><span class="p">:</span><span class="w"> </span><span class="kc">null</span><span class="p">,</span><span class="w"> </span><span class="nt">"n_total"</span><span class="p">:</span><span class="w"> </span><span class="mi">12032</span><span class="p">,</span><span class="w"> </span><span class="nt">"dataset"</span><span class="p">:</span><span class="w"> </span><span class="s2">"TIGER-Lab/MMLU-Pro"</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">"sampling"</span><span class="p">:</span><span class="w"> </span><span class="kc">false</span><span class="p">,</span><span class="w"> </span><span class="nt">"repeats"</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="nt">"pass_k"</span><span class="p">:</span><span class="w"> </span><span class="p">[],</span>
+<span class="w">      </span><span class="nt">"gen_overrides"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">"temperature"</span><span class="p">:</span><span class="w"> </span><span class="mf">1.0</span><span class="p">,</span><span class="w"> </span><span class="nt">"max_gen_toks"</span><span class="p">:</span><span class="w"> </span><span class="mi">32768</span><span class="p">,</span><span class="w"> </span><span class="nt">"do_sample"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span><span class="w"> </span><span class="nt">"..."</span><span class="p">:</span><span class="w"> </span><span class="s2">"..."</span><span class="p">},</span>
+<span class="w">      </span><span class="nt">"limit"</span><span class="p">:</span><span class="w"> </span><span class="mi">1000</span><span class="p">,</span><span class="w"> </span><span class="nt">"status"</span><span class="p">:</span><span class="w"> </span><span class="s2">"done"</span><span class="p">,</span><span class="w"> </span><span class="nt">"error"</span><span class="p">:</span><span class="w"> </span><span class="kc">null</span><span class="p">},</span>
+<span class="w">    </span><span class="nt">"..."</span><span class="p">:</span><span class="w"> </span><span class="p">{}</span>
+<span class="w">  </span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
+<h2 id="status-values-and-transitions">Status values and transitions<a class="headerlink" href="#status-values-and-transitions" title="Permanent link">&para;</a></h2>
+<p>Task status (<code>job["tasks"][t]["status"]</code>):</p>
+<table>
+<thead>
+<tr>
+<th>Value</th>
+<th>Set by</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>pending</code></td>
+<td><code>new_manifest</code></td>
+<td>not started</td>
+</tr>
+<tr>
+<td><code>running</code></td>
+<td><code>set_task_status</code> before <code>simple_evaluate</code> / <code>evaluation.run</code></td>
+<td>in progress, or the process died during it</td>
+</tr>
+<tr>
+<td><code>done</code></td>
+<td><code>set_task_status</code> after <code>save_task_result</code>; <code>sandbox/scoring.py</code> <code>score_task</code></td>
+<td>all files stored</td>
+</tr>
+<tr>
+<td><code>awaiting_sandbox</code></td>
+<td><code>_run_task</code> for <code>EXEC</code> tasks</td>
+<td>code generated and stored, not executed (rows have <code>scoring: "pending_sandbox"</code>)</td>
+</tr>
+<tr>
+<td><code>failed</code></td>
+<td><code>_run_task</code> / <code>run_custom_task</code> exception handlers</td>
+<td><code>error</code> holds the reason</td>
+</tr>
+</tbody>
+</table>
+<div class="highlight"><pre><span></span><code>pending ──► running ──► done
+                 │  └─► awaiting_sandbox ──(score_task)──► done
+                 └────► failed ──(--resume)──► running ...
+</code></pre></div>
+<p>Job status (<code>job["status"]</code>): <code>running</code> (from <code>new_manifest</code>, and set again by
+<code>_open_job</code> on <code>--resume</code>), <code>finished</code> (end of <code>run_job</code>, no task <code>failed</code>),
+<code>failed</code> (end of <code>run_job</code> with a failed task, or set in <code>_run_task</code>'s except
+block). Important details from the code:</p>
+<ul>
+<li><strong>The first failing task stops the job.</strong> <code>_run_task</code> raises <code>RunError</code>;
+  the remaining tasks stay <code>pending</code>.</li>
+<li>The job is marked <code>failed</code> only when the error comes from
+  <code>simple_evaluate</code> inside <code>_run_task</code>. Errors raised elsewhere leave the job
+  <code>running</code> in <code>job.json</code> with <code>finished_at: null</code>: preflight
+  (<code>BackendError</code>, or a <code>ConfigError</code> from <code>thinking.verify_template</code>), the
+  sandbox self-test in <code>_score_in_sandbox</code>, an <code>EvalkitError</code> from a custom
+  evaluation (task <code>failed</code>, <code>error: "see the error message"</code>), and Ctrl+C
+  (<code>KeyboardInterrupt</code> is not an <code>Exception</code>, so the task also stays
+  <code>running</code>). <code>python main.py jobs</code> then shows <code>running</code> for a dead job. Only
+  the <code>job_done</code> progress event (status <code>failed</code>, emitted in <code>run_job</code>'s
+  <code>except BaseException</code>) tells a watching program that it stopped.</li>
+<li><code>finished</code> does not mean "all scored": EXEC tasks may still be
+  <code>awaiting_sandbox</code>. <code>python main.py jobs</code> and <code>progress.FINISHED</code> count
+  <code>done</code> and <code>awaiting_sandbox</code> as finished.</li>
+</ul>
+<h2 id="subsetjson"><code>subset.json</code><a class="headerlink" href="#subsetjson" title="Permanent link">&para;</a></h2>
+<p><code>runner/subset.py</code> <code>subset_record</code>, written once by <code>task_state.ensure_subset</code>
+and reused on resume.</p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>mode</code>, <code>size</code>, <code>seed</code></td>
+<td>the task's effective <code>SubsetSpec</code> (<code>task_subset_spec</code>: <code>--limit</code> combined with the suite entry's <code>limit</code>; a suite limit on a full run becomes <code>random</code> with <code>--seed</code>)</td>
+</tr>
+<tr>
+<td><code>n_total</code>, <code>n_selected</code></td>
+<td>documents in the split / evaluated</td>
+</tr>
+<tr>
+<td><code>is_full</code></td>
+<td><code>indices</code> is <code>null</code> (every document)</td>
+</tr>
+<tr>
+<td><code>indices</code></td>
+<td>sorted document indices; <code>random</code> uses <code>random.Random(f"{seed}:{task}")</code> (<code>choose_indices</code>)</td>
+</tr>
+</tbody>
+</table>
+<div class="highlight"><pre><span></span><code><span class="p">{</span><span class="nt">"mode"</span><span class="p">:</span><span class="w"> </span><span class="s2">"random"</span><span class="p">,</span><span class="w"> </span><span class="nt">"size"</span><span class="p">:</span><span class="w"> </span><span class="mi">1000</span><span class="p">,</span><span class="w"> </span><span class="nt">"seed"</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="nt">"n_total"</span><span class="p">:</span><span class="w"> </span><span class="mi">12032</span><span class="p">,</span><span class="w"> </span><span class="nt">"n_selected"</span><span class="p">:</span><span class="w"> </span><span class="mi">1000</span><span class="p">,</span>
+<span class="w"> </span><span class="nt">"is_full"</span><span class="p">:</span><span class="w"> </span><span class="kc">false</span><span class="p">,</span><span class="w"> </span><span class="nt">"indices"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="mi">5</span><span class="p">,</span><span class="w"> </span><span class="mi">7</span><span class="p">,</span><span class="w"> </span><span class="mi">14</span><span class="p">,</span><span class="w"> </span><span class="mi">46</span><span class="p">,</span><span class="w"> </span><span class="mi">52</span><span class="p">,</span><span class="w"> </span><span class="s2">"..."</span><span class="p">]}</span>
+</code></pre></div>
+<p>Custom evaluations call <code>ensure_subset</code> with the job's <code>request.subset</code>
+directly, so a suite entry <code>limit:</code> does not apply to them
+(<code>runner/custom_tasks.py</code>).</p>
+<h2 id="resultjson"><code>result.json</code><a class="headerlink" href="#resultjson" title="Permanent link">&para;</a></h2>
+<p><code>{"task": &lt;name&gt;, "rows": [...], "context": {...}}</code>. <code>context</code> is built in
+<code>_run_task</code> (or <code>run_custom_task</code>, or <code>score_task</code>) and <strong>merged into every
+row</strong> (<code>metric_rows(..., context)</code> spreads <code>**context</code>), so each row is
+self-describing. One row per <code>(metric, filter)</code> key of lm-eval's results;
+<code>*_stderr</code> keys and lm-eval's <code>bypass</code> placeholder are skipped
+(<code>runner/results.py</code> <code>metric_rows</code>).</p>
+<p>Row fields from <code>metric_rows</code>:</p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Source</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>task</code>, <code>metric</code>, <code>filter</code></td>
+<td>split of lm-eval's <code>"metric,filter"</code> key</td>
+</tr>
+<tr>
+<td><code>value</code>, <code>stderr</code></td>
+<td><code>stats.to_float</code>; <code>stderr</code> <code>null</code> when lm-eval has none (<code>"N/A"</code>)</td>
+</tr>
+<tr>
+<td><code>ci95_low</code>, <code>ci95_high</code></td>
+<td><code>stats.ci95</code> = value ± 1.96 × stderr (<code>null</code> without stderr)</td>
+</tr>
+<tr>
+<td><code>higher_is_better</code></td>
+<td>lm-eval's <code>higher_is_better[task][metric]</code></td>
+</tr>
+<tr>
+<td><code>n_evaluated</code>, <code>n_total</code></td>
+<td>lm-eval's <code>n-samples[task]</code> <code>effective</code> / <code>original</code></td>
+</tr>
+<tr>
+<td><code>num_fewshot</code></td>
+<td>lm-eval's <code>n-shot[task]</code></td>
+</tr>
+</tbody>
+</table>
+<p>Context fields (<code>task_state.row_context</code> plus <code>_run_task</code> additions):</p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>job_id</code>, <code>model</code>, <code>served_model_name</code></td>
+<td>identity</td>
+</tr>
+<tr>
+<td><code>request_type</code>, <code>apply_chat_template</code>, <code>chat_template_args</code>, <code>gen_kwargs</code></td>
+<td>how it was asked (profile-level <code>gen_kwargs</code>)</td>
+</tr>
+<tr>
+<td><code>subset</code></td>
+<td><code>subset.json</code> without <code>indices</code>, plus <code>indices_file</code></td>
+</tr>
+<tr>
+<td><code>dataset</code>, <code>dataset_revision</code></td>
+<td><code>dataset_revision</code> comes from <code>configs/datasets.yaml</code> (<code>catalog/dataset_registry.load_registry</code>), <code>null</code> if the repo is not registered</td>
+</tr>
+<tr>
+<td><code>lm_eval_version</code>, <code>lm_eval_commit</code></td>
+<td>from the manifest's <code>versions</code></td>
+</tr>
+<tr>
+<td><code>scoring</code></td>
+<td><code>done</code>; <code>pending_sandbox</code> → <code>done (sandbox)</code> for EXEC; <code>done (judge)</code> for judged custom evaluations</td>
+</tr>
+<tr>
+<td><code>started_at</code>, <code>finished_at</code></td>
+<td>task start / end (UTC)</td>
+</tr>
+<tr>
+<td><code>generation</code></td>
+<td>the decoding parameters really used (<code>generation.effective_generation</code> from lm-eval's task config): <code>mode</code>, <code>temperature</code>, <code>max_tokens</code>, <code>stop</code>, <code>seed</code>, ...</td>
+</tr>
+<tr>
+<td><code>num_fewshot_used</code>, <code>thinking</code>, <code>sampling</code>, <code>repeats</code>, <code>pass_k</code>, <code>gen_overrides</code></td>
+<td>per-task settings</td>
+</tr>
+<tr>
+<td><code>thinking_unfinished</code></td>
+<td>thinking profiles only, see the note below</td>
+</tr>
+<tr>
+<td><code>scored_at</code>, <code>identical_samples_fraction</code></td>
+<td>added by <code>score_task</code> (EXEC)</td>
+</tr>
+<tr>
+<td><code>judge</code>, <code>judge_parse_failures</code>, ...</td>
+<td>added by custom evaluations (<code>EvaluationOutput.context</code>)</td>
+</tr>
+</tbody>
+</table>
+<div class="admonition note">
+<p class="admonition-title">Two known inconsistencies</p>
+<ul>
+<li><code>thinking_unfinished</code>: the current <code>_run_task</code> stores the <strong>list of
+  unfinished records</strong> (complete sample records), and because the context
+  is copied into every row, that list is repeated in each row. Older jobs
+  (e.g. the example job above) have an integer count there. Code reading it
+  must accept both; count unfinished answers from <code>samples.jsonl</code>
+  (<code>thinking_finished: false</code>) instead.</li>
+<li><code>subset.indices_file</code> is always <code>tasks/&lt;task&gt;/subset.json</code>
+  (<code>row_context</code>), also for subtasks stored in <code>tasks/&lt;entry&gt;/&lt;task&gt;/</code>.</li>
+</ul>
+</div>
+<p>Shortened example (<code>tasks/evalkit_q35_hmmt_feb25/result.json</code>, 2 rows):</p>
+<div class="highlight"><pre><span></span><code><span class="p">{</span><span class="nt">"task"</span><span class="p">:</span><span class="w"> </span><span class="s2">"evalkit_q35_hmmt_feb25"</span><span class="p">,</span>
+<span class="w"> </span><span class="nt">"rows"</span><span class="p">:</span><span class="w"> </span><span class="p">[{</span><span class="nt">"task"</span><span class="p">:</span><span class="w"> </span><span class="s2">"evalkit_q35_hmmt_feb25"</span><span class="p">,</span><span class="w"> </span><span class="nt">"metric"</span><span class="p">:</span><span class="w"> </span><span class="s2">"avg_at_n"</span><span class="p">,</span><span class="w"> </span><span class="nt">"filter"</span><span class="p">:</span><span class="w"> </span><span class="s2">"all"</span><span class="p">,</span>
+<span class="w">           </span><span class="nt">"value"</span><span class="p">:</span><span class="w"> </span><span class="mf">0.7</span><span class="p">,</span><span class="w"> </span><span class="nt">"stderr"</span><span class="p">:</span><span class="w"> </span><span class="mf">0.0713</span><span class="p">,</span><span class="w"> </span><span class="nt">"ci95_low"</span><span class="p">:</span><span class="w"> </span><span class="mf">0.5602</span><span class="p">,</span><span class="w"> </span><span class="nt">"ci95_high"</span><span class="p">:</span><span class="w"> </span><span class="mf">0.8398</span><span class="p">,</span>
+<span class="w">           </span><span class="nt">"higher_is_better"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span><span class="w"> </span><span class="nt">"n_evaluated"</span><span class="p">:</span><span class="w"> </span><span class="mi">30</span><span class="p">,</span><span class="w"> </span><span class="nt">"n_total"</span><span class="p">:</span><span class="w"> </span><span class="mi">30</span><span class="p">,</span><span class="w"> </span><span class="nt">"num_fewshot"</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span>
+<span class="w">           </span><span class="nt">"job_id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"..."</span><span class="p">,</span><span class="w"> </span><span class="nt">"model"</span><span class="p">:</span><span class="w"> </span><span class="s2">"qwen3.5-4b-thinking"</span><span class="p">,</span><span class="w"> </span><span class="nt">"..."</span><span class="p">:</span><span class="w"> </span><span class="s2">"(all context fields)"</span><span class="p">},</span>
+<span class="w">          </span><span class="p">{</span><span class="nt">"metric"</span><span class="p">:</span><span class="w"> </span><span class="s2">"boxed_found"</span><span class="p">,</span><span class="w"> </span><span class="nt">"..."</span><span class="p">:</span><span class="w"> </span><span class="s2">"..."</span><span class="p">}],</span>
+<span class="w"> </span><span class="nt">"context"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">"request_type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"GEN"</span><span class="p">,</span><span class="w"> </span><span class="nt">"scoring"</span><span class="p">:</span><span class="w"> </span><span class="s2">"done"</span><span class="p">,</span>
+<span class="w">             </span><span class="nt">"started_at"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2026-11-26T13:10:58+00:00"</span><span class="p">,</span><span class="w"> </span><span class="nt">"finished_at"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2026-11-26T15:05:44+00:00"</span><span class="p">,</span>
+<span class="w">             </span><span class="nt">"generation"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">"mode"</span><span class="p">:</span><span class="w"> </span><span class="s2">"generate"</span><span class="p">,</span><span class="w"> </span><span class="nt">"temperature"</span><span class="p">:</span><span class="w"> </span><span class="mf">1.0</span><span class="p">,</span><span class="w"> </span><span class="nt">"max_tokens"</span><span class="p">:</span><span class="w"> </span><span class="mi">81920</span><span class="p">,</span><span class="w"> </span><span class="nt">"stop"</span><span class="p">:</span><span class="w"> </span><span class="p">[],</span>
+<span class="w">                            </span><span class="nt">"seed"</span><span class="p">:</span><span class="w"> </span><span class="mi">1234</span><span class="p">,</span><span class="w"> </span><span class="nt">"top_p"</span><span class="p">:</span><span class="w"> </span><span class="mf">0.95</span><span class="p">,</span><span class="w"> </span><span class="nt">"top_k"</span><span class="p">:</span><span class="w"> </span><span class="mi">20</span><span class="p">,</span><span class="w"> </span><span class="nt">"..."</span><span class="p">:</span><span class="w"> </span><span class="s2">"..."</span><span class="p">},</span>
+<span class="w">             </span><span class="nt">"thinking"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span><span class="w"> </span><span class="nt">"thinking_unfinished"</span><span class="p">:</span><span class="w"> </span><span class="mi">9</span><span class="p">,</span><span class="w"> </span><span class="nt">"sampling"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span><span class="w"> </span><span class="nt">"repeats"</span><span class="p">:</span><span class="w"> </span><span class="mi">4</span><span class="p">,</span>
+<span class="w">             </span><span class="nt">"gen_overrides"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">"max_gen_toks"</span><span class="p">:</span><span class="w"> </span><span class="mi">81920</span><span class="p">,</span><span class="w"> </span><span class="nt">"..."</span><span class="p">:</span><span class="w"> </span><span class="s2">"..."</span><span class="p">},</span><span class="w"> </span><span class="nt">"..."</span><span class="p">:</span><span class="w"> </span><span class="s2">"..."</span><span class="p">}}</span>
+</code></pre></div>
+<p>EXEC rows are rebuilt by <code>score_task</code> with <code>results.scalar_metric_row</code> (mean of
+per-document values, stderr = sample SD / √n). Custom evaluations use
+<code>scalar_metric_row</code> and <code>derived_metric_row</code>.</p>
+<h3 id="benchmark-summaries">Benchmark summaries<a class="headerlink" href="#benchmark-summaries" title="Permanent link">&para;</a></h3>
+<p><code>FileStorage.save_task_result</code> calls <code>write_entry_summary</code> whenever the task's
+suite entry differs from the task name. It builds
+<code>reports/entry_summary.py</code> <code>build_entry_summary(JobData(...), entry)</code> and writes
+<code>summary.json</code> (keys <code>entry</code>, <code>job_id</code>, <code>model</code>, <code>suite</code>, <code>subset</code>,
+<code>num_fewshot</code>, <code>n_subtasks</code>, <code>n_done</code>, <code>complete</code>, <code>headline</code>, <code>metrics</code>,
+<code>subtasks</code>, <code>rule</code>) and <code>summary.md</code>. These are derived data: delete them and
+run <code>jobs --regroup &lt;job&gt;</code> to recreate them.</p>
+<h2 id="samplesjsonl"><code>samples.jsonl</code><a class="headerlink" href="#samplesjsonl" title="Permanent link">&para;</a></h2>
+<p>One JSON object per document, sorted by <code>doc_id</code>, built by
+<code>runner/records.py</code> <code>build_records</code> from <code>lm_results["samples"][task]</code>
+(lm-eval logs one entry per document <strong>and filter</strong>; evalkit merges them).</p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Content</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>task</code>, <code>doc_id</code>, <code>request_type</code></td>
+<td>identity (<code>doc_id</code> = index in the evaluation split)</td>
+</tr>
+<tr>
+<td><code>prompt</code></td>
+<td>the first request's context: plain text, or for chat prompts the messages as JSON without images (<code>backends/lm_models.py</code> <code>prompt_text</code>). This is the prompt <strong>before</strong> lm-eval's left-truncation</td>
+</tr>
+<tr>
+<td><code>gold</code></td>
+<td>lm-eval's <code>target</code> (for EXEC tasks: the test code)</td>
+</tr>
+<tr>
+<td><code>options</code></td>
+<td>LL only: <code>[{text, loglikelihood, is_greedy}]</code></td>
+</tr>
+<tr>
+<td><code>outputs</code></td>
+<td>GEN/EXEC/PPL: all responses (<code>repeats: n</code> gives n)</td>
+</tr>
+<tr>
+<td><code>filters</code></td>
+<td><code>{filter: {extracted, metrics}}</code>; EXEC adds <code>execution</code> (<code>id</code>, <code>status</code>, <code>exit_code</code>, <code>stderr_tail</code>, <code>seconds</code>, or <code>{n, passed, outcomes}</code> with repeats); MT-Bench adds <code>judge</code></td>
+</tr>
+<tr>
+<td><code>prompt_tokens</code>, <code>output_tokens</code></td>
+<td>counted with the profile's local tokenizer (<code>executor._token_counter</code>), <code>null</code> without one</td>
+</tr>
+<tr>
+<td><code>latency_s</code>, <code>request_errors</code></td>
+<td>joined from <code>work/requests.jsonl</code> by prompt key (see below); <code>null</code> / <code>[]</code> when the answer came from the cache</td>
+</tr>
+<tr>
+<td><code>thinking_finished</code></td>
+<td>thinking profiles: <code>false</code> if any request of the prompt ended inside the thinking block</td>
+</tr>
+<tr>
+<td><code>doc_hash</code>, <code>prompt_hash</code></td>
+<td>lm-eval's hashes</td>
+</tr>
+<tr>
+<td><code>doc_meta</code></td>
+<td>numeric/bool fields and strings ≤ 200 characters of the source document (<code>MAX_META_CHARS</code>)</td>
+</tr>
+</tbody>
+</table>
+<div class="highlight"><pre><span></span><code><span class="p">{</span><span class="nt">"task"</span><span class="p">:</span><span class="w"> </span><span class="s2">"evalkit_q35_livecodebench_v6"</span><span class="p">,</span><span class="w"> </span><span class="nt">"doc_id"</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="nt">"request_type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"EXEC"</span><span class="p">,</span>
+<span class="w"> </span><span class="nt">"prompt"</span><span class="p">:</span><span class="w"> </span><span class="s2">"&lt;|im_start|&gt;system\nYou are an expert Python programmer. ..."</span><span class="p">,</span>
+<span class="w"> </span><span class="nt">"gold"</span><span class="p">:</span><span class="w"> </span><span class="s2">""</span><span class="p">,</span><span class="w"> </span><span class="nt">"options"</span><span class="p">:</span><span class="w"> </span><span class="kc">null</span><span class="p">,</span><span class="w"> </span><span class="nt">"outputs"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">""</span><span class="p">],</span>
+<span class="w"> </span><span class="nt">"filters"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">"create_test"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">"extracted"</span><span class="p">:</span><span class="w"> </span><span class="p">[[</span><span class="s2">"# LiveCodeBench test runner, ..."</span><span class="p">]],</span>
+<span class="w">   </span><span class="nt">"metrics"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">"pass@1"</span><span class="p">:</span><span class="w"> </span><span class="mf">0.0</span><span class="p">},</span>
+<span class="w">   </span><span class="nt">"execution"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">"id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"evalkit_q35_livecodebench_v6:0:create_test:0"</span><span class="p">,</span><span class="w"> </span><span class="nt">"status"</span><span class="p">:</span><span class="w"> </span><span class="s2">"failed"</span><span class="p">,</span>
+<span class="w">                 </span><span class="nt">"exit_code"</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="nt">"stderr_tail"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Traceback (most recent call last): ..."</span><span class="p">,</span><span class="w"> </span><span class="nt">"seconds"</span><span class="p">:</span><span class="w"> </span><span class="mf">0.141</span><span class="p">}}},</span>
+<span class="w"> </span><span class="nt">"prompt_tokens"</span><span class="p">:</span><span class="w"> </span><span class="mi">834</span><span class="p">,</span><span class="w"> </span><span class="nt">"output_tokens"</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="nt">"latency_s"</span><span class="p">:</span><span class="w"> </span><span class="mf">2984.1524</span><span class="p">,</span><span class="w"> </span><span class="nt">"request_errors"</span><span class="p">:</span><span class="w"> </span><span class="p">[],</span>
+<span class="w"> </span><span class="nt">"thinking_finished"</span><span class="p">:</span><span class="w"> </span><span class="kc">false</span><span class="p">,</span><span class="w"> </span><span class="nt">"doc_hash"</span><span class="p">:</span><span class="w"> </span><span class="s2">"76f561a4..."</span><span class="p">,</span><span class="w"> </span><span class="nt">"prompt_hash"</span><span class="p">:</span><span class="w"> </span><span class="s2">"..."</span><span class="p">,</span>
+<span class="w"> </span><span class="nt">"doc_meta"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">"question_id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"..."</span><span class="p">,</span><span class="w"> </span><span class="nt">"question_title"</span><span class="p">:</span><span class="w"> </span><span class="s2">"..."</span><span class="p">,</span><span class="w"> </span><span class="nt">"platform"</span><span class="p">:</span><span class="w"> </span><span class="s2">"..."</span><span class="p">,</span><span class="w"> </span><span class="nt">"difficulty"</span><span class="p">:</span><span class="w"> </span><span class="s2">"..."</span><span class="p">,</span><span class="w"> </span><span class="nt">"..."</span><span class="p">:</span><span class="w"> </span><span class="s2">"..."</span><span class="p">}}</span>
+</code></pre></div>
+<p>(<code>outputs: [""]</code> together with <code>thinking_finished: false</code> is the signature of
+an answer that never left the thinking block.)</p>
+<h2 id="work-caches-and-logs"><code>work/</code>: caches and logs<a class="headerlink" href="#work-caches-and-logs" title="Permanent link">&para;</a></h2>
+<p><code>StorageBackend.work_dir(job_id)</code> must return a <strong>local</strong> folder for every
+backend, because lm-eval's cache is a SQLite file.</p>
+<h3 id="requestsjsonl"><code>requests.jsonl</code><a class="headerlink" href="#requestsjsonl" title="Permanent link">&para;</a></h3>
+<p>Appended by <code>_ReplicaMixin._log_request</code> (<code>backends/lm_models.py</code>) for every
+HTTP attempt of the vLLM backends, including failed attempts that lm-eval
+retries:</p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>key</code></td>
+<td><code>request_key(prompt)</code>: first 16 hex characters of SHA-1 of <code>prompt_text</code>; <code>null</code> for requests without a context (rolling-perplexity windows)</td>
+</tr>
+<tr>
+<td><code>kind</code></td>
+<td><code>generate</code> or <code>loglikelihood</code></td>
+</tr>
+<tr>
+<td><code>replica</code></td>
+<td>full endpoint URL used</td>
+</tr>
+<tr>
+<td><code>latency_s</code></td>
+<td>wall time of the attempt</td>
+</tr>
+<tr>
+<td><code>error</code></td>
+<td><code>repr(exception)</code> of a failed attempt, else <code>null</code></td>
+</tr>
+<tr>
+<td><code>thinking_finished</code></td>
+<td>thinking mode only</td>
+</tr>
+</tbody>
+</table>
+<div class="highlight"><pre><span></span><code><span class="p">{</span><span class="nt">"key"</span><span class="p">:</span><span class="w"> </span><span class="s2">"e0932a8aefd3cf81"</span><span class="p">,</span><span class="w"> </span><span class="nt">"kind"</span><span class="p">:</span><span class="w"> </span><span class="s2">"generate"</span><span class="p">,</span><span class="w"> </span><span class="nt">"replica"</span><span class="p">:</span><span class="w"> </span><span class="s2">"http://&lt;server&gt;:8000/v1/completions"</span><span class="p">,</span><span class="w"> </span><span class="nt">"latency_s"</span><span class="p">:</span><span class="w"> </span><span class="mf">25.3375</span><span class="p">,</span><span class="w"> </span><span class="nt">"error"</span><span class="p">:</span><span class="w"> </span><span class="kc">null</span><span class="p">,</span><span class="w"> </span><span class="nt">"thinking_finished"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="p">}</span>
+<span class="p">{</span><span class="nt">"key"</span><span class="p">:</span><span class="w"> </span><span class="s2">"adbaf3d92daa7eaa"</span><span class="p">,</span><span class="w"> </span><span class="nt">"kind"</span><span class="p">:</span><span class="w"> </span><span class="s2">"generate"</span><span class="p">,</span><span class="w"> </span><span class="nt">"replica"</span><span class="p">:</span><span class="w"> </span><span class="s2">"http://&lt;server&gt;:8000/v1/completions"</span><span class="p">,</span><span class="w"> </span><span class="nt">"latency_s"</span><span class="p">:</span><span class="w"> </span><span class="mf">3600.6347</span><span class="p">,</span><span class="w"> </span><span class="nt">"error"</span><span class="p">:</span><span class="w"> </span><span class="s2">"TimeoutError()"</span><span class="p">}</span>
+</code></pre></div>
+<p>There is no timestamp and no task name. <code>records.load_request_log</code> sums
+<code>latency_s</code> and collects <code>error</code>s per key, so a record's <code>latency_s</code> includes
+failed attempts, repeats of the same prompt and attempts from earlier
+<code>--resume</code> runs. The file is never truncated.</p>
+<h3 id="request_cache_rank0db"><code>request_cache_rank0.db</code><a class="headerlink" href="#request_cache_rank0db" title="Permanent link">&para;</a></h3>
+<p>lm-eval's <code>CachingLM</code> (<code>lm_eval/api/model.py</code>), enabled by passing
+<code>use_cache=&lt;work&gt;/request_cache</code> (<code>lm_factory.request_cache_path</code>) to
+<code>simple_evaluate</code>. Keys are <code>hash_args(method, request.args)</code>. Each answer is
+written as soon as it arrives (<code>CacheHook.add_partial</code>, called by evalkit's
+<code>amodel_call</code>), and the whole batch again when the method returns.
+<strong>Generation with <code>do_sample: true</code> is never read from the cache</strong> (lm-eval
+skips it so that repeats differ), so a resumed sampled task regenerates all
+its answers.</p>
+<h3 id="task_cachejsonl"><code>&lt;task&gt;_cache.jsonl</code><a class="headerlink" href="#task_cachejsonl" title="Permanent link">&para;</a></h3>
+<p>Custom evaluations (<code>evaluations/cache.py</code> <code>JsonlCache</code>): <code>{"key", "value"}</code>
+per generated answer and per judgment, appended immediately and reused on
+resume. A judgment that could not be parsed is cached too (as <code>score: null</code>).</p>
+<h2 id="resume-semantics">Resume semantics<a class="headerlink" href="#resume-semantics" title="Permanent link">&para;</a></h2>
+<p><code>run --resume &lt;job_id&gt;</code> (<code>executor._open_job</code>) reloads <code>job.json</code> and refuses
+(<code>RunError</code>) if anything that changes results differs: model or suite name,
+<code>subset</code> (<code>{mode, size, seed}</code> compared exactly, so even a full run must use
+the same <code>--seed</code>), <code>ruler_lengths</code>, any of <code>GENERATION_SETTINGS</code> in the
+profile record, a task's <code>gen_overrides</code> or <code>limit</code>, <code>exclude</code>,
+<code>sampling_seed</code>, <code>judge</code>. Then:</p>
+<table>
+<thead>
+<tr>
+<th>What</th>
+<th>Reused?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Tasks <code>done</code> / <code>awaiting_sandbox</code></td>
+<td>skipped (<code>task_skip</code> event). <code>awaiting_sandbox</code> is <strong>not</strong> scored by resume: run <code>python main.py sandbox score &lt;job&gt;</code></td>
+</tr>
+<tr>
+<td>Tasks <code>pending</code> / <code>running</code> / <code>failed</code></td>
+<td>run again from scratch</td>
+</tr>
+<tr>
+<td><code>subset.json</code></td>
+<td>reused (same documents)</td>
+</tr>
+<tr>
+<td>Greedy / log-likelihood requests</td>
+<td>answered from <code>request_cache_rank0.db</code></td>
+</tr>
+<tr>
+<td>Sampled requests (<code>do_sample: true</code>)</td>
+<td>sent again (lm-eval never caches them); evalkit's per-prompt seed counter (<code>_ReplicaMixin._request_seed</code>) restarts at 0 in the new process, so the seeds equal those of an uninterrupted run</td>
+</tr>
+<tr>
+<td>Custom evaluation answers and judgments</td>
+<td>reused from <code>&lt;task&gt;_cache.jsonl</code></td>
+</tr>
+<tr>
+<td><code>samples.jsonl</code>, <code>result.json</code> of a re-run task</td>
+<td>overwritten</td>
+</tr>
+</tbody>
+</table>
+<p>A crash between <code>save_task_result</code> and <code>set_task_status(..., "done")</code> leaves a
+complete <code>result.json</code> with status <code>running</code>; resume re-runs the task (from
+the cache) and overwrites it. Reports (<code>JobData.tasks</code>) already list such a
+task because they look at <code>result.json</code>, not at the status.</p>
+<h2 id="progress-events">Progress events<a class="headerlink" href="#progress-events" title="Permanent link">&para;</a></h2>
+<p><code>runner/progress.py</code>: one log line per event on the <code>evalkit.progress</code> logger:</p>
+<div class="highlight"><pre><span></span><code>INFO evalkit.progress: EVALKIT_PROGRESS {"event": "task_done", "job_id": "...", "time": "...", "task": "ifeval", "entry": "ifeval", "index": 6, "status": "done", "n_tasks": 11, "n_done": 6, "n_failed": 0, "remaining": ["evalkit_q35_ifbench", "..."]}
+</code></pre></div>
+<p><code>cli.main</code> configures logging with <code>logging.basicConfig</code>, which writes to
+<strong>stderr</strong>, so the events are on stderr, not stdout. Events: <code>plan</code> (once,
+with every task), <code>task_start</code>, <code>task_done</code>, <code>task_failed</code>, <code>task_skip</code>,
+<code>job_done</code>; field list in the module docstring. Every event carries the
+counters <code>n_tasks</code>, <code>n_done</code>, <code>n_failed</code>, <code>remaining</code>. Emitted by
+<code>task_state.report_status</code> (via <code>set_task_status</code>), <code>executor.run_job</code> /
+<code>_run_plan</code> and <code>sandbox/scoring.py</code> <code>score_task</code>.</p>
+<p>There is no log file: the run log is whatever the caller captures, e.g.
+<code>python main.py run ... 2&gt;&amp;1 | Tee-Object run.log</code> in PowerShell.</p>
+<h2 id="reports-and-outputsreports">Reports and <code>outputs/reports/</code><a class="headerlink" href="#reports-and-outputsreports" title="Permanent link">&para;</a></h2>
+<p>Reports read storage only through <code>reports/job_data.py</code> <code>JobData</code>:</p>
+<table>
+<thead>
+<tr>
+<th>Member</th>
+<th>Reads</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>manifest</code></td>
+<td><code>storage.load_job</code></td>
+</tr>
+<tr>
+<td><code>results</code> (cached)</td>
+<td><code>storage.load_task_results</code> (<code>{task: result.json}</code>; <code>FileStorage</code> globs <code>tasks/*/result.json</code> and <code>tasks/*/*/result.json</code>, keyed by folder name)</td>
+</tr>
+<tr>
+<td><code>tasks</code></td>
+<td>finished tasks in manifest order (= tasks with a <code>result.json</code>)</td>
+</tr>
+<tr>
+<td><code>rows(task)</code>, <code>primary_row(task)</code></td>
+<td>rows; headline chosen by <code>choose_primary</code> (<code>PRIMARY_METRICS</code>, then <code>PRIMARY_FILTERS</code>)</td>
+</tr>
+<tr>
+<td><code>samples(task)</code>, <code>sample_values(task, metric, filter)</code></td>
+<td><code>storage.iter_samples</code>, read again on every call</td>
+</tr>
+<tr>
+<td><code>is_partial</code></td>
+<td>any row context with <code>subset.is_full == false</code></td>
+</tr>
+</tbody>
+</table>
+<p><code>reports/markdown.py</code> <code>save_report</code> writes <code>&lt;name&gt;.md</code> and <code>&lt;name&gt;.html</code> into
+<code>outputs/reports/</code> (or <code>--out</code>): <code>run_&lt;job&gt;</code>, <code>compare_&lt;job&gt;_vs_&lt;job&gt;...</code>
+(truncated to 150 characters), <code>history_&lt;model&gt;_&lt;suite|all&gt;</code> (+ <code>.png</code>),
+<code>errors_&lt;job&gt;_&lt;task&gt;</code>, <code>reference_&lt;job&gt;_&lt;reference id&gt;</code>,
+<code>runs_&lt;first job&gt;_x&lt;n&gt;</code>. Reports are never read back by evalkit.</p>
+<h2 id="other-folders-under-outputs">Other folders under <code>outputs/</code><a class="headerlink" href="#other-folders-under-outputs" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Path</th>
+<th>Written by</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>outputs/.tmp/&lt;pid&gt;/</code></td>
+<td><code>paths.process_scratch_dir</code></td>
+<td>HF scratch (<code>HF_HOME</code>, <code>HF_DATASETS_CACHE</code>); removed at exit (<code>atexit</code>); folders of dead PIDs are removed at the next start (<code>_remove_stale_scratch</code>)</td>
+</tr>
+<tr>
+<td><code>outputs/.tmp/doc-build/</code></td>
+<td><code>docs_tools.build_site</code></td>
+<td>temporary MkDocs output</td>
+</tr>
+<tr>
+<td><code>outputs/data_check.json</code></td>
+<td><code>datacheck.py</code> (<code>check-data</code>)</td>
+<td>data audit</td>
+</tr>
+<tr>
+<td><code>outputs/*.md</code></td>
+<td>people</td>
+<td>free-form notes, not read by code</td>
+</tr>
+</tbody>
+</table>
+<p><code>paths.RUNS_DIR</code> (<code>outputs/runs</code>) is defined but not used by evalkit.</p>
+<h2 id="the-eval_dashboard-importer">The eval_dashboard importer<a class="headerlink" href="#the-eval_dashboard-importer" title="Permanent link">&para;</a></h2>
+<p>The dashboard (separate project, <code>eval_dashboard/server</code>) does not use the
+Python storage API:</p>
+<ul>
+<li>It starts runs with <code>server/python/run_evalkit.py</code>, which sets
+  <code>paths.OUTPUT_DIR</code> (and <code>SCRATCH_ROOT</code>, <code>RUNS_DIR</code>) from
+  <code>EVALKIT_OUTPUT_DIR</code> before running <code>main.py</code>, sets <code>PYTHONIOENCODING=utf-8</code>
+  and <code>PYTHONUTF8=1</code>, and parses the <code>EVALKIT_PROGRESS</code> lines
+  (<code>src/services/progressParser.js</code>).</li>
+<li><code>src/services/importer.js</code> reads job folders directly into MongoDB:
+  <code>taskDir</code> re-implements <code>FileStorage._task_dir</code>; <code>importTask</code> reads
+  <code>result.json</code> (<code>rows</code> with a numeric <code>value</code>, <code>context.request_type</code>,
+  <code>dataset</code>, <code>scoring</code>, <code>generation</code>, <code>subset</code>, <code>started_at</code>, <code>finished_at</code>) and
+  streams <code>samples.jsonl</code> (<code>latency_s</code>, <code>prompt_tokens</code>, <code>output_tokens</code>,
+  <code>request_errors</code>, <code>thinking_finished</code>, <code>filters.*.metrics</code>).
+  <code>importJobResults</code> imports tasks whose manifest status is <code>done</code> (also
+  <code>awaiting_sandbox</code> once the job is no longer <code>running</code>); job status maps
+  <code>finished</code> → <code>completed</code>, <code>failed</code> → <code>error</code>, <code>running</code> → <code>running</code>.</li>
+</ul>
+<p>Renaming or removing any of these fields breaks the dashboard. Treat them as a
+public format.</p>
+<h2 id="reading-results-in-python">Reading results in Python<a class="headerlink" href="#reading-results-in-python" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">sys</span>
+<span class="n">sys</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">insert</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="s2">"src"</span><span class="p">)</span>            <span class="c1"># not needed when evalkit is pip-installed</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">evalkit.reports</span><span class="w"> </span><span class="kn">import</span> <span class="n">JobData</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">evalkit.storage</span><span class="w"> </span><span class="kn">import</span> <span class="n">get_storage</span>
+
+<span class="n">storage</span> <span class="o">=</span> <span class="n">get_storage</span><span class="p">(</span><span class="s2">"files"</span><span class="p">)</span>       <span class="c1"># or FileStorage(Path("other/jobs"))</span>
+
+<span class="c1"># all finished jobs of one profile, newest first</span>
+<span class="n">jobs</span> <span class="o">=</span> <span class="p">[</span><span class="n">j</span> <span class="k">for</span> <span class="n">j</span> <span class="ow">in</span> <span class="n">storage</span><span class="o">.</span><span class="n">list_jobs</span><span class="p">()</span>
+        <span class="k">if</span> <span class="n">j</span><span class="p">[</span><span class="s2">"model"</span><span class="p">][</span><span class="s2">"name"</span><span class="p">]</span> <span class="o">==</span> <span class="s2">"qwen3.5-4b-thinking"</span> <span class="ow">and</span> <span class="n">j</span><span class="p">[</span><span class="s2">"status"</span><span class="p">]</span> <span class="o">==</span> <span class="s2">"finished"</span><span class="p">]</span>
+
+<span class="n">job</span> <span class="o">=</span> <span class="n">JobData</span><span class="p">(</span><span class="n">storage</span><span class="p">,</span> <span class="s2">"20261126-142838_qwen3.5-4b-thinking_qwen35_card_sized"</span><span class="p">)</span>
+<span class="k">for</span> <span class="n">task</span> <span class="ow">in</span> <span class="n">job</span><span class="o">.</span><span class="n">tasks</span><span class="p">:</span>
+    <span class="n">row</span> <span class="o">=</span> <span class="n">job</span><span class="o">.</span><span class="n">primary_row</span><span class="p">(</span><span class="n">task</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">task</span><span class="si">:</span><span class="s2">32s</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">row</span><span class="p">[</span><span class="s1">'metric'</span><span class="p">]</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">row</span><span class="p">[</span><span class="s1">'filter'</span><span class="p">]</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">row</span><span class="p">[</span><span class="s1">'value'</span><span class="p">]</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2"> "</span>
+          <span class="sa">f</span><span class="s2">"[</span><span class="si">{</span><span class="n">row</span><span class="p">[</span><span class="s1">'ci95_low'</span><span class="p">]</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">, </span><span class="si">{</span><span class="n">row</span><span class="p">[</span><span class="s1">'ci95_high'</span><span class="p">]</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">] n=</span><span class="si">{</span><span class="n">row</span><span class="p">[</span><span class="s1">'n_evaluated'</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+
+<span class="c1"># per-document analysis from samples.jsonl</span>
+<span class="n">records</span> <span class="o">=</span> <span class="n">job</span><span class="o">.</span><span class="n">samples</span><span class="p">(</span><span class="s2">"evalkit_q35_mmlu_pro"</span><span class="p">)</span>
+<span class="n">unfinished</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span><span class="n">r</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"thinking_finished"</span><span class="p">)</span> <span class="ow">is</span> <span class="kc">False</span> <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">records</span><span class="p">)</span>
+<span class="n">no_answer</span> <span class="o">=</span> <span class="nb">sum</span><span class="p">(</span><span class="n">r</span><span class="p">[</span><span class="s2">"filters"</span><span class="p">][</span><span class="s2">"none"</span><span class="p">][</span><span class="s2">"metrics"</span><span class="p">]</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"answer_found"</span><span class="p">)</span> <span class="o">==</span> <span class="mi">0</span> <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">records</span><span class="p">)</span>
+<span class="n">per_doc</span> <span class="o">=</span> <span class="n">job</span><span class="o">.</span><span class="n">sample_values</span><span class="p">(</span><span class="s2">"evalkit_q35_mmlu_pro"</span><span class="p">,</span> <span class="s2">"acc"</span><span class="p">,</span> <span class="s2">"none"</span><span class="p">)</span>   <span class="c1"># {doc_id: 0.0/1.0}</span>
+</code></pre></div>
+<p>On the example job this prints <code>evalkit_q35_mmlu_pro acc none 0.786 [0.761,
+0.811] n=1000</code> first, and finds 27 unfinished and 34 answers without an
+extracted letter in MMLU-Pro. Reading needs no offline setup; anything that
+imports lm-eval or <code>datasets</code> should go through <code>python main.py</code> (which calls
+<code>paths.apply_offline_env</code> first).</p>
+<h2 id="adding-a-storage-backend">Adding a storage backend<a class="headerlink" href="#adding-a-storage-backend" title="Permanent link">&para;</a></h2>
+<p>Follow <a href="../extending/storage.html">Add a storage backend</a>. Points the code above
+relies on:</p>
+<ul>
+<li><code>save_task_result</code> is what makes a task count as finished for reports
+  (<code>load_task_results</code> returns only tasks with results).</li>
+<li><code>load_subset</code> must return <code>None</code> (not raise) for a task without a subset;
+  <code>ensure_subset</code> relies on it.</li>
+<li><code>list_jobs</code> must return manifests newest first (<code>history</code> reports and
+  <code>jobs</code> use the order).</li>
+<li><code>work_dir</code> must be a local, persistent folder per job: the request cache,
+  request log, custom-evaluation caches and sandbox scratch live there, and
+  resume needs them.</li>
+<li><code>regroup</code> and <code>write_entry_summary</code> are <code>FileStorage</code>-only; <code>jobs --regroup</code>
+  checks <code>hasattr(storage, "regroup")</code>.</li>
+<li>Raise <code>StorageError</code> (<code>errors.py</code>) for unreachable storage so the CLI prints
+  a message instead of a traceback.</li>
+<li>Register it in <code>STORAGE_BACKENDS</code>; it is then selected with <code>--storage &lt;name&gt;</code>
+  on <code>run</code>, <code>jobs</code>, <code>report</code> and <code>sandbox score</code>. Tests register a temporary
+  backend with <code>monkeypatch.setitem(STORAGE_BACKENDS, "tmp", lambda: storage)</code>
+  (<code>tests/test_mt_bench.py</code>, <code>tests/test_hf_backend.py</code>).</li>
+</ul>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.sections", "navigation.indexes", "navigation.top", "search.highlight", "content.code.copy"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>

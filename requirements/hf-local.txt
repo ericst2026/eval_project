@@ -1,0 +1,7 @@
+# Only for lm-eval's in-process `hf` backend (running a model on THIS machine).
+# Needs torch: install torch==2.10.0+cpu from wheels/torch/ first (Windows and Linux CPU builds are
+# in the bundle since 2026-12-01; for a GPU bring a CUDA torch wheel).
+# Downloaded with --no-deps so pip does not pull torch; their other
+# dependencies are already in base.txt.
+accelerate==1.16.0
+peft==0.22.0

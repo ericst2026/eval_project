@@ -1,0 +1,16 @@
+# Benchmarks of the Qwen2.5 report's INSTRUCT tables (arXiv:2412.15115, Section 5.2).
+# The report states NO settings for instruct models (except IFEval strict-prompt), so the
+# shot counts / variants below are evalkit's assumptions. Reference:
+# configs/references/qwen25_instruct.yaml. Use an INSTRUCT profile (chat template on), e.g.
+#   python main.py report reference <job> --reference qwen25_instruct --as Qwen2.5-0.5B-Instruct
+name: qwen25_instruct_report
+description: Qwen2.5 report instruct-model benchmarks (settings not published; evalkit assumptions)
+priority: 3
+tasks:
+  - {name: mmlu_pro, num_fewshot: 5}
+  - {name: mmlu_redux_generative, num_fewshot: 0}
+  - {name: minerva_math, num_fewshot: 0}
+  - {name: gsm8k_cot_zeroshot, num_fewshot: 0}
+  - {name: humaneval_instruct, num_fewshot: 0}
+  - {name: mbpp_instruct, num_fewshot: 3}
+  - {name: ifeval, num_fewshot: 0}

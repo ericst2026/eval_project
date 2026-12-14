@@ -1,0 +1,23 @@
+# SuperGPQA, thinking-mode chat version: the OFFICIAL 0-shot prompt (config/prompt/zero-shot.yaml,
+# "... The last line of your response should be in the format 'Answer: $LETTER' ...") and the
+# official zero-shot answer extraction (eval/eval.py). Qwen3.5 card: SuperGPQA 52.9 (4B).
+task: evalkit_q35_supergpqa
+dataset_path: m-a-p/SuperGPQA
+test_split: train
+output_type: generate_until
+doc_to_text: !function utils.supergpqa_doc_to_text
+doc_to_target: answer_letter
+process_results: !function utils.supergpqa_process_results
+metric_list:
+  - metric: acc
+    aggregation: mean
+    higher_is_better: true
+  - metric: answer_found
+    aggregation: mean
+    higher_is_better: true
+generation_kwargs:
+  until: []
+  do_sample: false
+num_fewshot: 0
+metadata:
+  version: 1.0

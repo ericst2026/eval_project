@@ -1,0 +1,7 @@
+include: _template_all_yaml
+task: evalkit_mmlu_redux_all_sociology
+dataset_name: sociology
+description: "The following are multiple choice questions (with answers) about sociology.\n\n"
+fewshot_config:
+  sampler: first_n
+  samples: !function utils.dev_sociology

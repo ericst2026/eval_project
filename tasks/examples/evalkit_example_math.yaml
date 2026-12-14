@@ -1,0 +1,31 @@
+# EXAMPLE 4 - math word problems, few-shot chain of thought, for BASE models (GSM8K style).
+# Guide: doc/development/guide/benchmark-types.html#4-math-few-shot-chain-of-thought
+# The few-shot examples show worked solutions ending in "#### <answer>"; the model imitates
+# them. process_results takes the number after "####" (else the last number) and compares
+# it with the gold answer AS A NUMBER, so "16.00" counts as 16.
+task: evalkit_example_math
+tag: [evalkit_examples]
+dataset_path: evalkit_example_math
+training_split: train
+fewshot_split: train
+test_split: test
+output_type: generate_until
+doc_to_text: "Question: {{question}}\nAnswer:"
+doc_to_target: "{{solution}}"     # worked solution: what the few-shot examples show
+process_results: !function utils.math_process_results
+metric_list:
+  - metric: exact_match
+    aggregation: mean
+    higher_is_better: true
+  - metric: answer_found          # how often a number was found at all (diagnostic)
+    aggregation: mean
+    higher_is_better: true
+generation_kwargs:
+  until: ["Question:", "\n\n"]
+  do_sample: false
+  max_gen_toks: 256
+num_fewshot: 4                    # default; a suite entry can override it
+fewshot_config:
+  sampler: first_n                # always the same examples, in file order
+metadata:
+  version: 1.0

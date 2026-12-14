@@ -1,0 +1,8 @@
+# Short-form factuality (OpenAI SimpleQA), graded by a judge model (Priority 3).
+# Run with a judge:  python main.py run --model <model> --suite simpleqa --judge <judge profile>
+# 4,326 questions: try a partial run first, e.g. --limit 300 --sample random
+name: simpleqa
+description: SimpleQA - 4,326 short fact questions, graded correct / incorrect / not attempted by a local judge
+priority: 3
+tasks:
+  - simpleqa

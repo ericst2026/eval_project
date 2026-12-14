@@ -1,0 +1,26 @@
+# LongBench v2 (503 questions, contexts up to ~16M characters) as its official harness
+# (github.com/THUDM/LongBench pred.py): prompts/0shot.txt, prompt truncated to 120,000 tokens
+# (first + last 60,000; the setting for 128K-context models in config/model2maxlen.json) with
+# the model's tokenizer, answer "The correct answer is (X)". Thinking mode replaces the
+# harness's separate chain-of-thought pass. Qwen3.5 card: LongBench v2 50.0 (4B).
+task: evalkit_q35_longbench_v2
+dataset_path: recursal/longbench-v2
+test_split: train
+process_docs: !function utils.process_longbench
+output_type: generate_until
+doc_to_text: prompt
+doc_to_target: answer_letter
+process_results: !function utils.longbench_process_results
+metric_list:
+  - metric: acc
+    aggregation: mean
+    higher_is_better: true
+  - metric: answer_found
+    aggregation: mean
+    higher_is_better: true
+generation_kwargs:
+  until: []
+  do_sample: false
+num_fewshot: 0
+metadata:
+  version: 1.0

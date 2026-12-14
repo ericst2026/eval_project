@@ -1,0 +1,9 @@
+# Fast end-to-end check of every request type (LL, GEN, PPL). Not a benchmark:
+# run it with a small subset, e.g.  python main.py run --model mock --suite smoke --limit 5
+name: smoke
+description: Plumbing test - a few samples of each request type
+priority: 0
+tasks:
+  - {name: arc_easy, num_fewshot: 0}     # LL
+  - {name: gsm8k, num_fewshot: 0}        # GEN, two filters
+  - {name: wikitext, num_fewshot: 0}     # PPL

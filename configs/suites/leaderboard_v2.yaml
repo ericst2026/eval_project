@@ -1,0 +1,12 @@
+# Priority 1 - lm-eval's `leaderboard` group = Open LLM Leaderboard v2.
+# Few-shot counts are fixed inside the group's task YAMLs; do NOT override them,
+# otherwise scores are no longer comparable with the public leaderboard.
+# Use with apply_chat_template: true for instruct models (leaderboard setting).
+name: leaderboard_v2
+description: "Open LLM Leaderboard v2: BBH, GPQA, MMLU-Pro, MuSR, MATH lvl 5, IFEval"
+priority: 1
+# GPQA needs gated data (Hugging Face login + accepting its terms) that is not in data/.
+# Delete this line after copying Idavidrein/gpqa into data/hf/ to include it.
+exclude: ["*gpqa*"]
+tasks:
+  - leaderboard   # 39 subtasks; leaderboard_gpqa needs the gated GPQA data

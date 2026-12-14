@@ -1,0 +1,30 @@
+# IFBench (allenai/IFBench_test, 300 prompts, 58 new verifiable constraints), checked with the
+# official IFBench code (github.com/allenai/IFBench, Apache-2.0, vendored in tasks/qwen35/ifbench:
+# evaluation_lib strict + loose). Prompt as given; thinking mode; final answer checked.
+# Qwen3.5 card: IFBench 59.2 (4B), metric not stated: all four are reported.
+task: evalkit_q35_ifbench
+dataset_path: allenai/IFBench_test
+test_split: train
+output_type: generate_until
+doc_to_text: prompt
+doc_to_target: 0
+process_results: !function utils.ifbench_process_results
+metric_list:
+  - metric: prompt_level_strict_acc
+    aggregation: mean
+    higher_is_better: true
+  - metric: inst_level_strict_acc
+    aggregation: !function utils.agg_inst_level_acc
+    higher_is_better: true
+  - metric: prompt_level_loose_acc
+    aggregation: mean
+    higher_is_better: true
+  - metric: inst_level_loose_acc
+    aggregation: !function utils.agg_inst_level_acc
+    higher_is_better: true
+generation_kwargs:
+  until: []
+  do_sample: false
+num_fewshot: 0
+metadata:
+  version: 1.0

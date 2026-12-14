@@ -1,0 +1,15 @@
+# Build context for the Dockerfile (guide: doc/user-guide/docker.html).
+# data/ and outputs/ are mounted at run time, never copied into the image.
+data/
+outputs/
+backups/
+scripts/
+.vscode/
+.pytest_cache/
+.ruff_cache/
+wheels/win_amd64/
+**/.git
+**/__pycache__
+**/*.pyc
+**/*.egg-info
+**/.ipynb_checkpoints

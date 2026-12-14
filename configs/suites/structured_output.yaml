@@ -1,0 +1,5 @@
+name: structured_output
+description: JSON-schema-constrained generation
+priority: 2
+tasks:
+  - jsonschema_bench   # easy / medium / hard

@@ -1,0 +1,24 @@
+# The example benchmarks of tasks/examples/, one per benchmark type (scores are meaningless:
+# tiny synthetic data). Guide: doc/development/guide/benchmark-types.html
+#
+# All ten need a COMPLETIONS endpoint (LL/PPL tasks need prompt logprobs), e.g. a base model
+# on vLLM or the mock server:
+#   python main.py run --model mock --suite examples --start-mock
+# For chat / thinking profiles use the suite examples_chat (generation tasks only).
+name: examples
+description: Example benchmarks of every type (tasks/examples), for base models / completions endpoints
+priority: 3
+tasks:
+  # log-likelihood: the model writes nothing, answers are scored by probability
+  - {name: evalkit_example_arith, num_fewshot: 5}        # 1. multiple choice (acc, acc_norm)
+  - {name: evalkit_example_cloze, num_fewshot: 0}        # 9. one continuation (acc, perplexity)
+  - {name: evalkit_example_ppl, num_fewshot: 0}          # 10. whole documents (word/byte perplexity)
+  # generation: the model writes an answer that is extracted and compared
+  - {name: evalkit_example_arith_gen, num_fewshot: 5}    # 2. multiple choice, letter (exact_match)
+  - {name: evalkit_example_qa, num_fewshot: 3}           # 3. short answer, aliases (exact_match, contains)
+  - {name: evalkit_example_math, num_fewshot: 4}         # 4. math, few-shot CoT (exact_match)
+  - {name: evalkit_example_math_chat}                    # 5. math, 4 samples (avg@n, maj@n)
+  - {name: evalkit_example_ifeval}                       # 8. instruction following (prompt/inst level)
+  # execution: the generated code is run against tests in the sandbox
+  - {name: evalkit_example_code}                         # 6. completion style (pass@1)
+  - {name: evalkit_example_code_chat}                    # 7. chat style (pass@1)

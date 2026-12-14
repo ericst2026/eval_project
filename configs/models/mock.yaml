@@ -1,0 +1,18 @@
+# Local fake vLLM server for tests and demos (scores are meaningless).
+# Start it with:  python main.py mock-server
+# or let `python main.py run --start-mock ...` start it for you.
+name: mock
+description: evalkit mock vLLM server on localhost
+backend: vllm
+endpoint: completions
+served_model_name: mock-model
+base_urls:
+  - http://127.0.0.1:8765/v1
+tokenizer: ${DATA_DIR}/tokenizers/qwen2.5-0.5b-instruct
+max_concurrent_per_replica: 4
+timeout_s: 60
+retry: {max_retries: 2}
+max_length: 4096
+max_gen_toks: 64
+gen_kwargs: {}
+apply_chat_template: false

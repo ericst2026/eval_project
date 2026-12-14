@@ -1,0 +1,4499 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Offline LLM evaluation platform built on lm-evaluation-harness">
+      
+      
+      
+      
+        <link rel="prev" href="troubleshooting.html">
+      
+      
+        <link rel="next" href="new-model.html">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.1">
+    
+    
+      
+        <title>Inside lm-evaluation-harness - evalkit - offline LLM evaluation</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+        <script src="../../assets/vendor/iframe-worker-shim.js"></script>
+      
+    
+    
+      
+    
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#inside-lm-evaluation-harness-architecture-and-how-to-modify-it" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../../index.html" title="evalkit - offline LLM evaluation" class="md-header__button md-logo" aria-label="evalkit - offline LLM evaluation" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            evalkit - offline LLM evaluation
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Inside lm-evaluation-harness
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../../index.html" title="evalkit - offline LLM evaluation" class="md-nav__button md-logo" aria-label="evalkit - offline LLM evaluation" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    evalkit - offline LLM evaluation
+  </label>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../index.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    User guide
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    User guide
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/installation.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Installation (offline)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/docker.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Running in Docker
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/quickstart.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Quickstart
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/your-own-model.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Evaluate your own model
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/concepts.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Concepts
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/model-profiles.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Model profiles
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/generation-parameters.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Models and generation parameters
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/reproducing-published-scores.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reproducing published scores
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/backends.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Backends
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/suites.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Suites and benchmarks
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/benchmark-coverage.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Benchmark coverage
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/vision-language.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Vision-language evaluation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/running.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Running evaluations
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/partial-evaluation.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Partial evaluation and resume
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/results.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Results and storage
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/statistics.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Statistics
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/reports.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reports
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/code-execution.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Code execution
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/mt-bench.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    MT-Bench and judges
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/simpleqa.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    SimpleQA
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/datasets.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Datasets
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/troubleshooting.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Troubleshooting
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reference
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Reference
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/cli.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Commands
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../catalog/BENCHMARK_CATALOG.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Benchmark catalog
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../catalog/GENERATION_PARAMETERS.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Generation parameters per task
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../catalog/GENERATION_PARAMETERS_code_sampled.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Generation parameters (code_sampled)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../catalog/OFFLINE_AUDIT.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Offline audit
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Development
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Development
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_1" checked>
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="index.html" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Developer handbook
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_4_1" id="__nav_4_1_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_1_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_4_1">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Developer handbook
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="configuration.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Configuration
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="data-loading.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Loading datasets
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="prompts.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Prompt construction
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="model-invocation.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Model invocation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="scoring.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Scoring against ground truth
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="results-storage.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Result storage
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="troubleshooting.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Troubleshooting evaluations
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Inside lm-evaluation-harness
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="lm-eval-harness.html" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Inside lm-evaluation-harness
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#1-package-map" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. Package map
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="1. Package map">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#top-level-of-lm_eval" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Top level of lm_eval/
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#lm_evalapi-the-abstractions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        lm_eval/api/: the abstractions
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#lm_evaltasks-task-loading-and-the-task-tree" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        lm_eval/tasks/: task loading and the task tree
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#lm_evalmodels-model-backends" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        lm_eval/models/: model backends
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#lm_evalfilters-post-processing-of-model-outputs" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        lm_eval/filters/: post-processing of model outputs
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-how-one-evaluation-runs" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. How one evaluation runs
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="2. How one evaluation runs">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#21-simple_evaluate-evaluatorpy-line-55" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.1 simple_evaluate() (evaluator.py, line ~55)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#22-evaluate-evaluatorpy-line-429" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.2 evaluate() (evaluator.py, line ~429)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#23-the-instance-apiinstancepy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.3 The Instance (api/instance.py)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#24-building-a-task-configurabletask__init__-apitaskpy-line-623" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.4 Building a task (ConfigurableTask.__init__, api/task.py line ~623)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#25-prompt-construction-configurabletaskfewshot_context-line-933" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.5 Prompt construction (ConfigurableTask.fewshot_context, line ~933)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#26-the-lm-interface-apimodelpy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.6 The LM interface (api/model.py)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#27-templateapi-internals-modelsapi_modelspy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.7 TemplateAPI internals (models/api_models.py)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#28-the-response-cache-cachinglm-apimodelpy-line-275" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.8 The response cache (CachingLM, api/model.py line ~275)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#29-filters-process_results-aggregation-groups" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.9 Filters, process_results, aggregation, groups
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#210-registries-apiregistrypy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.10 Registries (api/registry.py)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#211-task-discovery-and-yaml-loading" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.11 Task discovery and YAML loading
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#212-what-comes-back" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.12 What comes back
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-where-evalkit-hooks-into-lm-eval" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. Where evalkit hooks into lm-eval
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-how-to-modify-the-harness" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. How to modify the harness
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="4. How to modify the harness">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#41-rules-of-this-project" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.1 Rules of this project
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#42-a-change-or-add-a-task-yaml-or-its-utilspy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.2 (a) Change or add a task YAML or its utils.py
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#43-b-add-a-filter" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.3 (b) Add a filter
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#44-c-add-a-metric-or-aggregation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.4 (c) Add a metric or aggregation
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#45-d-change-prompt-or-few-shot-construction" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.5 (d) Change prompt or few-shot construction
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#46-e-change-request-batching-or-api-payloads-templateapi" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.6 (e) Change request batching or API payloads (TemplateAPI)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#47-f-change-evaluator-behaviour" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.7 (f) Change evaluator behaviour
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#48-g-add-a-model-class" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.8 (g) Add a model class
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#49-testing-a-change" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.9 Testing a change
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#410-caches-to-know-about" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.10 Caches to know about
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#411-upgrading-lm-eval" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.11 Upgrading lm-eval
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5-worked-example-a-harness-wide-number-normalising-filter" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. Worked example: a harness-wide number-normalising filter
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#6-quick-reference-surprises-in-the-code" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6. Quick reference: surprises in the code
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="new-model.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    How to add a model
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="new-dataset.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    How to add a dataset
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="benchmark-types.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Building benchmarks by type
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../architecture.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Architecture
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../conventions.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Code conventions
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../testing.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Testing
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_5" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../extending/index.html" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Extending evalkit
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_4_5" id="__nav_4_5_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Extending evalkit
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../extending/benchmarks.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Add a benchmark
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../extending/qwen35-tasks.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Case study: Qwen3.5 card tasks
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../extending/backends.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Add a model backend
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../extending/storage.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Add a storage backend
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../extending/metrics.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Add a metric
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../extending/dataset-formats.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Add a dataset format
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../extending/custom-evaluations.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Judges and custom evaluations
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../LM_EVAL_CHANGES.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Changes to lm-eval
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../upgrading-lm-eval.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Upgrading lm-eval
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../offline-bundle.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Offline bundle
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../REQUIREMENTS.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Requirements
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../PROGRESS.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Project status
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#1-package-map" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. Package map
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="1. Package map">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#top-level-of-lm_eval" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Top level of lm_eval/
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#lm_evalapi-the-abstractions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        lm_eval/api/: the abstractions
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#lm_evaltasks-task-loading-and-the-task-tree" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        lm_eval/tasks/: task loading and the task tree
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#lm_evalmodels-model-backends" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        lm_eval/models/: model backends
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#lm_evalfilters-post-processing-of-model-outputs" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        lm_eval/filters/: post-processing of model outputs
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-how-one-evaluation-runs" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. How one evaluation runs
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="2. How one evaluation runs">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#21-simple_evaluate-evaluatorpy-line-55" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.1 simple_evaluate() (evaluator.py, line ~55)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#22-evaluate-evaluatorpy-line-429" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.2 evaluate() (evaluator.py, line ~429)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#23-the-instance-apiinstancepy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.3 The Instance (api/instance.py)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#24-building-a-task-configurabletask__init__-apitaskpy-line-623" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.4 Building a task (ConfigurableTask.__init__, api/task.py line ~623)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#25-prompt-construction-configurabletaskfewshot_context-line-933" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.5 Prompt construction (ConfigurableTask.fewshot_context, line ~933)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#26-the-lm-interface-apimodelpy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.6 The LM interface (api/model.py)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#27-templateapi-internals-modelsapi_modelspy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.7 TemplateAPI internals (models/api_models.py)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#28-the-response-cache-cachinglm-apimodelpy-line-275" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.8 The response cache (CachingLM, api/model.py line ~275)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#29-filters-process_results-aggregation-groups" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.9 Filters, process_results, aggregation, groups
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#210-registries-apiregistrypy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.10 Registries (api/registry.py)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#211-task-discovery-and-yaml-loading" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.11 Task discovery and YAML loading
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#212-what-comes-back" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.12 What comes back
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-where-evalkit-hooks-into-lm-eval" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. Where evalkit hooks into lm-eval
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-how-to-modify-the-harness" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. How to modify the harness
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="4. How to modify the harness">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#41-rules-of-this-project" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.1 Rules of this project
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#42-a-change-or-add-a-task-yaml-or-its-utilspy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.2 (a) Change or add a task YAML or its utils.py
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#43-b-add-a-filter" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.3 (b) Add a filter
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#44-c-add-a-metric-or-aggregation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.4 (c) Add a metric or aggregation
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#45-d-change-prompt-or-few-shot-construction" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.5 (d) Change prompt or few-shot construction
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#46-e-change-request-batching-or-api-payloads-templateapi" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.6 (e) Change request batching or API payloads (TemplateAPI)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#47-f-change-evaluator-behaviour" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.7 (f) Change evaluator behaviour
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#48-g-add-a-model-class" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.8 (g) Add a model class
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#49-testing-a-change" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.9 Testing a change
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#410-caches-to-know-about" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.10 Caches to know about
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#411-upgrading-lm-eval" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.11 Upgrading lm-eval
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5-worked-example-a-harness-wide-number-normalising-filter" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. Worked example: a harness-wide number-normalising filter
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#6-quick-reference-surprises-in-the-code" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6. Quick reference: surprises in the code
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+
+<h1 id="inside-lm-evaluation-harness-architecture-and-how-to-modify-it">Inside lm-evaluation-harness: architecture and how to modify it<a class="headerlink" href="#inside-lm-evaluation-harness-architecture-and-how-to-modify-it" title="Permanent link">&para;</a></h1>
+<p>evalkit does not reimplement evaluation. Task definitions, prompts, few-shot
+selection, request types, filters, metrics and the HTTP client for the model
+server all come from <strong>lm-evaluation-harness</strong> ("lm-eval"). A vendored copy
+lives in <code>lm-evaluation-harness/</code> and is installed in editable mode
+(<code>pip install -e lm-evaluation-harness</code>), so <code>import lm_eval</code> loads
+<code>lm-evaluation-harness/lm_eval/</code> and an edit there takes effect in the next
+Python process.</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Version</td>
+<td>v0.4.13, commit <code>ddd67220</code> (<code>src/lm_eval_pin.json</code>)</td>
+</tr>
+<tr>
+<td>Local edits so far</td>
+<td>listed in <a href="../LM_EVAL_CHANGES.html">Changes to lm-eval</a> (all marked <code># evalkit</code> in the code)</td>
+</tr>
+<tr>
+<td>Requirement</td>
+<td>R2: the lm-eval source is included and may be changed, but core changes stay minimal and every one is recorded</td>
+</tr>
+</tbody>
+</table>
+<p>This page explains how the harness is built, how one evaluation flows through
+it, exactly where evalkit plugs in, and how to change each part safely. Line
+numbers are approximate and refer to v0.4.13.</p>
+<div class="admonition note">
+<p class="admonition-title">Use the harness that is really installed</p>
+<p>Upstream documentation and blog posts often describe older lm-eval
+versions. v0.4.13 restructured task loading (<code>tasks/manager.py</code>,
+<code>tasks/_index.py</code>, <code>tasks/_factory.py</code>, <code>tasks/_yaml_loader.py</code>), task
+configuration (<code>lm_eval/config/</code>) and the CLI (<code>lm_eval/_cli/</code>). Always
+check the code in <code>lm-evaluation-harness/lm_eval/</code>.</p>
+</div>
+<hr />
+<h2 id="1-package-map">1. Package map<a class="headerlink" href="#1-package-map" title="Permanent link">&para;</a></h2>
+<h3 id="top-level-of-lm_eval">Top level of <code>lm_eval/</code><a class="headerlink" href="#top-level-of-lm_eval" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Module</th>
+<th>Role</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>__init__.py</code></td>
+<td><code>__version__</code>; lazily exposes <code>simple_evaluate</code> and <code>evaluate</code> (imports <code>evaluator</code> on first use).</td>
+</tr>
+<tr>
+<td><code>__main__.py</code></td>
+<td><code>cli_evaluate()</code>: entry point of the <code>lm-eval</code> command (<code>python main.py lm-eval ...</code> calls it).</td>
+</tr>
+<tr>
+<td><code>_cli/</code></td>
+<td>The CLI: <code>harness.py</code> (<code>HarnessCLI</code>; without a subcommand it inserts <code>run</code>), <code>run.py</code> (<code>lm-eval run</code>), <code>ls.py</code> (<code>lm-eval ls tasks</code> (or <code>groups</code>, <code>subtasks</code>, <code>tags</code>)), <code>validate.py</code> (<code>lm-eval validate --tasks ...</code>).</td>
+</tr>
+<tr>
+<td><code>config/</code></td>
+<td>Dataclasses: <code>task.py</code> (<code>TaskConfig</code>, <code>FewshotConfig</code>: every key a task YAML may contain), <code>group.py</code> (<code>GroupConfig</code>, <code>AggMetricConfig</code>), <code>evaluate_config.py</code> (<code>EvaluatorConfig</code>, CLI options).</td>
+</tr>
+<tr>
+<td><code>evaluator.py</code></td>
+<td><code>simple_evaluate()</code> (line ~55) and <code>evaluate()</code> (line ~429): the whole evaluation loop.</td>
+</tr>
+<tr>
+<td><code>evaluator_utils.py</code></td>
+<td>Result assembly: <code>_process_results</code>, <code>_collect_results</code>, <code>_compute_task_aggregations</code> (metric aggregation + stderr), <code>aggregate_groups</code>, <code>EvalAcc._to_eval_results</code> (the returned dict), <code>get_sample_size</code>, <code>print_writeout</code>.</td>
+</tr>
+<tr>
+<td><code>result_schema.py</code></td>
+<td><code>EvalResults</code> TypedDict: the shape of the dict <code>simple_evaluate</code> returns.</td>
+</tr>
+<tr>
+<td><code>defaults.py</code></td>
+<td><code>DEFAULT_MAX_LENGTH</code> 2048, <code>DEFAULT_MAX_GEN_TOKS</code> 256, default seeds (0 / 1234), <code>default_gen_kwargs()</code>.</td>
+</tr>
+<tr>
+<td><code>utils.py</code></td>
+<td>Helpers: <code>simple_parse_args_string</code>, <code>apply_template</code> (Jinja2, <code>StrictUndefined</code>), <code>create_iterator</code> (rank / limit slicing), <code>hash_string</code>, <code>make_table</code>, <code>get_rolling_token_windows</code>, <code>positional_deprecated</code>, and a legacy <code>import_function</code> that v0.4.13 task loading no longer uses (see section 2.11).</td>
+</tr>
+<tr>
+<td><code>prompts/</code></td>
+<td>Promptsource support (<code>use_prompt:</code> in a task YAML).</td>
+</tr>
+<tr>
+<td><code>decontamination/</code></td>
+<td>n-gram decontamination tooling (not used by evalkit).</td>
+</tr>
+<tr>
+<td><code>caching/cache.py</code></td>
+<td>Pickle cache of built requests (<code>cache_requests=True</code>), stored in <code>lm_eval/caching/.cache</code> or <code>$LM_HARNESS_CACHE_PATH</code>. evalkit does not enable it.</td>
+</tr>
+<tr>
+<td><code>loggers/</code></td>
+<td><code>EvaluationTracker</code> (writes results/samples files for the CLI), W&amp;B and Trackio loggers, <code>utils.get_git_commit_hash</code>, <code>add_env_info</code>, <code>add_tokenizer_info</code>.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="lm_evalapi-the-abstractions"><code>lm_eval/api/</code>: the abstractions<a class="headerlink" href="#lm_evalapi-the-abstractions" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Module</th>
+<th>Role</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>instance.py</code></td>
+<td><code>Instance</code>: one request to the model (section 2.3).</td>
+</tr>
+<tr>
+<td><code>task.py</code></td>
+<td><code>Task</code> (abstract base: <code>build_all_requests</code>, <code>doc_iterator</code>, <code>apply_filters</code>, <code>override_metric</code>, <code>set_fewshot_seed</code>), <code>ConfigurableTask</code> (every YAML task: prompt rendering, <code>construct_requests</code>, <code>process_results</code>), <code>MultipleChoiceTask</code>, <code>PerplexityTask</code>. 1800 lines; the heart of the harness.</td>
+</tr>
+<tr>
+<td><code>model.py</code></td>
+<td><code>LM</code> (abstract interface), <code>TemplateLM</code> (tokenising helper base), <code>CachingLM</code> (SQLite response cache), <code>CacheHook</code>, <code>hash_args</code>.</td>
+</tr>
+<tr>
+<td><code>metrics.py</code></td>
+<td>Built-in metrics and aggregations, each registered with <code>@register_metric</code> / <code>@register_aggregation</code> (<code>acc</code>, <code>acc_norm</code>, <code>exact_match</code>, <code>perplexity</code>, <code>bits_per_byte</code>, <code>mean</code>, <code>median</code>, <code>bleu</code>, ...) and stderr helpers (<code>stderr_for_metric</code>, bootstrap).</td>
+</tr>
+<tr>
+<td><code>registry.py</code></td>
+<td>The registries (<code>model_registry</code>, <code>filter_registry</code>, <code>metric_registry</code>, <code>aggregation_registry</code>, <code>metric_agg_registry</code>, <code>higher_is_better_registry</code>), the decorators and getters, and <code>DEFAULT_METRIC_REGISTRY</code> (metrics used when a task has no <code>metric_list</code>).</td>
+</tr>
+<tr>
+<td><code>filter.py</code></td>
+<td><code>Filter</code> (abstract <code>apply(resps, docs)</code>) and <code>FilterEnsemble</code> (a named pipeline of filters).</td>
+</tr>
+<tr>
+<td><code>group.py</code></td>
+<td><code>Group</code> / <code>ConfigurableGroup</code>: a named set of tasks with an optional <code>aggregate_metric_list</code>; <code>Group.aggregate()</code> computes group scores.</td>
+</tr>
+<tr>
+<td><code>samplers.py</code></td>
+<td>Few-shot samplers: <code>ContextSampler</code> ("default", random), <code>FirstNSampler</code> ("first_n"), <code>BalancedSampler</code>, <code>ManualSampler</code>; <code>get_sampler(name)</code>.</td>
+</tr>
+<tr>
+<td><code>utils.py</code></td>
+<td>Prompt building blocks: <code>Message</code>, <code>maybe_delimit</code>, <code>multiturn_to_singleturn</code>, <code>ends_with_whitespace</code>.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="lm_evaltasks-task-loading-and-the-task-tree"><code>lm_eval/tasks/</code>: task loading and the task tree<a class="headerlink" href="#lm_evaltasks-task-loading-and-the-task-tree" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Module</th>
+<th>Role</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>manager.py</code></td>
+<td><code>TaskManager</code>: builds the index in its constructor, then <code>load(names)</code> returns <code>{"tasks": {...}, "groups": {...}, "group_map": {...}}</code>. Also the deprecated <code>load_task_or_group</code> (old nested format).</td>
+</tr>
+<tr>
+<td><code>_index.py</code></td>
+<td><code>TaskIndex.build(paths)</code>: walks every <code>*.yaml</code>, parses it <strong>without</strong> resolving <code>!function</code>, and records an <code>Entry(name, kind, yaml_path, cfg, tags)</code>; <code>Kind</code> = <code>TASK</code>, <code>PY_TASK</code> (YAML with <code>class:</code>), <code>GROUP</code>, <code>TAG</code>.</td>
+</tr>
+<tr>
+<td><code>_factory.py</code></td>
+<td><code>TaskFactory.build(entry)</code>: reloads the YAML <strong>with</strong> functions resolved and creates <code>ConfigurableTask</code> / Python task / <code>Group</code> objects; <code>_load_full_config</code> merges overrides and runtime <code>metadata</code>.</td>
+</tr>
+<tr>
+<td><code>_yaml_loader.py</code></td>
+<td><code>load_yaml(path, resolve_func=...)</code>: YAML loading, <code>include:</code> inheritance and the <code>!function</code> tag (<code>_import_func_in_yml</code>, <code>_load_module_with_cache</code>).</td>
+</tr>
+<tr>
+<td><code>__init__.py</code></td>
+<td>Re-exports <code>TaskManager</code>; the deprecated <code>get_task_dict()</code> (still used by evalkit).</td>
+</tr>
+<tr>
+<td><code>&lt;family&gt;/</code> (≈220 folders)</td>
+<td>One folder per benchmark family: YAML files, often a <code>utils.py</code> with <code>process_docs</code>, <code>doc_to_text</code>, <code>process_results</code> or filter functions, and a README.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="lm_evalmodels-model-backends"><code>lm_eval/models/</code>: model backends<a class="headerlink" href="#lm_evalmodels-model-backends" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Module</th>
+<th>Role</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>__init__.py</code></td>
+<td><code>MODEL_MAPPING</code>: name -&gt; <code>"module:Class"</code>, registered as lazy placeholders so heavy backends are imported only when used.</td>
+</tr>
+<tr>
+<td><code>api_models.py</code></td>
+<td><code>TemplateAPI</code>: the generic HTTP client (tokenising, batching, sync/async requests, retries, cache hooks). <code>LMEVAL_MODEL_NONE_ANSWER_PLACEHOLDER</code>.</td>
+</tr>
+<tr>
+<td><code>openai_completions.py</code></td>
+<td><code>LocalCompletionsAPI</code> (<code>local-completions</code>, <code>/v1/completions</code>), <code>LocalChatCompletion</code> (<code>local-chat-completions</code>, <code>/v1/chat/completions</code>), and the OpenAI / Azure variants.</td>
+</tr>
+<tr>
+<td><code>huggingface.py</code></td>
+<td><code>HFLM</code> (<code>hf</code>): in-process transformers model (evalkit backend <code>hf</code> subclasses it).</td>
+</tr>
+<tr>
+<td><code>vllm_causallms.py</code>, <code>vllm_vlms.py</code></td>
+<td>In-process vLLM engine (<code>vllm</code>, <code>vllm-vlm</code>). evalkit does <strong>not</strong> use these; it talks to a vLLM <em>server</em> through <code>TemplateAPI</code>.</td>
+</tr>
+<tr>
+<td><code>dummy.py</code></td>
+<td><code>DummyLM</code> (<code>dummy</code>): random answers, used by evalkit's <code>dummy</code> backend.</td>
+</tr>
+<tr>
+<td><code>utils.py</code></td>
+<td><code>Collator</code> (sort/group/batch requests and restore order), <code>handle_stop_sequences</code>, <code>normalize_gen_kwargs</code>, <code>postprocess_generated_text</code>, chunking helpers.</td>
+</tr>
+<tr>
+<td>others</td>
+<td><code>hf_vlms.py</code>, <code>sglang_*</code>, <code>gguf.py</code>, <code>anthropic_llms.py</code>, <code>litellm_llms.py</code>, <code>trtllm_causallms.py</code>, ONNX, Neuron, Habana, Megatron, NeMo ...: not used by evalkit.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="lm_evalfilters-post-processing-of-model-outputs"><code>lm_eval/filters/</code>: post-processing of model outputs<a class="headerlink" href="#lm_evalfilters-post-processing-of-model-outputs" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Module</th>
+<th>Filters (registry name)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>extraction.py</code></td>
+<td><code>regex</code>, <code>regex_pos</code>, <code>remove_whitespace</code>, <code>multi_choice_regex</code></td>
+</tr>
+<tr>
+<td><code>selection.py</code></td>
+<td><code>take_first</code>, <code>take_first_k</code>, <code>majority_vote</code></td>
+</tr>
+<tr>
+<td><code>transformation.py</code></td>
+<td><code>lowercase</code>, <code>uppercase</code>, <code>map</code>, <code>format_span</code></td>
+</tr>
+<tr>
+<td><code>custom.py</code></td>
+<td><code>custom</code> (calls <code>filter_fn(resps, docs)</code> given in the YAML)</td>
+</tr>
+<tr>
+<td><code>decontamination.py</code></td>
+<td><code>decontaminate</code></td>
+</tr>
+<tr>
+<td><code>__init__.py</code></td>
+<td>imports the modules above (this registers them) and <code>build_filter_ensemble(name, components)</code></td>
+</tr>
+</tbody>
+</table>
+<p>The harness also ships its own tests (<code>lm-evaluation-harness/tests/</code>) and
+upstream docs (<code>lm-evaluation-harness/docs/</code>: <code>task_guide.md</code>,
+<code>new_task_guide.md</code>, <code>model_guide.md</code>, <code>API_guide.md</code>, <code>footguns.md</code>).</p>
+<hr />
+<h2 id="2-how-one-evaluation-runs">2. How one evaluation runs<a class="headerlink" href="#2-how-one-evaluation-runs" title="Permanent link">&para;</a></h2>
+<h3 id="21-simple_evaluate-evaluatorpy-line-55">2.1 <code>simple_evaluate()</code> (<code>evaluator.py</code>, line ~55)<a class="headerlink" href="#21-simple_evaluate-evaluatorpy-line-55" title="Permanent link">&para;</a></h3>
+<p>evalkit always calls this function (one leaf task per call). In order:</p>
+<table>
+<thead>
+<tr>
+<th>Lines</th>
+<th>Step</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>~165</td>
+<td>Refuse <code>limit</code> and <code>samples</code> together.</td>
+</tr>
+<tr>
+<td>~192-214</td>
+<td>Optionally delete the request-building cache; seed <code>random</code>, <code>numpy</code>, <code>torch</code> (<code>random_seed</code>, <code>numpy_random_seed</code>, <code>torch_random_seed</code>).</td>
+</tr>
+<tr>
+<td>~223-231</td>
+<td>Parse <code>gen_kwargs</code> (string or dict).</td>
+</tr>
+<tr>
+<td>~233-271</td>
+<td>Model: a string goes through <code>lm_eval.api.registry.get_model(name).create_from_arg_string/obj(model_args, {batch_size, max_batch_size, device})</code>; an <code>LM</code> instance (what evalkit passes) is used as is.</td>
+</tr>
+<tr>
+<td>~276-289</td>
+<td><code>use_cache</code> set: wrap the model in <code>CachingLM(lm, use_cache + "_rank&lt;N&gt;.db")</code> (section 2.8).</td>
+</tr>
+<tr>
+<td>~291-299</td>
+<td>No <code>task_manager</code> given: create <code>TaskManager(metadata=...)</code> from <code>model_args</code> merged with <code>metadata</code>. evalkit always passes its own.</td>
+</tr>
+<tr>
+<td>~302</td>
+<td><code>loaded = task_manager.load(tasks)</code>: builds the Task objects (this loads the dataset).</td>
+</tr>
+<tr>
+<td>~308-347</td>
+<td>Per task: <code>gen_kwargs</code> merged into <code>generation_kwargs</code> (<code>set_config(..., update=True)</code>, generate tasks only); <code>predict_only</code> -&gt; <code>task_obj.override_metric("bypass")</code>; <code>num_fewshot</code> override (except tasks whose YAML says 0); <code>set_fewshot_seed(fewshot_random_seed)</code>.</td>
+</tr>
+<tr>
+<td>~363</td>
+<td><code>evaluate(...)</code>; <code>log_samples</code> is forced to True when <code>predict_only</code>.</td>
+</tr>
+<tr>
+<td>~385-423</td>
+<td>Rank 0 only: add <code>config</code> (model, model_args, batch sizes, limit, seeds...), <code>git_hash = get_git_commit_hash()</code> (evalkit replaces this function, see section 3), <code>date</code>, environment and tokenizer info; return the dict.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="22-evaluate-evaluatorpy-line-429">2.2 <code>evaluate()</code> (<code>evaluator.py</code>, line ~429)<a class="headerlink" href="#22-evaluate-evaluatorpy-line-429" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Lines</th>
+<th>Step</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>~496-510</td>
+<td>Split <code>task_dict</code> into <code>groups</code> and <code>eval_tasks</code>; one accumulator per task (<code>raw_metrics</code>, <code>logged_samples</code>).</td>
+</tr>
+<tr>
+<td>~511-515</td>
+<td><code>bypass</code> metric without <code>log_samples</code> is an error.</td>
+</tr>
+<tr>
+<td>~520-533</td>
+<td>Refuse tasks marked <code>unsafe_code</code> unless <code>confirm_run_unsafe_code</code>; refuse multimodal tasks on a non-multimodal model (<code>MULTIMODAL</code> attribute).</td>
+</tr>
+<tr>
+<td>~538-557</td>
+<td>Per task: <code>get_sample_size(task, limit)</code> then <code>task.build_all_requests(limit, samples, rank, world_size, system_instruction, apply_chat_template, fewshot_as_multiturn, chat_template=lm.apply_chat_template, ...)</code>.</td>
+</tr>
+<tr>
+<td>~564-566</td>
+<td><strong>Batching by request type</strong>: every <code>Instance</code> goes into <code>requests[instance.request_type]</code>. All tasks of the call share these lists.</td>
+</tr>
+<tr>
+<td>~568-584</td>
+<td>Multi-GPU padding (not relevant to evalkit).</td>
+</tr>
+<tr>
+<td>~588-607</td>
+<td>For each request type: clone each instance <code>repeats</code> times, call <code>getattr(lm, reqtype)(cloned_reqs)</code> (one call per type, the model batches internally), append each answer to <code>instance.resps</code>.</td>
+</tr>
+<tr>
+<td>~615</td>
+<td><code>task.apply_filters()</code>: each <code>FilterEnsemble</code> writes <code>instance.filtered_resps[&lt;filter name&gt;]</code>.</td>
+</tr>
+<tr>
+<td>~621-626</td>
+<td>Group instances by <code>doc_id</code>, sorted by <code>idx</code> (answer option order).</td>
+</tr>
+<tr>
+<td>~628-669</td>
+<td>For each filter name, for each document (<code>task.doc_iterator</code>, same <code>samples</code> as above): <code>metrics = task.process_results(doc, [filtered answers])</code>; if <code>log_samples</code>, build the sample dict (<code>doc_id</code> mapped back to the true dataset index via <code>samples</code>, <code>doc</code>, <code>target</code>, <code>arguments</code>, <code>resps</code>, <code>filtered_resps</code>, <code>filter</code>, <code>metrics</code>, <code>doc_hash</code>, <code>prompt_hash</code>, <code>target_hash</code> and each metric value); append each value to <code>raw_metrics[(metric, filter)]</code>.</td>
+</tr>
+<tr>
+<td>~671-701</td>
+<td>Multi-rank gathering (not relevant).</td>
+</tr>
+<tr>
+<td>~704</td>
+<td><code>_process_results(...)</code> (<code>evaluator_utils.py</code>): per task <code>_compute_task_aggregations</code> (aggregation function per metric, bootstrap stderr), then <code>aggregate_groups</code> bottom-up through <code>Group.aggregate</code>.</td>
+</tr>
+<tr>
+<td>~712</td>
+<td><code>_to_eval_results(samples=...)</code>: the final dict.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="23-the-instance-apiinstancepy">2.3 The <code>Instance</code> (<code>api/instance.py</code>)<a class="headerlink" href="#23-the-instance-apiinstancepy" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code><span class="nd">@dataclass</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">Instance</span><span class="p">:</span>
+    <span class="n">request_type</span><span class="p">:</span> <span class="n">OutputType</span>      <span class="c1"># "loglikelihood" | "loglikelihood_rolling" | "generate_until" (| "multiple_choice")</span>
+    <span class="n">doc</span><span class="p">:</span> <span class="nb">dict</span>                     <span class="c1"># the dataset row</span>
+    <span class="n">arguments</span><span class="p">:</span> <span class="nb">tuple</span>              <span class="c1"># what the LM method receives (see below)</span>
+    <span class="n">idx</span><span class="p">:</span> <span class="nb">int</span>                      <span class="c1"># position within the document (answer option index)</span>
+    <span class="n">metadata</span><span class="p">:</span> <span class="nb">tuple</span> <span class="o">=</span> <span class="p">(</span><span class="kc">None</span><span class="p">,</span> <span class="kc">None</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>   <span class="c1"># (task_name, doc_id, repeats), unpacked in __post_init__</span>
+    <span class="n">resps</span><span class="p">:</span> <span class="nb">list</span> <span class="o">=</span> <span class="p">[]</span>              <span class="c1"># raw model answers (one per repeat)</span>
+    <span class="n">filtered_resps</span><span class="p">:</span> <span class="nb">dict</span> <span class="o">=</span> <span class="p">{}</span>     <span class="c1"># {filter_name: filtered answer}</span>
+</code></pre></div>
+<p><code>Instance.args</code> always returns a tuple. <code>arguments</code> per request type
+(<code>ConfigurableTask.construct_requests</code>, <code>api/task.py</code> line ~1362):</p>
+<table>
+<thead>
+<tr>
+<th>Task <code>output_type</code></th>
+<th>Instances per document</th>
+<th><code>arguments</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>loglikelihood</code></td>
+<td>1</td>
+<td><code>(context, continuation)</code></td>
+</tr>
+<tr>
+<td><code>loglikelihood_rolling</code></td>
+<td>1</td>
+<td><code>(text,)</code></td>
+</tr>
+<tr>
+<td><code>multiple_choice</code></td>
+<td>one <code>loglikelihood</code> instance per choice (plus one unconditional per choice for <code>acc_mutual_info</code>)</td>
+<td><code>(context, target_delimiter + choice)</code></td>
+</tr>
+<tr>
+<td><code>generate_until</code></td>
+<td>1</td>
+<td><code>(context, generation_kwargs)</code>; image/audio tasks add a third element <code>{"visual": [...], "audio": [...]}</code></td>
+</tr>
+</tbody>
+</table>
+<p><code>context</code> is a string, or (chat template applied) the rendered chat string; for
+chat endpoints the "string" is a JSON-encoded message list (<code>JsonChatStr</code>).</p>
+<h3 id="24-building-a-task-configurabletask__init__-apitaskpy-line-623">2.4 Building a task (<code>ConfigurableTask.__init__</code>, <code>api/task.py</code> line ~623)<a class="headerlink" href="#24-building-a-task-configurabletask__init__-apitaskpy-line-623" title="Permanent link">&para;</a></h3>
+<ol>
+<li><code>TaskConfig(**config)</code> (<code>config/task.py</code>): fills defaults. <code>generate_until</code>
+   without <code>generation_kwargs</code> gets <code>default_gen_kwargs</code> (greedy, 256 tokens,
+   <code>until</code> = <code>fewshot_delimiter</code>); <code>fewshot_config</code> becomes a <code>FewshotConfig</code>
+   inheriting <code>fewshot_split</code>, <code>process_docs</code>, delimiters and <code>doc_to_*</code>.</li>
+<li>Metrics (line ~680): no <code>metric_list</code> -&gt; <code>DEFAULT_METRIC_REGISTRY[output_type]</code>;
+   otherwise each entry's <code>metric</code> (registry name, <code>hf_evaluate: true</code>, or a
+   callable from <code>!function</code>), extra keys become metric kwargs, <code>aggregation</code>
+   and <code>higher_is_better</code> (registry defaults with a warning when missing).</li>
+<li><code>self.download(dataset_kwargs)</code> (line ~753, <code>ConfigurableTask.download</code>
+   line ~855): <code>custom_dataset(**metadata, **dataset_kwargs)</code> if set, else
+   <code>datasets.load_dataset(path=dataset_path, name=dataset_name, ...)</code>. This is
+   the call evalkit's offline loader intercepts.</li>
+<li>Filters (line ~757): each <code>filter_list</code> entry -&gt; <code>build_filter_ensemble(name, [[function, kwargs], ...])</code>;
+   no <code>filter_list</code> -&gt; a single ensemble <code>none</code> = <code>take_first</code>.</li>
+<li>Few-shot sampler (line ~790-800): from <code>fewshot_docs()</code> (<code>fewshot_split</code>
+   [+ its <code>process_docs</code>], or <code>fewshot_config.samples</code>, or the training /
+   validation split rule) and <code>fewshot_config.sampler</code>.</li>
+<li><code>task_docs = eval_docs</code> (test split, else validation split; <code>process_docs</code>
+   applied), then one test document is rendered to detect multiple inputs /
+   targets.</li>
+</ol>
+<h3 id="25-prompt-construction-configurabletaskfewshot_context-line-933">2.5 Prompt construction (<code>ConfigurableTask.fewshot_context</code>, line ~933)<a class="headerlink" href="#25-prompt-construction-configurabletaskfewshot_context-line-933" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code>messages = []
+system   = system_instruction + fewshot_delimiter + description     (maybe_delimit)
+for fs_doc in sampler.sample(n=num_fewshot, eval_doc=doc if fewshot split == test split):
+    messages += build_qa_turn(q=doc_to_text(fs_doc), a=doc_to_target(fs_doc),
+                              tgt_delim=target_delimiter, few_delim=fewshot_delimiter)
+messages += build_qa_turn(q=doc_to_text(doc), gen_prefix=gen_prefix)      # no answer
+chat template?  yes -&gt; chat_template(messages as multi-turn, or collapsed to one user turn
+                       when fewshot_as_multiturn is False)
+                no  -&gt; "".join(m.to_text() for m in messages)
+</code></pre></div>
+<ul>
+<li><code>doc_to_text</code> / <code>doc_to_target</code> / <code>doc_to_choice</code> (line ~1200-1306) accept a
+  column name, a Jinja2 template (<code>utils.apply_template</code>), an int, a callable
+  (<code>!function</code>) or a promptsource prompt.</li>
+<li><code>build_qa_turn</code> (line ~1044) and <code>multiple_input_context</code> (line ~1109,
+  Winogrande style) build <code>Message</code> objects (<code>api/utils.py</code>).</li>
+<li>The sampler's random generator is seeded once per task
+  (<code>set_fewshot_seed</code>) and then consumed <strong>document by document in run
+  order</strong>, so the few-shot examples a document gets depend on which documents
+  were built before it. With evalkit's partial runs (<code>samples=</code> indices) the
+  same document can therefore get different few-shot examples in a subset run
+  than in a full run. <code>first_n</code> sampling and 0-shot tasks are not affected.</li>
+</ul>
+<h3 id="26-the-lm-interface-apimodelpy">2.6 The LM interface (<code>api/model.py</code>)<a class="headerlink" href="#26-the-lm-interface-apimodelpy" title="Permanent link">&para;</a></h3>
+<p>Every model class subclasses <code>LM</code> and implements three methods, each taking the
+list of <code>Instance</code>s of one request type and returning one answer per instance,
+in the same order:</p>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Reads</th>
+<th>Returns per instance</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>loglikelihood(requests)</code></td>
+<td><code>req.args = (context, continuation)</code></td>
+<td><code>(logprob of continuation: float, is_greedy: bool)</code></td>
+</tr>
+<tr>
+<td><code>loglikelihood_rolling(requests)</code></td>
+<td><code>req.args = (text,)</code></td>
+<td>total logprob <code>float</code> (whole text, rolling windows)</td>
+</tr>
+<tr>
+<td><code>generate_until(requests)</code></td>
+<td><code>req.args = (context, gen_kwargs)</code></td>
+<td>generated <code>str</code></td>
+</tr>
+</tbody>
+</table>
+<p>Other hooks: <code>apply_chat_template(chat_history, add_generation_prompt)</code>,
+<code>tokenizer_name</code>, <code>chat_template(...)</code>, <code>create_from_arg_string/obj</code> (class
+methods used by the registry route), <code>rank</code> / <code>world_size</code>, <code>set_cache_hook</code>.
+<code>TemplateLM</code> (line ~356) implements <code>loglikelihood</code> on top of
+<code>tok_encode</code> + <code>_encode_pair</code> + an abstract <code>_loglikelihood_tokens</code>.</p>
+<h3 id="27-templateapi-internals-modelsapi_modelspy">2.7 <code>TemplateAPI</code> internals (<code>models/api_models.py</code>)<a class="headerlink" href="#27-templateapi-internals-modelsapi_modelspy" title="Permanent link">&para;</a></h3>
+<p><code>TemplateAPI(TemplateLM)</code> turns requests into HTTP calls; its subclasses only
+build payloads and parse responses.</p>
+<table>
+<thead>
+<tr>
+<th>Member</th>
+<th>Line</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>__init__</code></td>
+<td>~108</td>
+<td><code>base_url</code>, <code>model</code>, <code>tokenizer</code>/<code>tokenizer_backend</code> ("huggingface", "tiktoken", "remote", None), <code>tokenized_requests</code> (send token ids or strings), <code>num_concurrent</code>, <code>max_retries</code>, <code>timeout</code>, <code>max_gen_toks</code> (default 256), <code>max_length</code> (stored as <code>max_length - 1</code>), <code>batch_size</code>, <code>seed</code>, <code>header</code>.</td>
+</tr>
+<tr>
+<td><code>_create_payload</code></td>
+<td>~256</td>
+<td>abstract; <code>LocalCompletionsAPI</code> (<code>openai_completions.py</code> ~61) builds <code>{"prompt", "model", "max_tokens", "temperature", "stop", "seed", **remaining gen_kwargs}</code> for generation and <code>{"prompt", "max_tokens": 1, "logprobs": 1, "echo": True, ...}</code> for log-likelihoods; <code>LocalChatCompletion</code> (~179) builds <code>{"messages", ...}</code> and keeps at most 4 stop strings.</td>
+</tr>
+<tr>
+<td><code>create_message</code></td>
+<td>~269</td>
+<td>Wraps the prompt for the payload (chat: decodes <code>JsonChatStr</code> to a message list).</td>
+</tr>
+<tr>
+<td><code>parse_logprobs</code> / <code>parse_generations</code></td>
+<td>~301 / ~312</td>
+<td>Response JSON -&gt; <code>(logprob, is_greedy)</code> / text.</td>
+</tr>
+<tr>
+<td><code>model_call</code></td>
+<td>~453</td>
+<td>Synchronous <code>requests.post</code> (used when <code>num_concurrent &lt;= 1</code>).</td>
+</tr>
+<tr>
+<td><code>amodel_call</code></td>
+<td>~495</td>
+<td>Async <code>aiohttp</code> POST of one batch, parse, replace <code>None</code> by <code>LMEVAL_MODEL_NONE_ANSWER_PLACEHOLDER</code>, write the cache hook. <strong>evalkit replaces this method.</strong></td>
+</tr>
+<tr>
+<td><code>batch_loglikelihood_requests</code></td>
+<td>~565</td>
+<td>Left-truncates <code>context + continuation</code> to <code>max_length</code>, computes <code>ctxlen</code>.</td>
+</tr>
+<tr>
+<td><code>get_batched_requests</code></td>
+<td>~605</td>
+<td>Async fan-out: semaphore of <code>num_concurrent</code>, <code>tenacity</code> retry with exponential back-off around <code>amodel_call</code>, chunks of <code>batch_size</code>.</td>
+</tr>
+<tr>
+<td><code>_loglikelihood_tokens</code></td>
+<td>~634</td>
+<td>Sort longest first (<code>Collator</code>), sync or async path, restore order.</td>
+</tr>
+<tr>
+<td><code>generate_until</code></td>
+<td>~698</td>
+<td>Group by identical <code>gen_kwargs</code> (<code>Collator(group_by="gen_kwargs")</code>), tokenise if <code>tokenized_requests</code>, keep the last <code>max_length - max_gen_toks</code> prompt tokens, send.</td>
+</tr>
+<tr>
+<td><code>loglikelihood_rolling</code></td>
+<td>~845</td>
+<td>Rolling windows over the token ids (<code>utils.get_rolling_token_windows</code>), summed.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="28-the-response-cache-cachinglm-apimodelpy-line-275">2.8 The response cache (<code>CachingLM</code>, <code>api/model.py</code> line ~275)<a class="headerlink" href="#28-the-response-cache-cachinglm-apimodelpy-line-275" title="Permanent link">&para;</a></h3>
+<p>With <code>use_cache=&lt;prefix&gt;</code> the model is wrapped in <code>CachingLM</code>, an SQLite file
+<code>&lt;prefix&gt;_rank0.db</code> (sqlitedict). For each of the three LM methods it hashes
+<code>hash_args(method, req.args)</code> (method name + prompt + generation kwargs),
+returns cached answers, and sends only the missing requests. Requests with
+<code>do_sample: true</code> are <strong>never</strong> cached (each sample must differ). The model
+writes answers through its <code>cache_hook</code> as soon as a batch returns, so an
+interrupted run keeps what it already received. The key contains neither the
+model name nor the filter or metric settings.</p>
+<h3 id="29-filters-process_results-aggregation-groups">2.9 Filters, <code>process_results</code>, aggregation, groups<a class="headerlink" href="#29-filters-process_results-aggregation-groups" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Filters</strong> run after all model calls. <code>FilterEnsemble.apply</code>
+  (<code>api/filter.py</code>) passes <code>[inst.resps for each instance]</code> and the docs
+  through every filter of the pipeline in order and stores the result in
+  <code>inst.filtered_resps[ensemble name]</code>. A filter's <code>apply(resps, docs)</code>
+  receives a list (one entry per instance) of lists (one per repeat) and must
+  return the same structure in the same order; usually the last step is
+  <code>take_first</code> (list -&gt; single answer).</li>
+<li><strong><code>ConfigurableTask.process_results</code></strong> (line ~1455) returns
+  <code>{metric: value}</code> for one document. A callable <code>process_results</code> in the YAML
+  replaces it entirely. Otherwise, per output type: <code>loglikelihood</code> -&gt; <code>acc</code>,
+  <code>perplexity</code>; <code>multiple_choice</code> -&gt; <code>acc</code>, <code>acc_norm</code> (length-normalised by
+  characters), <code>acc_bytes</code>, <code>acc_mutual_info</code>, <code>exact_match</code>, <code>brier_score</code>,
+  <code>likelihood</code>; <code>generate_until</code> -&gt; each metric function called as
+  <code>fn(references=[gold], predictions=[answer], **kwargs)</code> (falling back to
+  <code>fn([gold, answer])</code>), with <code>doc_to_choice</code> / multiple targets handled. A
+  metric returning a dict contributes every key (e.g. <code>pass_at_k</code> -&gt;
+  <code>pass@1</code>).</li>
+<li><strong>Aggregation</strong> (<code>evaluator_utils._compute_task_aggregations</code>): for each
+  <code>(metric, filter)</code> the task's aggregation function (default <code>mean</code>) over the
+  per-document values, stored as <code>"&lt;metric&gt;,&lt;filter&gt;"</code>, plus
+  <code>"&lt;metric&gt;_stderr,&lt;filter&gt;"</code> from <code>stderr_for_metric</code> (bootstrap with
+  <code>bootstrap_iters</code>, capped at 100 for bleu/chrf/ter; <code>"N/A"</code> when 0).</li>
+<li><strong>Groups</strong> (<code>api/group.py</code>, <code>Group.aggregate</code>): only when a group <em>name</em> is
+  passed to <code>load()</code>. Its <code>aggregate_metric_list</code> (<code>weight_by_size</code>,
+  <code>filter_list</code>) combines child scores. evalkit never passes group names to
+  lm-eval (section 3), so group YAML settings do not affect evalkit's scores.</li>
+</ul>
+<h3 id="210-registries-apiregistrypy">2.10 Registries (<code>api/registry.py</code>)<a class="headerlink" href="#210-registries-apiregistrypy" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Decorator</th>
+<th>Getter</th>
+<th>Registry</th>
+<th>Used by</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>@register_model("name", ...)</code> (~465)</td>
+<td><code>get_model(name)</code> (~491)</td>
+<td><code>model_registry</code> (base class <code>LM</code>)</td>
+<td><code>simple_evaluate(model="name")</code>, evalkit's <code>lm_factory.build_lm</code></td>
+</tr>
+<tr>
+<td><code>@register_filter("name")</code> (~525)</td>
+<td><code>get_filter(name_or_callable)</code> (~545)</td>
+<td><code>filter_registry</code></td>
+<td><code>filter_list[].filter[].function</code></td>
+</tr>
+<tr>
+<td><code>@register_metric(metric=, higher_is_better=, aggregation=)</code> (~575)</td>
+<td><code>get_metric(name, hf_evaluate_metric)</code> (~609)</td>
+<td><code>metric_registry</code>, <code>higher_is_better_registry</code>, <code>metric_agg_registry</code></td>
+<td><code>metric_list[].metric</code></td>
+</tr>
+<tr>
+<td><code>@register_aggregation("name")</code> (~643)</td>
+<td><code>get_aggregation(name)</code> (~660)</td>
+<td><code>aggregation_registry</code></td>
+<td><code>metric_list[].aggregation</code></td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>There is <strong>no task registry</strong> in v0.4.13: tasks are found only by the YAML
+  index (a Python task is a YAML with <code>class: !function module.Class</code>).</li>
+<li><code>get_metric</code> falls back to <code>evaluate.load(name)</code> when a name is not
+  registered (evalkit serves those scripts from <code>data/raw/evaluate_metrics/</code>).</li>
+<li><code>get_filter</code> accepts a callable, so a YAML may name a filter class directly:
+  <code>function: !function utils.MyFilter</code> (used by <code>bbh/cot_zeroshot</code>).</li>
+<li>Registering an existing name with a <strong>different</strong> object raises
+  <code>ValueError</code> (<code>Registry.register._store</code>). A task <code>utils.py</code> that uses
+  <code>@register_filter</code> therefore breaks if the module is loaded twice under two
+  names. Prefer <code>!function</code> references in task folders.</li>
+<li>Built-in models are lazy placeholders (<code>models/__init__.py</code>,
+  <code>MODEL_MAPPING</code>); a placeholder may be "upgraded" to the real class of the
+  same <code>module:Class</code>.</li>
+</ul>
+<h3 id="211-task-discovery-and-yaml-loading">2.11 Task discovery and YAML loading<a class="headerlink" href="#211-task-discovery-and-yaml-loading" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code>TaskManager(include_path=[...], metadata=...)          tasks/manager.py ~53
+  └─ TaskIndex.build([lm_eval/tasks, *include_path])   tasks/_index.py  ~45
+       for every **/*.yaml (sorted, __pycache__ skipped):
+           load_yaml(resolve_func=False)               includes merged, !function -&gt; path string
+           process_cfg -&gt; Entry(kind=TASK|PY_TASK|GROUP, tags)  + one TAG entry per tag
+           broken YAML -&gt; skipped, logged only at DEBUG level
+       later paths override earlier ones (warning "Task 'x' from ... overrides ...")
+TaskManager.load(["name"])                             tasks/manager.py ~179
+  └─ TaskFactory.build(entry)                          tasks/_factory.py ~37
+       _load_full_config: deepcopy(load_yaml(resolve_func=True)) + overrides + metadata
+       TASK -&gt; ConfigurableTask(config=cfg) | PY_TASK -&gt; cfg["class"](config=cfg)
+       GROUP -&gt; Group + children built recursively | TAG -&gt; list of its tasks
+</code></pre></div>
+<ul>
+<li><strong><code>include:</code></strong> (<code>_yaml_loader.load_yaml</code>): the listed files (relative to the
+  including file) are loaded first, then the file's own keys win (shallow
+  merge: a nested dict such as <code>generation_kwargs</code> is replaced, not merged).
+  <code>task_list</code> is not inherited.</li>
+<li><strong><code>!function utils.fn</code></strong> (<code>_import_func_in_yml</code>): first <code>&lt;yaml folder&gt;/utils.py</code>,
+  else a normal import of the dotted module. The file is executed by
+  <code>_load_module_with_cache</code>, which caches the module in <code>sys.modules</code> and
+  re-executes it only when the file's modification time changes. On Windows
+  the module is registered under its full file path (the
+  <code>"/lm_eval/tasks/"</code> check in that function only matches forward slashes),
+  so the task's module object is <strong>not</strong> the one <code>import lm_eval.tasks.x.utils</code>
+  returns. Patch the function in the module the task really uses, or better,
+  change the file.</li>
+<li><code>lm_eval.utils.import_function</code> (re-executes the file every call) is legacy
+  and not used by v0.4.13 task loading. evalkit's <code>src/evalkit/process_memo.py</code>
+  docstring still names it; the caching it adds is still useful because
+  evalkit creates the task objects more than once per job and each build runs
+  <code>process_docs</code> again.</li>
+<li><strong>Metadata</strong>: <code>TaskManager(metadata=...)</code> is merged into every task's
+  <code>metadata</code> and passed to <code>custom_dataset(**metadata)</code> (RULER uses this for
+  <code>tokenizer</code> and <code>max_seq_lengths</code>; that is why evalkit keeps a separate
+  RULER TaskManager).</li>
+<li><strong>Cost</strong>: building the index parses every YAML of the harness plus
+  <code>tasks/</code>: about 7.5 s on the development machine for ~14,700 names (13,100
+  tasks, 855 groups, 705 tags). evalkit builds one default TaskManager per
+  process (<code>lm_eval_bridge.TaskManagers</code>), plus one for RULER when needed;
+  <code>check-data</code> builds its own.</li>
+</ul>
+<h3 id="212-what-comes-back">2.12 What comes back<a class="headerlink" href="#212-what-comes-back" title="Permanent link">&para;</a></h3>
+<p><code>simple_evaluate</code> returns an <code>EvalResults</code> dict (<code>result_schema.py</code>):</p>
+<table>
+<thead>
+<tr>
+<th>Key</th>
+<th>Content</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>results[task]</code></td>
+<td><code>"&lt;metric&gt;,&lt;filter&gt;"</code> values, <code>"&lt;metric&gt;_stderr,&lt;filter&gt;"</code>, <code>alias</code>, <code>sample_len</code></td>
+</tr>
+<tr>
+<td><code>groups</code>, <code>group_subtasks</code></td>
+<td>group scores and membership (empty for evalkit's single-leaf calls)</td>
+</tr>
+<tr>
+<td><code>configs[task]</code></td>
+<td><code>task.dump_config()</code>: the effective TaskConfig, incl. merged <code>generation_kwargs</code></td>
+</tr>
+<tr>
+<td><code>versions</code>, <code>n-shot</code>, <code>higher_is_better</code></td>
+<td>per task</td>
+</tr>
+<tr>
+<td><code>n-samples[task]</code></td>
+<td><code>{"original": len(eval_docs), "effective": documents scored}</code></td>
+</tr>
+<tr>
+<td><code>samples[task]</code></td>
+<td>one dict per (document, filter) when <code>log_samples</code> (section 2.2)</td>
+</tr>
+<tr>
+<td><code>config</code>, <code>git_hash</code>, <code>date</code>, env/tokenizer info</td>
+<td>run information</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="3-where-evalkit-hooks-into-lm-eval">3. Where evalkit hooks into lm-eval<a class="headerlink" href="#3-where-evalkit-hooks-into-lm-eval" title="Permanent link">&para;</a></h2>
+<p>Run <code>grep -rn "lm_eval" src/evalkit</code> to see every use. evalkit imports lm-eval
+lazily (inside functions), after <code>evalkit.offline.install()</code> has run.</p>
+<table>
+<thead>
+<tr>
+<th>evalkit module</th>
+<th>lm-eval symbol used</th>
+<th>Why</th>
+<th>What breaks if lm-eval changes it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>lm_eval_bridge.make_task_manager</code> / <code>TaskManagers</code></td>
+<td><code>lm_eval.tasks.TaskManager(include_path=[tasks/], metadata=...)</code></td>
+<td>The only place TaskManagers are created: built-in tasks + evalkit's <code>tasks/</code> folder, offline loader installed first; separate manager for RULER metadata</td>
+<td>Constructor arguments; <code>include_path</code> override order; metadata merging into <code>custom_dataset</code> (RULER)</td>
+</tr>
+<tr>
+<td><code>lm_eval_bridge.use_pinned_git_hash</code></td>
+<td>replaces <code>lm_eval.evaluator.get_git_commit_hash</code></td>
+<td>Record the pinned commit instead of running <code>git describe</code></td>
+<td>If <code>simple_evaluate</code> stops calling the module-level name (e.g. moves it), the patch silently stops working and git errors return</td>
+</tr>
+<tr>
+<td><code>runner/executor._run_task</code></td>
+<td><code>lm_eval.simple_evaluate(model=lm, tasks=[leaf], task_manager, samples={leaf: indices}, num_fewshot, apply_chat_template, system_instruction, gen_kwargs, bootstrap_iters, use_cache, log_samples=True, predict_only=EXEC, confirm_run_unsafe_code=EXEC, random/numpy/torch/fewshot seeds)</code></td>
+<td>One leaf task per call; partial runs via <code>samples</code>; resume via <code>use_cache</code>; EXEC tasks only generate (<code>bypass</code> metric) and are scored in evalkit's sandbox</td>
+<td>Argument names/semantics; <code>samples</code> must keep mapping <code>doc_id</code> back to the true index (evalkit passes <strong>sorted</strong>, unique indices; <code>doc_iterator</code> yields documents in dataset order); <code>predict_only</code> -&gt; <code>bypass</code>; an empty <code>samples</code> list means "all documents" in <code>doc_iterator</code></td>
+</tr>
+<tr>
+<td><code>runner/lm_factory.build_lm</code></td>
+<td><code>lm_eval.api.registry.get_model(type).create_from_arg_obj(args)</code></td>
+<td>Create the model once per job and reuse it for every task</td>
+<td>Registry API, <code>create_from_arg_obj</code> signature</td>
+</tr>
+<tr>
+<td><code>runner/lm_factory.request_cache_path</code></td>
+<td><code>CachingLM</code> file naming (<code>&lt;prefix&gt;_rank0.db</code>)</td>
+<td>Resume: answered requests are not sent again</td>
+<td>Cache key (<code>hash_args</code>), file name, "sampled requests not cached" rule</td>
+</tr>
+<tr>
+<td><code>runner/records.build_records</code></td>
+<td><code>results["samples"][task]</code> fields <code>doc_id</code>, <code>doc</code>, <code>target</code>, <code>arguments</code>, <code>resps</code>, <code>filtered_resps</code>, <code>filter</code>, <code>metrics</code>, <code>doc_hash</code>, <code>prompt_hash</code>, metric values; <code>"bypass"</code></td>
+<td>Per-document storage</td>
+<td>Any renamed/removed sample field; <code>resps</code> nesting (<code>[[(ll, greedy)]]</code> for LL, <code>[[text, ...]]</code> for GEN)</td>
+</tr>
+<tr>
+<td><code>runner/results.metric_rows</code></td>
+<td><code>results[task]</code> keys <code>"metric,filter"</code> / <code>"metric_stderr,filter"</code>, <code>n-samples</code> (<code>original</code>/<code>effective</code>), <code>higher_is_better</code>, <code>n-shot</code></td>
+<td>Metric rows with CIs</td>
+<td>Key format, stderr naming, <code>n-samples</code> shape</td>
+</tr>
+<tr>
+<td><code>runner/executor._run_task</code></td>
+<td><code>results["configs"][task]["generation_kwargs"/"output_type"]</code>, <code>results["n-shot"]</code></td>
+<td>Store the decoding parameters really used</td>
+<td><code>dump_config</code> contents</td>
+</tr>
+<tr>
+<td><code>runner/plan._plan_one</code>, <code>catalog/inspect_task</code>, <code>catalog/gen_params</code></td>
+<td><code>lm_eval.tasks.get_task_dict</code> (deprecated), <code>lm_eval.api.task.Task</code>, <code>task.config</code> fields (<code>dataset_path</code>, <code>dataset_name</code>, <code>generation_kwargs</code>, <code>metric_list</code>, <code>repeats</code>, <code>gen_prefix</code>, <code>metadata</code>, <code>doc_to_image</code>, <code>output_type</code>, splits), <code>task.eval_docs</code></td>
+<td>Plan a job: size, request type, sampling, pass@k</td>
+<td>Removal of <code>get_task_dict</code> (replace with <code>TaskManager.load(...)["tasks"]</code>); renamed TaskConfig fields</td>
+</tr>
+<tr>
+<td><code>catalog/expand.expand_to_leaf_tasks</code>, <code>datacheck</code></td>
+<td><code>TaskManager.task_index</code>, <code>lm_eval.tasks._index.Kind</code>, <code>Entry.kind/.cfg/.tags/.yaml_path</code></td>
+<td>Groups/tags -&gt; leaf tasks; data audit without building tasks</td>
+<td>Private module <code>_index</code> (no stability promise)</td>
+</tr>
+<tr>
+<td><code>task_types.request_type</code></td>
+<td><code>task.config.output_type</code>, <code>metric_list</code></td>
+<td>LL / PPL / GEN / EXEC (EXEC = GEN whose metric names contain "pass")</td>
+<td>Output type names; a new non-code metric whose name contains "pass" would be classified EXEC</td>
+</tr>
+<tr>
+<td><code>backends/lm_models.EvalkitCompletions</code> / <code>EvalkitChat</code> (<code>evalkit-completions</code>, <code>evalkit-chat</code>)</td>
+<td>subclass <code>LocalCompletionsAPI</code> / <code>LocalChatCompletion</code>; override <code>amodel_call</code>, <code>generate_until</code> (pre-checks), <code>apply_chat_template</code> (<code>chat_template_args</code>); use <code>_create_payload</code>, <code>create_message</code>, <code>parse_generations</code>, <code>parse_logprobs</code>, <code>cache_hook.add_partial</code>, <code>header</code>, <code>_seed</code>, <code>_max_gen_toks</code>, <code>max_length</code>, <code>tokenizer</code>, <code>tokenizer_backend</code>, <code>tokenized_requests</code>, <code>eos_string</code>; <code>handle_stop_sequences</code>; <code>LMEVAL_MODEL_NONE_ANSWER_PLACEHOLDER</code>; <code>@register_model</code></td>
+<td>Replicas, per-request log, stop-string cap, thinking mode, per-repeat seeds; forces <code>num_concurrent &gt;= 2</code> so lm-eval always takes the async path that calls <code>amodel_call</code></td>
+<td>Signature of <code>amodel_call</code> / <code>get_batched_requests</code>; private attribute names; payload keys; the async-vs-sync switch (<code>_concurrent &lt;= 1</code>)</td>
+</tr>
+<tr>
+<td><code>backends/hf_model.EvalkitHF</code> (<code>evalkit-hf</code>)</td>
+<td>subclass <code>lm_eval.models.huggingface.HFLM</code>, override <code>max_gen_toks</code> property</td>
+<td>Profile token limit; neutral <code>generation_config</code></td>
+<td>HFLM constructor/property names</td>
+</tr>
+<tr>
+<td><code>backends/dummy</code></td>
+<td>model name <code>dummy</code></td>
+<td>Smoke tests</td>
+<td>Registry name</td>
+</tr>
+<tr>
+<td><code>offline.install</code></td>
+<td>wraps <code>datasets.load_dataset</code> and <code>evaluate.load</code> (module attributes)</td>
+<td>Serve data and metric scripts from <code>data/</code></td>
+<td>Works because <code>ConfigurableTask.download</code> calls <code>datasets.load_dataset(...)</code> and <code>get_metric</code> calls <code>evaluate.load(...)</code> through the module; a <code>from datasets import load_dataset</code> in lm-eval would bypass it</td>
+</tr>
+<tr>
+<td><code>compat.install_math_verify_fix</code></td>
+<td>wraps <code>math_verify.parse/verify</code></td>
+<td>Windows MATH scoring</td>
+<td>Task utils import <code>from math_verify import parse</code> at import time, so <code>offline.install()</code> must run before any task is built</td>
+</tr>
+<tr>
+<td><code>paths.apply_offline_env</code></td>
+<td><code>LM_EVAL_LOCAL_FILES_DIR</code> (read by the evalkit edit in <code>tasks/ruler/qa_utils.py</code>)</td>
+<td>Offline RULER QA</td>
+<td>Lost if the harness change is not re-applied after an upgrade</td>
+</tr>
+<tr>
+<td><code>cli._cmd_lm_eval</code></td>
+<td><code>lm_eval.__main__.cli_evaluate</code></td>
+<td><code>python main.py lm-eval ...</code> = raw lm-eval CLI with the offline loader</td>
+<td>CLI layout. Note: it does <strong>not</strong> add <code>--include_path tasks</code> itself, and the list command is <code>ls</code> (<code>python main.py lm-eval ls tasks --include_path tasks</code>), not <code>list</code></td>
+</tr>
+<tr>
+<td><code>runner/job.versions</code> / <code>local_harness_changes</code></td>
+<td><code>lm_eval.__version__</code>, <code>src/lm_eval_pin.json</code>, the <code>##</code> headings of <a href="../LM_EVAL_CHANGES.html">Changes to lm-eval</a></td>
+<td>Every job manifest records version, commit and local changes; <code>report compare</code> warns when they differ; <code>reports/limitations</code> lists them</td>
+<td>Heading format of that page (see section 4.1)</td>
+</tr>
+<tr>
+<td><code>reports/aggregate</code></td>
+<td>re-implements lm-eval's <code>weight_by_size</code> group rule</td>
+<td>Suite-entry scores from leaf tasks</td>
+<td>Changes to <code>Group.aggregate</code> are not picked up automatically</td>
+</tr>
+<tr>
+<td><code>reports/job_data.PRIMARY_FILTERS</code></td>
+<td>filter names <code>strict-match</code>, <code>none</code>, <code>all</code>, <code>get-answer</code>, <code>flexible-extract</code></td>
+<td>Choose the headline row</td>
+<td>A new filter name ranks last unless added here</td>
+</tr>
+<tr>
+<td><code>process_memo.memoized</code></td>
+<td>used inside evalkit task <code>utils.py</code> files</td>
+<td>Reuse slow <code>process_docs</code> results across the repeated task builds of one process</td>
+<td>-</td>
+</tr>
+</tbody>
+</table>
+<p>Things evalkit relies on implicitly:</p>
+<ul>
+<li>Task YAMLs in <code>tasks/</code> are found through <code>include_path</code> and <strong>override
+  built-in tasks with the same name</strong> (index merge order). evalkit's own tasks
+  use new names (<code>evalkit_gsm8k</code>, <code>evalkit_mmlu_redux_*</code>, ...) so nothing is
+  shadowed by accident.</li>
+<li>Group scores computed by lm-eval are never used: evalkit runs leaves only
+  and aggregates itself.</li>
+<li>The request cache is per job (<code>outputs/jobs/&lt;job_id&gt;/work/request_cache_rank0.db</code>);
+  its key ignores the model, which is safe only because one job = one model.</li>
+</ul>
+<hr />
+<h2 id="4-how-to-modify-the-harness">4. How to modify the harness<a class="headerlink" href="#4-how-to-modify-the-harness" title="Permanent link">&para;</a></h2>
+<h3 id="41-rules-of-this-project">4.1 Rules of this project<a class="headerlink" href="#41-rules-of-this-project" title="Permanent link">&para;</a></h3>
+<ol>
+<li><strong>Prefer not to edit the harness.</strong> Decision order (also in
+   <a href="../LM_EVAL_CHANGES.html">Changes to lm-eval</a>):<ol>
+<li>a task YAML or <code>utils.py</code> in evalkit's <code>tasks/</code> folder (loaded via
+   <code>include_path</code>), using lm-eval's extension points (<code>!function</code>,
+   <code>custom</code> filter, callable metrics, <code>include:</code>);</li>
+<li>a wrapper or subclass in <code>src/evalkit</code> (registered model class,
+   module-attribute wrapper like <code>evalkit.offline</code>);</li>
+<li>only then an edit in <code>lm-evaluation-harness/lm_eval/</code>.</li>
+</ol>
+</li>
+<li><strong>Keep the diff small</strong> and mark each edited spot with an <code># evalkit</code>
+   comment (<code>grep -rn "evalkit" lm-evaluation-harness/lm_eval</code> must list every
+   edit; today: <code>tasks/ruler/qa_utils.py</code>, <code>tasks/humaneval/utils.py</code>,
+   <code>tasks/mbpp/utils.py</code>).</li>
+<li><strong>Record every change</strong> in <a href="../LM_EVAL_CHANGES.html">Changes to lm-eval</a>:
+   a new numbered section <code>## N. &lt;title&gt;</code> with a table (File(s), Function,
+   Date, Reason) and a "Diff summary" list, plus how evalkit depends on it.
+   <code>runner/job.local_harness_changes()</code> copies the text of <strong>every line that
+   starts with <code>##</code></strong> into each job manifest (<code>versions.lm_eval_local_changes</code>);
+   <code>report compare</code> and the limitations section show it. So: one <code>##</code>
+   heading per harness change, keep titles stable (renaming one makes old and
+   new jobs look different), and do not add other <code>##</code> headings to that page.
+   (Today the page's <code>## Runtime wrappers ...</code> heading is also collected, so
+   manifests report three "local changes" for two harness edits.)</li>
+<li>If the change can alter scores, say so in the entry and compare a fixed
+   subset before/after (<code>python main.py report compare</code>).</li>
+<li>Never put downloads, network access or code execution at import time into
+   task files (that is what change 2 removed).</li>
+</ol>
+<h3 id="42-a-change-or-add-a-task-yaml-or-its-utilspy">4.2 (a) Change or add a task YAML or its <code>utils.py</code><a class="headerlink" href="#42-a-change-or-add-a-task-yaml-or-its-utilspy" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Goal</th>
+<th>Edit</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>New benchmark or a variant of a built-in one</td>
+<td>New YAML in <code>tasks/&lt;family&gt;/</code> with a <strong>new task name</strong>; reuse a built-in file with <code>include: &lt;relative path&gt;</code> and override keys, or copy it. See <a href="new-dataset.html">Add a dataset</a>.</td>
+</tr>
+<tr>
+<td>Change a built-in task for evalkit only</td>
+<td>Same as above: an <code>evalkit_&lt;name&gt;</code> variant in <code>tasks/</code>. Overriding the same name from <code>tasks/</code> also works (later index path wins, logged as a warning) but hides the change; avoid it.</td>
+</tr>
+<tr>
+<td>Fix a built-in task for everyone (bug, offline problem)</td>
+<td><code>lm-evaluation-harness/lm_eval/tasks/&lt;family&gt;/*.yaml</code> or <code>utils.py</code>, recorded in LM_EVAL_CHANGES</td>
+</tr>
+</tbody>
+</table>
+<p>Notes:</p>
+<ul>
+<li><code>include:</code> merges shallowly; repeat the whole <code>generation_kwargs</code> /
+  <code>metric_list</code> / <code>filter_list</code> when you change part of it.</li>
+<li><code>!function utils.fn</code> resolves relative to the YAML that contains the tag,
+  also when that YAML is included from elsewhere.</li>
+<li>Jinja templates use <code>StrictUndefined</code>: a misspelled field raises at build time.</li>
+<li>A YAML that fails to parse disappears from the index (DEBUG log only) and
+  shows up as "no task, group or tag named ...". Check with
+  <code>python main.py lm-eval validate --tasks &lt;name&gt; --include_path tasks</code>.</li>
+<li>Bump <code>metadata.version</code> when results change; it is stored per task.</li>
+<li>Effect on evalkit: the next <code>plan</code> builds the new config. Prompt changes
+  change the request-cache key, so a resumed job sends new requests for
+  unfinished tasks; finished tasks of a job are not re-run (start a new job).</li>
+</ul>
+<h3 id="43-b-add-a-filter">4.3 (b) Add a filter<a class="headerlink" href="#43-b-add-a-filter" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>evalkit-side (preferred)</strong>: a function <code>fn(resps, docs) -&gt; resps</code> in the
+  task folder's <code>utils.py</code>, used as
+  <code>- function: custom</code> / <code>filter_fn: !function utils.fn</code>
+  (see <code>tasks/reference_reproduction/gsm8k.yaml</code> and
+  <code>utils.canonical_numbers</code>), or a <code>Filter</code> subclass used as
+  <code>- function: !function utils.MyFilter</code> with its kwargs next to it.</li>
+<li><strong>Harness-wide</strong>: a <code>Filter</code> subclass with <code>@register_filter("name")</code> in one
+  of <code>lm_eval/filters/{extraction,selection,transformation}.py</code> (they are
+  imported by <code>filters/__init__.py</code>; a new module must be added to that
+  import line or it is never registered). Then <code>function: name</code> works in any
+  YAML. See the worked example in section 5.</li>
+<li>The filter list name (<code>- name: "strict-match"</code>) becomes the <code>filter</code> part of
+  every result key and evalkit record. If it is a new headline filter, add it
+  to <code>PRIMARY_FILTERS</code> in <code>src/evalkit/reports/job_data.py</code> (evalkit change,
+  not a harness change).</li>
+<li>Filters run after the model calls and are not part of the request-cache
+  key. But each job has its own cache and finished tasks are not re-scored,
+  so a filter change takes effect only in a <strong>new job</strong>, which sends all its
+  requests again. Plan filter changes before long runs.</li>
+</ul>
+<h3 id="44-c-add-a-metric-or-aggregation">4.4 (c) Add a metric or aggregation<a class="headerlink" href="#44-c-add-a-metric-or-aggregation" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>evalkit-side (preferred)</strong>: a callable in the task's <code>utils.py</code>,
+  <code>metric_list: - metric: !function utils.my_metric</code> with
+  <code>aggregation: mean</code> and <code>higher_is_better: true</code>; or a full
+  <code>process_results: !function utils.process_results</code> returning
+  <code>{metric: value}</code> per document plus a matching <code>metric_list</code>. Metrics that
+  need the whole task (judges, code execution) belong in evalkit, see
+  <a href="scoring.html">Scoring</a> and <a href="../extending/metrics.html">Add a metric</a>.</li>
+<li><strong>Harness-wide</strong>: in <code>lm_eval/api/metrics.py</code>,
+  <code>@register_metric(metric="name", higher_is_better=True, aggregation="mean")</code>
+  on a function with the signature <code>fn(references, predictions, **kwargs)</code>
+  (generate tasks) or <code>fn(items)</code> (passthrough); a new aggregation with
+  <code>@register_aggregation("name")</code> on <code>fn(items) -&gt; float</code>. A stderr for a new
+  aggregation needs <code>stderr_for_metric</code> in the same file, otherwise bootstrap
+  is used or <code>"N/A"</code> is reported.</li>
+<li>Changing an existing metric (e.g. <code>exact_match</code> options) is usually a YAML
+  change: extra keys of a <code>metric_list</code> entry are passed as kwargs
+  (<code>ignore_case</code>, <code>ignore_punctuation</code>, <code>regexes_to_ignore</code>), see
+  <code>exact_match_hf_evaluate</code> in <code>api/metrics.py</code> (~234).</li>
+<li>Effect on evalkit: new metrics appear as new rows automatically
+  (<code>runner/results.metric_rows</code>); confidence intervals use the stderr;
+  if it should become a headline metric add it to <code>PRIMARY_METRICS</code> in
+  <code>reports/job_data.py</code>; a non-proportion metric belongs in <code>NOT_PROPORTIONS</code>
+  (statistics assume 0-1 proportions otherwise). A metric whose name contains
+  "pass" makes <code>task_types.request_type</code> classify the task as EXEC.</li>
+</ul>
+<h3 id="45-d-change-prompt-or-few-shot-construction">4.5 (d) Change prompt or few-shot construction<a class="headerlink" href="#45-d-change-prompt-or-few-shot-construction" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>What</th>
+<th>Where</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>One task's prompt, delimiters, description, <code>gen_prefix</code>, few-shot split / sampler / fixed samples</td>
+<td>the task YAML (<code>doc_to_text</code>, <code>target_delimiter</code>, <code>fewshot_delimiter</code>, <code>description</code>, <code>gen_prefix</code>, <code>fewshot_split</code>, <code>fewshot_config: {sampler: first_n, samples: ...}</code>)</td>
+</tr>
+<tr>
+<td>Prompt assembly for all tasks (system prompt, chat rendering, multi-turn few-shot)</td>
+<td><code>ConfigurableTask.fewshot_context</code> / <code>build_qa_turn</code> / <code>multiple_input_context</code> in <code>api/task.py</code>; helpers in <code>api/utils.py</code></td>
+</tr>
+<tr>
+<td>Few-shot selection algorithm</td>
+<td><code>api/samplers.py</code> (add a class and a name in <code>get_sampler</code>)</td>
+</tr>
+<tr>
+<td>Option formatting for multiple choice</td>
+<td><code>ConfigurableTask.construct_requests</code> (<code>target_delimiter</code> handling with chat templates)</td>
+</tr>
+<tr>
+<td>Chat template rendering for completions endpoints</td>
+<td>evalkit: <code>EvalkitCompletions.apply_chat_template</code> (profile <code>chat_template_args</code>)</td>
+</tr>
+</tbody>
+</table>
+<p>Effect on evalkit: prompts are stored per record (<code>prompt</code>, <code>prompt_hash</code>);
+a changed prompt changes request-cache keys. A harness-wide prompt change
+alters scores of many tasks: record it, and compare before/after. See
+<a href="prompts.html">Prompts</a> for how evalkit's profiles influence prompts.</p>
+<h3 id="46-e-change-request-batching-or-api-payloads-templateapi">4.6 (e) Change request batching or API payloads (<code>TemplateAPI</code>)<a class="headerlink" href="#46-e-change-request-batching-or-api-payloads-templateapi" title="Permanent link">&para;</a></h3>
+<ul>
+<li>First check whether evalkit's subclasses can do it: <code>_ReplicaMixin.amodel_call</code>
+  in <code>src/evalkit/backends/lm_models.py</code> already owns the HTTP request (payload
+  post-processing, stop strings, seeds, <code>chat_template_kwargs</code>). Payload keys
+  can be adjusted there after <code>self._create_payload(...)</code>, and extra
+  generation keys in a task's <code>generation_kwargs</code> or the profile's <code>gen_kwargs</code>
+  are passed through by <code>_create_payload</code> as is.</li>
+<li>Harness-wide changes: <code>_create_payload</code> / <code>parse_generations</code> /
+  <code>parse_logprobs</code> in <code>models/openai_completions.py</code>; batching, truncation and
+  retries in <code>models/api_models.py</code> (<code>generate_until</code>, <code>_loglikelihood_tokens</code>,
+  <code>batch_loglikelihood_requests</code>, <code>get_batched_requests</code>).</li>
+<li>Because evalkit always runs with <code>num_concurrent &gt;= 2</code>, only the <strong>async</strong>
+  path (<code>get_batched_requests</code> -&gt; <code>amodel_call</code>) is used; <code>model_call</code> and the
+  sync loops are not exercised by evalkit (but are by upstream tests).</li>
+<li>evalkit uses <code>batch_size: 1</code> (one prompt per request, so per-sample latency
+  can be logged); concurrency comes from <code>max_concurrent_per_replica</code>.</li>
+<li>Effect on evalkit: the request log (<code>requests.jsonl</code>) and records depend on
+  <code>cache_keys</code> passed to <code>amodel_call</code>; keep that argument. Changes to
+  response parsing do not invalidate the request cache: answers cached under
+  the old parser are reused when a job is resumed, so start a new job.
+  See <a href="model-invocation.html">Model invocation</a>.</li>
+</ul>
+<h3 id="47-f-change-evaluator-behaviour">4.7 (f) Change evaluator behaviour<a class="headerlink" href="#47-f-change-evaluator-behaviour" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>What</th>
+<th>Where</th>
+<th>evalkit impact</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Sample logging fields</td>
+<td><code>evaluate()</code> (~642-667)</td>
+<td><code>runner/records.py</code> reads these fields; add new ones freely, never rename</td>
+</tr>
+<tr>
+<td>Metric aggregation / stderr</td>
+<td><code>evaluator_utils._compute_task_aggregations</code>, <code>api/metrics.py</code></td>
+<td><code>runner/results.py</code> reads <code>"metric,filter"</code> and <code>"metric_stderr,filter"</code></td>
+</tr>
+<tr>
+<td>Group aggregation</td>
+<td><code>api/group.py</code> <code>Group.aggregate</code></td>
+<td>not used by evalkit; change <code>src/evalkit/reports/aggregate.py</code> instead</td>
+</tr>
+<tr>
+<td>Result dict</td>
+<td><code>EvalAcc._to_eval_results</code>, <code>simple_evaluate</code> (~385-423)</td>
+<td><code>results.py</code>, <code>executor.py</code> read <code>results</code>, <code>configs</code>, <code>n-shot</code>, <code>n-samples</code>, <code>higher_is_better</code>, <code>samples</code></td>
+</tr>
+<tr>
+<td>Config overrides (<code>gen_kwargs</code>, <code>num_fewshot</code>, <code>predict_only</code>)</td>
+<td><code>simple_evaluate</code> (~308-347)</td>
+<td>evalkit relies on <code>gen_kwargs</code> merging (<code>update=True</code>) and <code>predict_only</code> -&gt; <code>bypass</code></td>
+</tr>
+</tbody>
+</table>
+<p>Most evaluator needs are better met in evalkit: per-document records are
+already stored, so post-hoc analysis belongs in <code>src/evalkit/reports/</code>.</p>
+<h3 id="48-g-add-a-model-class">4.8 (g) Add a model class<a class="headerlink" href="#48-g-add-a-model-class" title="Permanent link">&para;</a></h3>
+<p>Do it in evalkit, not in the harness: a class in <code>src/evalkit/backends/</code>
+subclassing an lm-eval model (<code>LocalCompletionsAPI</code>, <code>LocalChatCompletion</code>,
+<code>HFLM</code>, or <code>LM</code> / <code>TemplateAPI</code> directly), decorated with
+<code>@register_model("evalkit-&lt;name&gt;")</code>, imported by
+<code>backends.register_lm_eval_models()</code> (or the backend's <code>lm_eval_model</code>), plus a
+backend plugin that returns <code>(model_type, model_args)</code>. The class must
+implement the three LM methods for the request types the backend's
+<code>capabilities()</code> declares, and call <code>self.cache_hook.add_partial(...)</code> for
+answers so resume works. Full walk-through: <a href="new-model.html">Add a model backend</a>.
+Adding to <code>lm_eval/models/</code> (plus <code>MODEL_MAPPING</code>) is only needed for a
+backend useful to upstream lm-eval itself.</p>
+<h3 id="49-testing-a-change">4.9 Testing a change<a class="headerlink" href="#49-testing-a-change" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Test</th>
+<th>Covers</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>python -m pytest -q tests/test_config_and_backends.py tests/test_thinking.py</code></td>
+<td>evalkit's <code>TemplateAPI</code> subclasses with real <code>Instance</code>s: stop-string cap, chat template args, output-limit check, per-repeat seeds, thinking mode</td>
+</tr>
+<tr>
+<td><code>tests/test_runner_e2e.py</code></td>
+<td>a partial job through <code>simple_evaluate</code> against the mock server: filters, <code>acc</code>/<code>acc_norm</code>, records, resume from the request cache, reports</td>
+</tr>
+<tr>
+<td><code>tests/test_reproduction_tasks.py</code>, <code>tests/test_qwen35_tasks.py</code>, <code>tests/test_vision_tasks.py</code></td>
+<td>evalkit task YAMLs/utils built by lm-eval: filters, scoring functions, image prompts</td>
+</tr>
+<tr>
+<td><code>tests/test_compat.py</code></td>
+<td>math_verify fix and <code>minerva_math</code> scoring</td>
+</tr>
+<tr>
+<td><code>tests/test_offline.py</code></td>
+<td>the <code>load_dataset</code> / <code>evaluate.load</code> wrappers</td>
+</tr>
+<tr>
+<td><code>tests/test_process_memo.py</code></td>
+<td><code>process_memo</code></td>
+</tr>
+<tr>
+<td>harness unit tests, from <code>lm-evaluation-harness/</code>: <code>python -m pytest -q -p no:cacheprovider tests/test_filters.py tests/test_metrics.py tests/test_registry.py tests/test_fewshot_context.py tests/test_evaluator_utils.py tests/test_group.py tests/test_samplers.py</code></td>
+<td>lm-eval's own filters, metrics, registry, prompt assembly, aggregation; these run offline in about a second (<code>test_cache.py::test_long_cache_keys_are_hashed_below_filesystem_limit</code> fails on this Windows machine before any local change)</td>
+</tr>
+</tbody>
+</table>
+<p>Then the smoke checks from <a href="../upgrading-lm-eval.html">Upgrading lm-eval</a>:
+<code>python main.py catalog</code> (every task still builds) and
+<code>python main.py run --model mock --suite smoke --limit 20 --start-mock</code>.
+Add a test next to the closest existing one for every harness change. Remove
+<code>__pycache__</code> folders and <code>.pytest_cache</code> that test runs create inside
+<code>lm-evaluation-harness/</code> if you do not want them in the offline bundle.</p>
+<h3 id="410-caches-to-know-about">4.10 Caches to know about<a class="headerlink" href="#410-caches-to-know-about" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Cache</th>
+<th>Where</th>
+<th>When to clear</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Python bytecode</td>
+<td><code>__pycache__/</code> everywhere</td>
+<td>Normally never (mtime-checked). Delete after copying files with old timestamps.</td>
+</tr>
+<tr>
+<td>Task <code>utils.py</code> modules</td>
+<td>in-process <code>sys.modules</code> (<code>_load_module_with_cache</code>, mtime-checked)</td>
+<td>Restart the process (every <code>python main.py</code> call is a new process)</td>
+</tr>
+<tr>
+<td>Task index</td>
+<td>in memory, per <code>TaskManager</code></td>
+<td>Never persisted; rebuilt on every start</td>
+</tr>
+<tr>
+<td><code>process_docs</code> results</td>
+<td>in memory (<code>evalkit.process_memo</code>)</td>
+<td>Gone at process end; bump its version key when the function changes</td>
+</tr>
+<tr>
+<td>Request (response) cache</td>
+<td><code>outputs/jobs/&lt;job_id&gt;/work/request_cache_rank0.db</code></td>
+<td>Start a new job after changing response parsing or model-side behaviour; resuming reuses old answers</td>
+</tr>
+<tr>
+<td>Built-request cache</td>
+<td><code>lm_eval/caching/.cache</code> (only with <code>cache_requests=True</code>)</td>
+<td>Not used by evalkit</td>
+</tr>
+<tr>
+<td>HF datasets cache</td>
+<td>none: evalkit converts <code>data/</code> in memory</td>
+<td>-</td>
+</tr>
+</tbody>
+</table>
+<h3 id="411-upgrading-lm-eval">4.11 Upgrading lm-eval<a class="headerlink" href="#411-upgrading-lm-eval" title="Permanent link">&para;</a></h3>
+<p>Follow <a href="../upgrading-lm-eval.html">Upgrading lm-eval</a>. Before re-applying the
+entries of <a href="../LM_EVAL_CHANGES.html">Changes to lm-eval</a>, re-check every touch
+point in section 3, in particular:</p>
+<ol>
+<li><code>simple_evaluate</code> arguments used by <code>runner/executor._run_task</code>, and that
+   it still calls the module-level <code>get_git_commit_hash</code>.</li>
+<li><code>samples</code> semantics (<code>Task.doc_iterator</code>, <code>doc_id_true</code> mapping in
+   <code>evaluate</code>), <code>predict_only</code> -&gt; <code>bypass</code>.</li>
+<li>Sample-dict fields and result keys (<code>"metric,filter"</code>, <code>_stderr</code>,
+   <code>n-samples</code>) read by <code>runner/records.py</code> and <code>runner/results.py</code>.</li>
+<li><code>TemplateAPI</code>: <code>amodel_call</code> signature, <code>get_batched_requests</code>,
+   <code>_create_payload</code>, <code>parse_generations</code>, <code>parse_logprobs</code>, private attribute
+   names, the <code>_concurrent &lt;= 1</code> switch; <code>LocalChatCompletion</code> stop handling.</li>
+<li><code>HFLM</code> constructor and <code>max_gen_toks</code>.</li>
+<li><code>TaskManager</code> constructor, <code>task_index</code>, <code>tasks._index.Kind</code> / <code>Entry</code>,
+   <code>get_task_dict</code> (deprecated, may be removed), <code>TaskConfig</code> field names.</li>
+<li><code>datasets.load_dataset</code> / <code>evaluate.load</code> still called through the module
+   (<code>ConfigurableTask.download</code>, <code>registry.get_metric</code>).</li>
+<li>Whether <code>!function</code> loading still caches modules (<code>_yaml_loader</code>) and the
+   default filter/metric names (<code>PRIMARY_FILTERS</code>, <code>PRIMARY_METRICS</code>).</li>
+<li>Re-run <code>grep -rn "evalkit" lm-evaluation-harness/lm_eval</code>: every listed
+   change must be present again.</li>
+</ol>
+<hr />
+<h2 id="5-worked-example-a-harness-wide-number-normalising-filter">5. Worked example: a harness-wide number-normalising filter<a class="headerlink" href="#5-worked-example-a-harness-wide-number-normalising-filter" title="Permanent link">&para;</a></h2>
+<p><em>Explained, not applied.</em> Goal: many math tasks compare extracted numbers as
+strings, so <code>"1,234"</code>, <code>"$1234"</code> and <code>"1234.00"</code> count as different answers.
+We want a filter <code>normalize_number</code> that any task can put after its <code>regex</code>
+step.</p>
+<p><strong>Step 1: is a harness edit needed?</strong> For one or a few evalkit tasks, no:
+evalkit already solves this without touching lm-eval in
+<code>tasks/reference_reproduction/gsm8k.yaml</code>:</p>
+<div class="highlight"><pre><span></span><code><span class="nt">filter_list</span><span class="p">:</span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="s">"strict-match"</span>
+<span class="w">    </span><span class="nt">filter</span><span class="p">:</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">function</span><span class="p">:</span><span class="w"> </span><span class="s">"regex"</span>
+<span class="w">        </span><span class="nt">regex_pattern</span><span class="p">:</span><span class="w"> </span><span class="s">"####</span><span class="nv"> </span><span class="s">(\\-?[0-9\\.\\,]+)"</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">function</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">custom</span>
+<span class="w">        </span><span class="nt">filter_fn</span><span class="p">:</span><span class="w"> </span><span class="kt">!function</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">utils.canonical_numbers</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">function</span><span class="p">:</span><span class="w"> </span><span class="s">"take_first"</span>
+</code></pre></div>
+<p>Only if the filter must be available to <strong>built-in</strong> task YAMLs (edited in
+the harness) or to every user of the harness does it go into <code>lm_eval/filters/</code>.
+Assume that is the case.</p>
+<p><strong>Step 2: the code.</strong> Add to <code>lm_eval/filters/transformation.py</code> (already
+imported by <code>filters/__init__.py</code>, so registration happens on import):</p>
+<div class="highlight"><pre><span></span><code><span class="c1"># evalkit: compare numeric answers as numbers (see LM_EVAL_CHANGES.md, change 3)</span>
+<span class="nd">@register_filter</span><span class="p">(</span><span class="s2">"normalize_number"</span><span class="p">)</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">NormalizeNumberFilter</span><span class="p">(</span><span class="n">Filter</span><span class="p">):</span>
+    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">strip</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">",$ "</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">strip</span> <span class="o">=</span> <span class="n">strip</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">apply</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">resps</span><span class="p">,</span> <span class="n">docs</span><span class="p">):</span>
+        <span class="k">def</span><span class="w"> </span><span class="nf">norm</span><span class="p">(</span><span class="n">text</span><span class="p">):</span>
+            <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="nb">str</span><span class="p">):</span>
+                <span class="k">return</span> <span class="n">text</span>
+            <span class="n">t</span> <span class="o">=</span> <span class="n">text</span><span class="o">.</span><span class="n">translate</span><span class="p">({</span><span class="nb">ord</span><span class="p">(</span><span class="n">c</span><span class="p">):</span> <span class="kc">None</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">strip</span><span class="p">})</span>
+            <span class="k">try</span><span class="p">:</span>
+                <span class="n">value</span> <span class="o">=</span> <span class="nb">float</span><span class="p">(</span><span class="n">t</span><span class="p">)</span>
+            <span class="k">except</span> <span class="ne">ValueError</span><span class="p">:</span>
+                <span class="k">return</span> <span class="n">text</span>            <span class="c1"># not a number: leave unchanged</span>
+            <span class="k">return</span> <span class="nb">str</span><span class="p">(</span><span class="nb">int</span><span class="p">(</span><span class="n">value</span><span class="p">))</span> <span class="k">if</span> <span class="n">value</span><span class="o">.</span><span class="n">is_integer</span><span class="p">()</span> <span class="k">else</span> <span class="nb">str</span><span class="p">(</span><span class="n">value</span><span class="p">)</span>
+        <span class="k">return</span> <span class="p">[[</span><span class="n">norm</span><span class="p">(</span><span class="n">r</span><span class="p">)</span> <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">inst</span><span class="p">]</span> <span class="k">for</span> <span class="n">inst</span> <span class="ow">in</span> <span class="n">resps</span><span class="p">]</span>   <span class="c1"># same shape, same order</span>
+</code></pre></div>
+<p><strong>Step 3: use it in a task.</strong> In the YAML, between <code>regex</code> and <code>take_first</code>:</p>
+<div class="highlight"><pre><span></span><code><span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">function</span><span class="p">:</span><span class="w"> </span><span class="s">"regex"</span>
+<span class="w">        </span><span class="nt">regex_pattern</span><span class="p">:</span><span class="w"> </span><span class="s">"####</span><span class="nv"> </span><span class="s">(\\-?[0-9\\.\\,]+)"</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">function</span><span class="p">:</span><span class="w"> </span><span class="s">"normalize_number"</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">function</span><span class="p">:</span><span class="w"> </span><span class="s">"take_first"</span>
+</code></pre></div>
+<p>Keep the existing filter-list <code>name</code> (<code>strict-match</code>) if the meaning stays
+the same, so evalkit keeps choosing it as the headline (<code>PRIMARY_FILTERS</code>).
+Bump the task's <code>metadata.version</code>.</p>
+<p><strong>Step 4: record it</strong> in <a href="../LM_EVAL_CHANGES.html">Changes to lm-eval</a>:</p>
+<div class="highlight"><pre><span></span><code>## 3. Filter `normalize_number` (numeric answers compared as numbers)
+
+| File | lm_eval/filters/transformation.py (+ the task YAMLs that use it) |
+| Function | NormalizeNumberFilter (registered as normalize_number) |
+| Date | &lt;date&gt; |
+| Reason | "1,234" / "$1234" / "1234.00" were scored as different answers |
+
+Diff summary:
+- New Filter subclass, marked `# evalkit`.
+- &lt;task&gt;.yaml: `normalize_number` step added to strict-match; metadata.version 3.0 -&gt; 3.1.
+</code></pre></div>
+<p>From the next job on, <code>versions.lm_eval_local_changes</code> in every manifest
+contains "3. Filter <code>normalize_number</code> ...", and <code>report compare</code> shows the
+difference against older jobs.</p>
+<p><strong>Step 5: test it.</strong></p>
+<ul>
+<li>A unit test like those in <code>lm-evaluation-harness/tests/test_filters.py</code>
+  (<code>NormalizeNumberFilter().apply([["1,234", "x"]], [{}]) == [["1234", "x"]]</code>),
+  and an evalkit test next to <code>test_gsm8k_numbers_are_compared_as_numbers</code> in
+  <code>tests/test_reproduction_tasks.py</code> that builds the task through
+  <code>lm_eval_bridge.make_task_manager()</code> and scores a right and a wrong answer.</li>
+<li><code>python main.py catalog</code> (the task still builds) and a mock run of the
+  task.</li>
+</ul>
+<p><strong>Step 6: what changes for evalkit.</strong> Nothing in <code>src/evalkit</code> needs to change:
+the filter only changes <code>filtered_resps</code> and metric values, which evalkit
+stores as they come (<code>records[...]["filters"]["strict-match"]</code>). Request-cache
+keys are unchanged (filters run after the model), but finished tasks are not
+re-scored: run a new job, then compare it with an old one on the same subset;
+differences should be limited to answers with separators or decimals.</p>
+<p><strong>On upgrade</strong>: if upstream adds an equivalent filter, switch the YAMLs to it
+and delete the entry; otherwise re-apply the class and the YAML lines.</p>
+<hr />
+<h2 id="6-quick-reference-surprises-in-the-code">6. Quick reference: surprises in the code<a class="headerlink" href="#6-quick-reference-surprises-in-the-code" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Where</th>
+<th>What</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>tasks/_index.TaskIndex.build</code></td>
+<td>A YAML that fails to load is skipped with a DEBUG message: the task simply "does not exist".</td>
+</tr>
+<tr>
+<td><code>tasks/_index.TaskIndex.build</code></td>
+<td>A later index path overrides a task of the same name (evalkit's <code>tasks/</code> overrides built-ins).</td>
+</tr>
+<tr>
+<td><code>tasks/_yaml_loader.load_yaml</code></td>
+<td><code>include:</code> is a shallow merge; nested dicts are replaced.</td>
+</tr>
+<tr>
+<td><code>tasks/_yaml_loader._load_module_with_cache</code></td>
+<td>On Windows task modules are named by full file path, not <code>lm_eval.tasks.&lt;family&gt;.utils</code>; patch the right object.</td>
+</tr>
+<tr>
+<td><code>api/samplers.ContextSampler.sample</code></td>
+<td>Few-shot draws depend on the documents processed before; subsets can get other examples than a full run.</td>
+</tr>
+<tr>
+<td><code>api/task.Task.doc_iterator</code></td>
+<td><code>samples=[]</code> (empty) means all documents; samples are yielded in dataset order.</td>
+</tr>
+<tr>
+<td><code>api/model.CachingLM</code></td>
+<td>Sampled requests are never cached; the key ignores model and filters.</td>
+</tr>
+<tr>
+<td><code>api/registry.Registry.register</code></td>
+<td>Re-registering a name with a different object raises <code>ValueError</code>.</td>
+</tr>
+<tr>
+<td><code>models/openai_completions.LocalChatCompletion._create_payload</code></td>
+<td>Keeps only the first 4 stop strings (evalkit applies the rest locally).</td>
+</tr>
+<tr>
+<td><code>models/api_models.TemplateAPI.__init__</code></td>
+<td><code>max_length</code> is stored as <code>max_length - 1</code>.</td>
+</tr>
+<tr>
+<td><code>evaluator.simple_evaluate</code></td>
+<td><code>predict_only</code> replaces all metrics with <code>bypass</code> and forces <code>log_samples</code>.</td>
+</tr>
+<tr>
+<td><code>_cli/ls.py</code></td>
+<td>The subcommand is <code>ls</code>; its usage text says <code>list</code>, which fails.</td>
+</tr>
+</tbody>
+</table>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.sections", "navigation.indexes", "navigation.top", "search.highlight", "content.code.copy"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>

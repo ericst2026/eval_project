@@ -1,0 +1,19 @@
+# Qwen3.5 0.8B (873M parameters, post-trained chat model), downloaded to
+# data/models/Qwen/Qwen3.5-0.8B/ (revision in data/models/INDEX.json).
+# Runs IN-PROCESS with backend hf: no server needed; on this PC's CPU.
+# The checkpoint is vision-language; evalkit loads only the text model
+# (transformers maps model.language_model.* -> model.*; vision weights are skipped).
+# Thinking OFF: Qwen3.5's template opens a thinking block unless enable_thinking is false.
+name: qwen3.5-0.8b
+description: Qwen3.5 0.8B, local safetensors (873M parameters)
+backend: hf
+model_path: ${DATA_DIR}/models/Qwen/Qwen3.5-0.8B   # tokenizer + config are in the same folder
+device: auto                  # GPU if torch sees one, else CPU
+dtype: float32                # this CPU has no fast bfloat16; on a GPU use bfloat16
+batch_size: 8                 # documents per forward pass
+max_length: 32768             # evaluation window (the model supports 262,144)
+max_gen_toks: 1024
+gen_kwargs: {temperature: 0.0}
+apply_chat_template: true     # chat model: wrap prompts in its chat template
+thinking: false               # non-thinking mode (verified at job start)
+system_instruction: null

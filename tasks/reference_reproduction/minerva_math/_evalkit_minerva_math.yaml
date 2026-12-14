@@ -1,0 +1,18 @@
+group: evalkit_minerva_math
+task:
+  - evalkit_minerva_math_algebra
+  - evalkit_minerva_math_counting_and_prob
+  - evalkit_minerva_math_geometry
+  - evalkit_minerva_math_intermediate_algebra
+  - evalkit_minerva_math_num_theory
+  - evalkit_minerva_math_prealgebra
+  - evalkit_minerva_math_precalc
+aggregate_metric_list:
+  - metric: exact_match
+    weight_by_size: true
+  - metric: math_verify
+    weight_by_size: true
+  - metric: math_equiv
+    weight_by_size: true
+metadata:
+  version: 1.0

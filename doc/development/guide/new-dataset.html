@@ -1,0 +1,3229 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Offline LLM evaluation platform built on lm-evaluation-harness">
+      
+      
+      
+      
+        <link rel="prev" href="new-model.html">
+      
+      
+        <link rel="next" href="../architecture.html">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.1">
+    
+    
+      
+        <title>How to add a dataset - evalkit - offline LLM evaluation</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+        <script src="../../assets/vendor/iframe-worker-shim.js"></script>
+      
+    
+    
+      
+    
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#adding-a-dataset-or-benchmark" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../../index.html" title="evalkit - offline LLM evaluation" class="md-header__button md-logo" aria-label="evalkit - offline LLM evaluation" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            evalkit - offline LLM evaluation
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              How to add a dataset
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../../index.html" title="evalkit - offline LLM evaluation" class="md-nav__button md-logo" aria-label="evalkit - offline LLM evaluation" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    evalkit - offline LLM evaluation
+  </label>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../index.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    User guide
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    User guide
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/installation.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Installation (offline)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/docker.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Running in Docker
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/quickstart.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Quickstart
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/your-own-model.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Evaluate your own model
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/concepts.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Concepts
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/model-profiles.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Model profiles
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/generation-parameters.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Models and generation parameters
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/reproducing-published-scores.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reproducing published scores
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/backends.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Backends
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/suites.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Suites and benchmarks
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/benchmark-coverage.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Benchmark coverage
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/vision-language.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Vision-language evaluation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/running.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Running evaluations
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/partial-evaluation.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Partial evaluation and resume
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/results.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Results and storage
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/statistics.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Statistics
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/reports.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reports
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/code-execution.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Code execution
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/mt-bench.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    MT-Bench and judges
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/simpleqa.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    SimpleQA
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/datasets.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Datasets
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/troubleshooting.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Troubleshooting
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reference
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Reference
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/cli.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Commands
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../catalog/BENCHMARK_CATALOG.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Benchmark catalog
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../catalog/GENERATION_PARAMETERS.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Generation parameters per task
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../catalog/GENERATION_PARAMETERS_code_sampled.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Generation parameters (code_sampled)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../catalog/OFFLINE_AUDIT.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Offline audit
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Development
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Development
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_1" checked>
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="index.html" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Developer handbook
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_4_1" id="__nav_4_1_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_1_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_4_1">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Developer handbook
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="configuration.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Configuration
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="data-loading.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Loading datasets
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="prompts.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Prompt construction
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="model-invocation.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Model invocation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="scoring.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Scoring against ground truth
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="results-storage.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Result storage
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="troubleshooting.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Troubleshooting evaluations
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="lm-eval-harness.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Inside lm-evaluation-harness
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="new-model.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    How to add a model
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    How to add a dataset
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="new-dataset.html" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    How to add a dataset
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#a-data-for-an-existing-lm-eval-task" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        A. Data for an existing lm-eval task
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="A. Data for an existing lm-eval task">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#a1-find-what-the-task-needs" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        A1. Find what the task needs
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#a2-download-with-a-pinned-revision" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        A2. Download with a pinned revision
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#a3-check-that-configs-and-splits-resolve" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        A3. Check that configs and splits resolve
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#a4-register-it" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        A4. Register it
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#a5-verify-and-add-to-a-suite" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        A5. Verify and add to a suite
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="benchmark-types.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Building benchmarks by type
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+      
+        <li class="md-nav__item">
+  <a href="#b-a-new-benchmark-with-your-own-yaml-task" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        B. A new benchmark with your own YAML task
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="B. A new benchmark with your own YAML task">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#b1-the-data" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        B1. The data
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#b2-the-yaml-key-by-key" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        B2. The YAML, key by key
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#b3-utilspy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        B3. utils.py
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#b4-a-custom_dataset-loader" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        B4. A custom_dataset loader
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#b5-process_docs" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        B5. process_docs
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#b6-wire-it-up" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        B6. Wire it up
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#c-a-file-format-the-loader-does-not-read" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        C. A file format the loader does not read
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#d-image-datasets" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        D. Image datasets
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#e-tests-docs-registry-bundle" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        E. Tests, docs, registry, bundle
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="E. Tests, docs, registry, bundle">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#tests-to-write" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Tests to write
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#everything-else-to-update" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Everything else to update
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#f-common-pitfalls" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        F. Common pitfalls
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#related-pages" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Related pages
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../architecture.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Architecture
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../conventions.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Code conventions
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../testing.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Testing
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_5" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../extending/index.html" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Extending evalkit
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_4_5" id="__nav_4_5_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Extending evalkit
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../extending/benchmarks.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Add a benchmark
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../extending/qwen35-tasks.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Case study: Qwen3.5 card tasks
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../extending/backends.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Add a model backend
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../extending/storage.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Add a storage backend
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../extending/metrics.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Add a metric
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../extending/dataset-formats.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Add a dataset format
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../extending/custom-evaluations.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Judges and custom evaluations
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../LM_EVAL_CHANGES.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Changes to lm-eval
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../upgrading-lm-eval.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Upgrading lm-eval
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../offline-bundle.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Offline bundle
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../REQUIREMENTS.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Requirements
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../PROGRESS.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Project status
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#a-data-for-an-existing-lm-eval-task" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        A. Data for an existing lm-eval task
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="A. Data for an existing lm-eval task">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#a1-find-what-the-task-needs" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        A1. Find what the task needs
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#a2-download-with-a-pinned-revision" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        A2. Download with a pinned revision
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#a3-check-that-configs-and-splits-resolve" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        A3. Check that configs and splits resolve
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#a4-register-it" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        A4. Register it
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#a5-verify-and-add-to-a-suite" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        A5. Verify and add to a suite
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#b-a-new-benchmark-with-your-own-yaml-task" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        B. A new benchmark with your own YAML task
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="B. A new benchmark with your own YAML task">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#b1-the-data" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        B1. The data
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#b2-the-yaml-key-by-key" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        B2. The YAML, key by key
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#b3-utilspy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        B3. utils.py
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#b4-a-custom_dataset-loader" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        B4. A custom_dataset loader
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#b5-process_docs" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        B5. process_docs
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#b6-wire-it-up" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        B6. Wire it up
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#c-a-file-format-the-loader-does-not-read" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        C. A file format the loader does not read
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#d-image-datasets" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        D. Image datasets
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#e-tests-docs-registry-bundle" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        E. Tests, docs, registry, bundle
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="E. Tests, docs, registry, bundle">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#tests-to-write" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Tests to write
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#everything-else-to-update" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Everything else to update
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#f-common-pitfalls" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        F. Common pitfalls
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#related-pages" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Related pages
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+
+<h1 id="adding-a-dataset-or-benchmark">Adding a dataset or benchmark<a class="headerlink" href="#adding-a-dataset-or-benchmark" title="Permanent link">&para;</a></h1>
+<div class="admonition tip">
+<p class="admonition-title">Building a new benchmark from scratch?</p>
+<p><a href="benchmark-types.html">Building benchmarks by type</a> walks through every benchmark type end to end
+(multiple choice, short answers, math, code, instruction following, perplexity), with a working example task for each in
+<code>tasks/examples/</code>.</p>
+</div>
+<p>A how-to for every case: data for a task lm-eval already has, a new benchmark with your own
+YAML, a file format the loader does not read yet, and image datasets. The mechanics behind
+each step are explained in <a href="data-loading.html">Loading datasets and preparing the evaluation</a>.</p>
+<table>
+<thead>
+<tr>
+<th>You have</th>
+<th>Go to</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>An lm-eval task that fails with "dataset is not in data/"</td>
+<td><a href="#a-data-for-an-existing-lm-eval-task">A</a></td>
+</tr>
+<tr>
+<td>A benchmark lm-eval does not have (or needs a different prompt or scoring)</td>
+<td><a href="#b-a-new-benchmark-with-your-own-yaml-task">B</a></td>
+</tr>
+<tr>
+<td>Files in a format other than parquet / jsonl / json / csv / tsv / arrow</td>
+<td><a href="#c-a-file-format-the-loader-does-not-read">C</a></td>
+</tr>
+<tr>
+<td>Images</td>
+<td><a href="#d-image-datasets">D</a></td>
+</tr>
+</tbody>
+</table>
+<p>All downloads happen on a machine <strong>with</strong> internet; the evaluation machine is offline and
+<code>data/</code> is copied over (it is part of the offline bundle, <code>src/evalkit/bundle/contents.py</code>
+includes all of <code>data/</code>).</p>
+<h2 id="a-data-for-an-existing-lm-eval-task">A. Data for an existing lm-eval task<a class="headerlink" href="#a-data-for-an-existing-lm-eval-task" title="Permanent link">&para;</a></h2>
+<h3 id="a1-find-what-the-task-needs">A1. Find what the task needs<a class="headerlink" href="#a1-find-what-the-task-needs" title="Permanent link">&para;</a></h3>
+<p>Read the task YAML under <code>lm-evaluation-harness/lm_eval/tasks/&lt;family&gt;/</code> (follow <code>include:</code>
+templates):</p>
+<ul>
+<li><code>dataset_path</code> (<code>org/repo</code>) and <code>dataset_name</code> (config);</li>
+<li>every split it names: <code>test_split</code>, <code>validation_split</code>, <code>training_split</code>, <code>fewshot_split</code>
+  (few-shot examples often come from <code>train</code>/<code>dev</code>/<code>validation</code>, so download those too);</li>
+<li><code>dataset_kwargs</code> (for example <code>data_files</code>);</li>
+<li>the task's <code>utils.py</code> for run-time downloads (<code>requests</code>, URLs, <code>nltk.download</code>); see the
+  <a href="../../catalog/OFFLINE_AUDIT.html">offline audit</a>.</li>
+</ul>
+<p><code>python main.py check-data --family &lt;family&gt;</code> shows the current status of that family
+(<code>not_downloaded</code>, <code>missing</code> with the reason, or <code>ok</code>).</p>
+<h3 id="a2-download-with-a-pinned-revision">A2. Download with a pinned revision<a class="headerlink" href="#a2-download-with-a-pinned-revision" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">huggingface_hub</span><span class="w"> </span><span class="kn">import</span> <span class="n">HfApi</span><span class="p">,</span> <span class="n">snapshot_download</span>
+
+<span class="n">repo</span> <span class="o">=</span> <span class="s2">"allenai/ai2_arc"</span>
+<span class="n">rev</span> <span class="o">=</span> <span class="n">HfApi</span><span class="p">()</span><span class="o">.</span><span class="n">dataset_info</span><span class="p">(</span><span class="n">repo</span><span class="p">)</span><span class="o">.</span><span class="n">sha</span>            <span class="c1"># record this commit</span>
+<span class="n">snapshot_download</span><span class="p">(</span><span class="n">repo</span><span class="p">,</span> <span class="n">repo_type</span><span class="o">=</span><span class="s2">"dataset"</span><span class="p">,</span> <span class="n">revision</span><span class="o">=</span><span class="n">rev</span><span class="p">,</span>
+                  <span class="n">local_dir</span><span class="o">=</span><span class="sa">f</span><span class="s2">"data/hf/</span><span class="si">{</span><span class="n">repo</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span>   <span class="c1"># exactly data/hf/&lt;org&gt;/&lt;repo&gt;/</span>
+                  <span class="n">allow_patterns</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>           <span class="c1"># or a list, e.g. ["ARC-Challenge/*", "README.md"]</span>
+</code></pre></div>
+<p>Keep the repo's own file layout. Do not rename files: the loader infers configs and splits
+from folder and file names.</p>
+<h3 id="a3-check-that-configs-and-splits-resolve">A3. Check that configs and splits resolve<a class="headerlink" href="#a3-check-that-configs-and-splits-resolve" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">evalkit</span><span class="w"> </span><span class="kn">import</span> <span class="n">offline</span>
+<span class="n">r</span> <span class="o">=</span> <span class="n">offline</span><span class="o">.</span><span class="n">resolve</span><span class="p">(</span><span class="s2">"allenai/ai2_arc"</span><span class="p">,</span> <span class="s2">"ARC-Challenge"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">r</span><span class="o">.</span><span class="n">builder</span><span class="p">,</span> <span class="p">{</span><span class="n">s</span><span class="p">:</span> <span class="nb">len</span><span class="p">(</span><span class="n">f</span><span class="p">)</span> <span class="k">for</span> <span class="n">s</span><span class="p">,</span> <span class="n">f</span> <span class="ow">in</span> <span class="n">r</span><span class="o">.</span><span class="n">data_files</span><span class="o">.</span><span class="n">items</span><span class="p">()})</span>
+</code></pre></div>
+<p>The rules (<code>resolve()</code> in <code>src/evalkit/offline.py</code>): config = sub-folder <code>&lt;name&gt;/</code> or
+<code>data/&lt;name&gt;/</code>, else files whose name starts with the config name; split = the file stem
+(after removing <code>-00000-of-00001</code>) if it is or ends with <code>train</code>, <code>test</code>, <code>validation</code>,
+<code>dev</code>, <code>val</code>, <code>prompt</code>; else the parent folder if that is a split word; <code>data</code>/<code>default</code>
+-&gt; <code>train</code>; otherwise the stem itself.</p>
+<p>If the splits come out wrong, add a hand-written mapping in <code>src/evalkit/offline.py</code>:</p>
+<div class="highlight"><pre><span></span><code><span class="c1"># the file names do not reveal the split: rename after inference</span>
+<span class="n">SPLIT_RENAMES</span> <span class="o">=</span> <span class="p">{</span>
+    <span class="o">...</span>
+    <span class="s2">"org/repo"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"inferred_name"</span><span class="p">:</span> <span class="s2">"test"</span><span class="p">},</span>           <span class="c1"># e.g. "SuperGPQA-all" -&gt; "train"</span>
+<span class="p">}</span>
+
+<span class="c1"># the generic rules pick the wrong files: list them per split (paths relative to the repo)</span>
+<span class="n">OVERRIDES</span> <span class="o">=</span> <span class="p">{</span>
+    <span class="o">...</span>
+    <span class="p">(</span><span class="s2">"org/repo"</span><span class="p">,</span> <span class="s2">"config_name"</span><span class="p">):</span> <span class="p">{</span><span class="s2">"test"</span><span class="p">:</span> <span class="p">[</span><span class="s2">"some/folder/file.tsv"</span><span class="p">]},</span>
+<span class="p">}</span>
+</code></pre></div>
+<p>Use <code>SPLIT_RENAMES</code> when the right files are found but named oddly; use <code>OVERRIDES</code> when the
+wrong files are found. A rename applies to every config of the repo.</p>
+<p>Add the case to <code>tests/test_offline.py</code> -&gt; <code>test_resolve</code> (parametrized <code>(repo, name, split)</code>).</p>
+<h3 id="a4-register-it">A4. Register it<a class="headerlink" href="#a4-register-it" title="Permanent link">&para;</a></h3>
+<p>Add the entry to <code>configs/datasets.yaml</code> (or run <code>python main.py dev registry</code> on the
+internet machine, which regenerates the <code>source: huggingface</code> entries):</p>
+<div class="highlight"><pre><span></span><code><span class="w">  </span><span class="nt">allenai/ai2_arc</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">source</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">huggingface</span>
+<span class="w">    </span><span class="nt">path</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">data/hf/allenai/ai2_arc</span>
+<span class="w">    </span><span class="nt">format</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">parquet</span><span class="p p-Indicator">]</span>
+<span class="w">    </span><span class="nt">revision</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">&lt;the commit from A2&gt;</span>
+<span class="w">    </span><span class="nt">license</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">cc-by-sa-4.0</span>
+<span class="w">    </span><span class="nt">url</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">https://huggingface.co/datasets/allenai/ai2_arc</span>
+</code></pre></div>
+<p>The revision is copied into every metric row (<code>dataset_revision</code>), so a missing entry means
+results cannot say which data they used.</p>
+<h3 id="a5-verify-and-add-to-a-suite">A5. Verify and add to a suite<a class="headerlink" href="#a5-verify-and-add-to-a-suite" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code>python<span class="w"> </span>main.py<span class="w"> </span>check-data<span class="w"> </span>--family<span class="w"> </span>arc<span class="w"> </span>--load<span class="w">    </span><span class="c1"># status ok, row counts per needed split</span>
+</code></pre></div>
+<p>Then add the task or group to a suite in <code>configs/suites/&lt;suite&gt;.yaml</code>:</p>
+<div class="highlight"><pre><span></span><code><span class="nt">tasks</span><span class="p">:</span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="nv">arc_challenge</span><span class="p p-Indicator">,</span><span class="nt"> num_fewshot</span><span class="p">:</span><span class="w"> </span><span class="nv">25</span><span class="p p-Indicator">}</span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="nv">mmlu_pro</span><span class="p p-Indicator">,</span><span class="nt"> limit</span><span class="p">:</span><span class="w"> </span><span class="nv">1000</span><span class="p p-Indicator">}</span><span class="w">       </span><span class="c1"># optional: seeded random sample per leaf task</span>
+</code></pre></div>
+<h2 id="b-a-new-benchmark-with-your-own-yaml-task">B. A new benchmark with your own YAML task<a class="headerlink" href="#b-a-new-benchmark-with-your-own-yaml-task" title="Permanent link">&para;</a></h2>
+<p>Your tasks live in <code>tasks/&lt;folder&gt;/</code>; <code>make_task_manager()</code> (<code>src/evalkit/lm_eval_bridge.py</code>)
+passes <code>tasks/</code> as <code>include_path</code>, so every YAML there is indexed automatically. Never edit
+the vendored lm-eval tasks: copy a YAML into <code>tasks/</code> under a new name (<code>evalkit_...</code>).</p>
+<p>Templates:</p>
+<ul>
+<li><code>tasks/examples/evalkit_example_arith.yaml</code>: the smallest complete task (local jsonl,
+  <code>multiple_choice</code>).</li>
+<li><code>tasks/qwen35/ceval.yaml</code>, <code>tasks/qwen35/livecodebench_v6.yaml</code>: <code>custom_dataset</code>,
+  <code>process_docs</code>, Python prompt and scoring functions, generation.</li>
+<li><code>tasks/vision/slake.yaml</code>: images.</li>
+</ul>
+<h3 id="b1-the-data">B1. The data<a class="headerlink" href="#b1-the-data" title="Permanent link">&para;</a></h3>
+<p>Either an <code>org/repo</code> under <code>data/hf/</code> (as in A), or your own files in
+<code>data/custom/&lt;name&gt;/</code>, one file per split:</p>
+<div class="highlight"><pre><span></span><code>data/custom/my_bench/
+├── test.jsonl
+└── train.jsonl        # optional: few-shot examples
+</code></pre></div>
+<p>Register it under a short name; that name is what <code>dataset_path</code> uses
+(<code>offline.registry_folders()</code> maps registry names to their folders):</p>
+<div class="highlight"><pre><span></span><code><span class="w">  </span><span class="nt">my_bench</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">source</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">manual</span><span class="w">          </span><span class="c1"># kept as written by `dev registry`</span>
+<span class="w">    </span><span class="nt">path</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">data/custom/my_bench</span>
+<span class="w">    </span><span class="nt">format</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">jsonl</span><span class="p p-Indicator">]</span>
+<span class="w">    </span><span class="nt">revision</span><span class="p">:</span><span class="w"> </span><span class="s">"1.0"</span>
+<span class="w">    </span><span class="nt">license</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">CC-BY-4.0</span>
+</code></pre></div>
+<h3 id="b2-the-yaml-key-by-key">B2. The YAML, key by key<a class="headerlink" href="#b2-the-yaml-key-by-key" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code><span class="nt">task</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">evalkit_my_bench</span><span class="w">                 </span><span class="c1"># unique name; prefix evalkit_ for our own tasks</span>
+<span class="nt">tag</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">evalkit_my_group</span><span class="p p-Indicator">]</span><span class="w">                </span><span class="c1"># optional: tags group tasks for suites</span>
+<span class="nt">dataset_path</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">my_bench</span><span class="w">                 </span><span class="c1"># registry name or org/repo (also used for dataset_revision)</span>
+<span class="nt">dataset_name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">null</span><span class="w">                     </span><span class="c1"># config (sub-folder) if the data has several</span>
+<span class="nt">dataset_kwargs</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">data_files</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">test</span><span class="p">:</span><span class="w"> </span><span class="s">"data/test-*.parquet"</span><span class="p p-Indicator">}}</span><span class="w">   </span><span class="c1"># optional, rewritten to local paths</span>
+<span class="c1"># custom_dataset: !function utils.load_my_bench   # instead of load_dataset (see B4)</span>
+<span class="nt">test_split</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">test</span><span class="w">                       </span><span class="c1"># evaluation split (else validation_split)</span>
+<span class="nt">training_split</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">train</span><span class="w">                  </span><span class="c1"># few-shot source if fewshot_split is not set</span>
+<span class="c1"># fewshot_split: dev</span>
+<span class="nt">process_docs</span><span class="p">:</span><span class="w"> </span><span class="kt">!function</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">utils.process_docs</span><span class="w">        </span><span class="c1"># optional Dataset -&gt; Dataset (see B5)</span>
+<span class="nt">output_type</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">generate_until</span><span class="w">            </span><span class="c1"># or multiple_choice / loglikelihood / loglikelihood_rolling</span>
+<span class="nt">description</span><span class="p">:</span><span class="w"> </span><span class="s">""</span><span class="w">                        </span><span class="c1"># prepended text (sent as system message with a chat template)</span>
+<span class="nt">doc_to_text</span><span class="p">:</span><span class="w"> </span><span class="s">"Question:</span><span class="nv"> </span><span class="s">{{question}}\nAnswer:"</span><span class="w">    </span><span class="c1"># Jinja over the doc, a column name, or !function</span>
+<span class="nt">doc_to_target</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">answer</span><span class="w">                  </span><span class="c1"># column, template or function; LL: index into doc_to_choice</span>
+<span class="c1"># doc_to_choice: "{{choices}}"         # LL only: the list of options</span>
+<span class="c1"># doc_to_image: !function utils.images_of         # image tasks (section D)</span>
+<span class="nt">target_delimiter</span><span class="p">:</span><span class="w"> </span><span class="s">"</span><span class="nv"> </span><span class="s">"</span><span class="w">                  </span><span class="c1"># between prompt and target (LL) / few-shot answers</span>
+<span class="nt">fewshot_delimiter</span><span class="p">:</span><span class="w"> </span><span class="s">"\n\n"</span>
+<span class="nt">num_fewshot</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">0</span>
+<span class="nt">repeats</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">1</span><span class="w">                             </span><span class="c1"># answers per document (sampling tasks: &gt;1, with do_sample)</span>
+<span class="nt">generation_kwargs</span><span class="p">:</span><span class="w">                     </span><span class="c1"># GEN only</span>
+<span class="w">  </span><span class="nt">until</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="s">"\n\n"</span><span class="p p-Indicator">]</span><span class="w">                      </span><span class="c1"># [] for thinking models (stops could match inside reasoning)</span>
+<span class="w">  </span><span class="nt">do_sample</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">false</span>
+<span class="w">  </span><span class="nt">max_gen_toks</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">256</span>
+<span class="nt">filter_list</span><span class="p">:</span><span class="w">                           </span><span class="c1"># GEN: turn raw output into the scored answer</span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">strict-match</span>
+<span class="w">    </span><span class="nt">filter</span><span class="p">:</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">function</span><span class="p">:</span><span class="w"> </span><span class="nv">regex</span><span class="p p-Indicator">,</span><span class="nt"> regex_pattern</span><span class="p">:</span><span class="w"> </span><span class="s">"The</span><span class="nv"> </span><span class="s">answer</span><span class="nv"> </span><span class="s">is</span><span class="nv"> </span><span class="s">(\\-?[0-9\\.\\,]+)"</span><span class="p p-Indicator">}</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">function</span><span class="p">:</span><span class="w"> </span><span class="nv">take_first</span><span class="p p-Indicator">}</span>
+<span class="nt">process_results</span><span class="p">:</span><span class="w"> </span><span class="kt">!function</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">utils.process_results</span><span class="w">  </span><span class="c1"># optional: (doc, results) -&gt; {metric: value}</span>
+<span class="nt">metric_list</span><span class="p">:</span>
+<span class="w">  </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">metric</span><span class="p">:</span><span class="w"> </span><span class="nv">exact_match</span><span class="p p-Indicator">,</span><span class="nt"> aggregation</span><span class="p">:</span><span class="w"> </span><span class="nv">mean</span><span class="p p-Indicator">,</span><span class="nt"> higher_is_better</span><span class="p">:</span><span class="w"> </span><span class="nv">true</span><span class="p p-Indicator">}</span>
+<span class="nt">metadata</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">version</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">1.0</span>
+<span class="w">  </span><span class="c1"># chat_code: true                    # EXEC task reading code from a chat answer (thinking allowed)</span>
+</code></pre></div>
+<p>Notes on the keys evalkit itself reads (from the built <code>task.config</code>, <code>runner/plan.py</code> -&gt;
+<code>_plan_one()</code>):</p>
+<ul>
+<li><code>output_type</code> + metric names -&gt; request type (<code>src/evalkit/task_types.py</code>): a metric name
+  containing <code>pass</code> makes a <code>GEN</code> task <code>EXEC</code> (the generated code is run in evalkit's sandbox,
+  lm-eval only generates).</li>
+<li><code>generation_kwargs.do_sample</code>, <code>temperature</code>, <code>top_p</code>, <code>top_k</code>, <code>min_p</code> and <code>repeats</code> decide
+  whether evalkit treats the task as sampled; <code>repeats &gt; 1</code> with greedy decoding (after profile and suite overrides) is refused
+  (<code>generation.check_repeats_sample()</code>).</li>
+<li><code>gen_prefix</code> (task writes the start of the reply) is refused in thinking mode.</li>
+<li><code>doc_to_image</code> marks the task as an image task (needs a profile with <code>max_images</code>).</li>
+<li>Model profiles override <code>generation_kwargs</code> per task (<code>task_gen_kwargs</code>), so short task
+  limits are not a problem for thinking models.</li>
+</ul>
+<h3 id="b3-utilspy">B3. <code>utils.py</code><a class="headerlink" href="#b3-utilspy" title="Permanent link">&para;</a></h3>
+<p>Put Python next to the YAML and refer to it with <code>!function utils.&lt;name&gt;</code>. lm-eval imports
+the file <strong>fresh on every task build</strong> (<code>lm_eval.utils.import_function</code>), so:</p>
+<ul>
+<li>do not rely on module-level caches between builds (use <code>evalkit.process_memo</code>);</li>
+<li>import heavy libraries inside functions;</li>
+<li>two folders can both have a <code>utils.py</code>; to share code, load the other file by path as
+  <code>tasks/vision/utils.py</code> -&gt; <code>_qwen35()</code> does with <code>importlib.util.spec_from_file_location</code>.</li>
+</ul>
+<p>Typical functions:</p>
+<div class="highlight"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">doc_to_text</span><span class="p">(</span><span class="n">doc</span><span class="p">:</span> <span class="nb">dict</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span> <span class="o">...</span>                     <span class="c1"># the prompt</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">process_docs</span><span class="p">(</span><span class="n">dataset</span><span class="p">):</span>                                 <span class="c1"># add derived columns, filter</span>
+    <span class="k">return</span> <span class="n">dataset</span><span class="o">.</span><span class="n">map</span><span class="p">(</span><span class="k">lambda</span> <span class="n">d</span><span class="p">:</span> <span class="p">{</span><span class="s2">"options"</span><span class="p">:</span> <span class="p">[</span><span class="n">d</span><span class="p">[</span><span class="s2">"A"</span><span class="p">],</span> <span class="n">d</span><span class="p">[</span><span class="s2">"B"</span><span class="p">],</span> <span class="n">d</span><span class="p">[</span><span class="s2">"C"</span><span class="p">],</span> <span class="n">d</span><span class="p">[</span><span class="s2">"D"</span><span class="p">]],</span> <span class="s2">"answer_letter"</span><span class="p">:</span> <span class="n">d</span><span class="p">[</span><span class="s2">"answer"</span><span class="p">]})</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">process_results</span><span class="p">(</span><span class="n">doc</span><span class="p">:</span> <span class="nb">dict</span><span class="p">,</span> <span class="n">results</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">float</span><span class="p">]:</span>
+    <span class="n">predicted</span> <span class="o">=</span> <span class="n">extract</span><span class="p">(</span><span class="n">results</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>                        <span class="c1"># results[0]: the (filtered) answer</span>
+    <span class="k">return</span> <span class="p">{</span><span class="s2">"acc"</span><span class="p">:</span> <span class="nb">int</span><span class="p">(</span><span class="n">predicted</span> <span class="o">==</span> <span class="n">doc</span><span class="p">[</span><span class="s2">"answer_letter"</span><span class="p">]),</span> <span class="s2">"answer_found"</span><span class="p">:</span> <span class="nb">int</span><span class="p">(</span><span class="n">predicted</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">)}</span>
+</code></pre></div>
+<p>Every key returned by <code>process_results</code> must appear in <code>metric_list</code> with an <code>aggregation</code>.
+A custom aggregation is also a <code>!function</code> (<code>tasks/qwen35/utils.py</code> -&gt; <code>agg_inst_level_acc</code>).
+With a <code>take_first_k</code> filter and <code>repeats</code>, <code>results[0]</code> is a <strong>list</strong> of answers
+(<code>math_process_results</code> flattens it). Reporting an <code>answer_found</code> metric next to <code>acc</code>
+makes extraction failures visible in every run.</p>
+<h3 id="b4-a-custom_dataset-loader">B4. A <code>custom_dataset</code> loader<a class="headerlink" href="#b4-a-custom_dataset-loader" title="Permanent link">&para;</a></h3>
+<p>Use it when <code>load_dataset(path, name)</code> cannot produce what you need: many configs merged into
+one task, a hand-parsed file, a filter by date, decoded columns.</p>
+<div class="highlight"><pre><span></span><code><span class="nt">dataset_path</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">org/repo</span><span class="w">                 </span><span class="c1"># still set: recorded in results and used for the revision</span>
+<span class="nt">custom_dataset</span><span class="p">:</span><span class="w"> </span><span class="kt">!function</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">utils.load_my_bench</span>
+<span class="nt">test_split</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">test</span><span class="w">                       </span><span class="c1"># the key of the DatasetDict you return</span>
+</code></pre></div>
+<div class="highlight"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">load_my_bench</span><span class="p">(</span><span class="o">**</span><span class="n">kwargs</span><span class="p">):</span>           <span class="c1"># receives the task's metadata + dataset_kwargs; may ignore them</span>
+    <span class="kn">import</span><span class="w"> </span><span class="nn">datasets</span>
+    <span class="n">parts</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">config</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"easy"</span><span class="p">,</span> <span class="s2">"hard"</span><span class="p">):</span>
+        <span class="n">part</span> <span class="o">=</span> <span class="n">datasets</span><span class="o">.</span><span class="n">load_dataset</span><span class="p">(</span><span class="s2">"org/repo"</span><span class="p">,</span> <span class="n">config</span><span class="p">,</span> <span class="n">split</span><span class="o">=</span><span class="s2">"test"</span><span class="p">)</span>    <span class="c1"># still the offline loader</span>
+        <span class="n">part</span> <span class="o">=</span> <span class="n">part</span><span class="o">.</span><span class="n">select_columns</span><span class="p">([</span><span class="s2">"question"</span><span class="p">,</span> <span class="s2">"answer"</span><span class="p">])</span><span class="o">.</span><span class="n">map</span><span class="p">(</span><span class="k">lambda</span> <span class="n">d</span><span class="p">,</span> <span class="n">c</span><span class="o">=</span><span class="n">config</span><span class="p">:</span> <span class="p">{</span><span class="s2">"level"</span><span class="p">:</span> <span class="n">c</span><span class="p">})</span>
+        <span class="n">parts</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">part</span><span class="o">.</span><span class="n">cast</span><span class="p">(</span><span class="n">parts</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">features</span><span class="p">)</span> <span class="k">if</span> <span class="n">parts</span> <span class="k">else</span> <span class="n">part</span><span class="p">)</span>     <span class="c1"># same types in every part</span>
+    <span class="k">return</span> <span class="n">datasets</span><span class="o">.</span><span class="n">DatasetDict</span><span class="p">({</span><span class="s2">"test"</span><span class="p">:</span> <span class="n">datasets</span><span class="o">.</span><span class="n">concatenate_datasets</span><span class="p">(</span><span class="n">parts</span><span class="p">)})</span>
+</code></pre></div>
+<p>Rules learned from <code>tasks/qwen35/utils.py</code> -&gt; <code>_all_subjects()</code> and <code>load_livecodebench_v6()</code>:</p>
+<ul>
+<li>call <code>datasets.load_dataset</code> (patched) rather than opening files under <code>data/hf</code> by hand when
+  you can; when you must read a file directly, build the path from <code>evalkit.paths.HF_DATA_DIR</code>
+  (read at call time, as <code>tasks/vision/utils.py</code> -&gt; <code>hf_root()</code>), so tests can redirect it;</li>
+<li>keep only the columns you use and cast to one schema before <code>concatenate_datasets</code>;</li>
+<li>never <code>pickle.loads</code> untrusted data (LiveCodeBench uses a restricted unpickler);</li>
+<li>return a <code>DatasetDict</code> whose key matches <code>test_split</code>.</li>
+</ul>
+<p><code>check-data</code> reports <code>custom_dataset</code> tasks as <code>custom</code> without loading them, so prove the
+loader with a test (E) and by planning a tiny run.</p>
+<h3 id="b5-process_docs">B5. <code>process_docs</code><a class="headerlink" href="#b5-process_docs" title="Permanent link">&para;</a></h3>
+<p><code>process_docs</code> runs on every split that is read, and <strong>again every time</strong> <code>eval_docs</code> is read
+(several times per job; see section 4.3 of <a href="data-loading.html">Loading datasets</a>).
+Keep it a cheap <code>dataset.map</code>/<code>filter</code>. If it is expensive (tokenising long contexts), wrap it:</p>
+<div class="highlight"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">process_docs</span><span class="p">(</span><span class="n">dataset</span><span class="p">):</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">evalkit.process_memo</span><span class="w"> </span><span class="kn">import</span> <span class="n">memoized</span>
+    <span class="k">return</span> <span class="n">memoized</span><span class="p">(</span><span class="n">dataset</span><span class="p">,</span> <span class="p">(</span><span class="s2">"my_bench"</span><span class="p">,</span> <span class="n">MAX_LEN</span><span class="p">,</span> <span class="n">TEMPLATE_HASH</span><span class="p">),</span> <span class="n">_build</span><span class="p">)</span>   <span class="c1"># key: everything the result depends on</span>
+</code></pre></div>
+<p>Document indices for subsets and resume are positions <strong>after</strong> <code>process_docs</code>; changing a
+filter changes what stored indices mean, so bump <code>metadata.version</code> and do not resume old jobs.</p>
+<h3 id="b6-wire-it-up">B6. Wire it up<a class="headerlink" href="#b6-wire-it-up" title="Permanent link">&para;</a></h3>
+<ol>
+<li><code>python -c "from evalkit.lm_eval_bridge import make_task_manager; from lm_eval.tasks import get_task_dict; t=get_task_dict(['evalkit_my_bench'], make_task_manager())['evalkit_my_bench']; print(len(t.eval_docs), t.doc_to_text(t.eval_docs[0]))"</code></li>
+<li>Add the task to a suite; try it with <code>python main.py run ... --tasks evalkit_my_bench --limit 5</code>
+   against the mock server or a test model.</li>
+<li>Short document fields (like <code>difficulty</code>) are stored with every sample, so reports break
+   accuracy down by them automatically.</li>
+</ol>
+<h2 id="c-a-file-format-the-loader-does-not-read">C. A file format the loader does not read<a class="headerlink" href="#c-a-file-format-the-loader-does-not-read" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Check that <code>datasets</code> has a packaged builder for it (<code>parquet</code>, <code>json</code>, <code>csv</code>, <code>text</code>,
+   <code>arrow</code>, <code>pandas</code>, <code>webdataset</code>, <code>imagefolder</code>, <code>audiofolder</code>).</li>
+<li>Add the extension in <code>src/evalkit/offline.py</code> -&gt; <code>BUILDER_BY_EXT</code>.</li>
+<li>If the builder needs options, set them where <code>resolve()</code> builds <code>kwargs</code> (today only
+   <code>.tsv</code> -&gt; <code>{"delimiter": "\t"}</code>, and only when every file is <code>.tsv</code>).</li>
+<li>Add a test with a small file in <code>tests/test_offline.py</code>.</li>
+</ol>
+<p>All files of one <code>(repo, config)</code> must map to the <strong>same</strong> builder, otherwise <code>resolve()</code>
+raises <code>mixed file types</code>. A repo with both <code>.json</code> metadata and <code>.parquet</code> data in the same
+config therefore needs an <code>OVERRIDES</code> entry.</p>
+<p>No builder (Excel, XML, a custom binary): convert once on the development machine to parquet
+or jsonl and store the result in <code>data/custom/&lt;name&gt;/</code> or, for an lm-eval task whose Hub repo
+has a loading script, in <code>data/converted/&lt;org&gt;/&lt;repo&gt;/&lt;config&gt;/&lt;split&gt;.parquet</code> (searched
+before <code>data/hf</code>, so the original YAML works). Keep the original files in <code>data/raw/</code> as
+<code>logiqa2</code> and <code>hendrycks_ethics</code> do. Details: <a href="../extending/dataset-formats.html">Add a dataset format</a>.</p>
+<h2 id="d-image-datasets">D. Image datasets<a class="headerlink" href="#d-image-datasets" title="Permanent link">&para;</a></h2>
+<p>Pattern: <code>tasks/vision/</code> (21 tasks, all with <code>custom_dataset</code> + <code>doc_to_image</code>).</p>
+<div class="highlight"><pre><span></span><code><span class="nt">task</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">evalkit_vl_my_vqa</span>
+<span class="nt">dataset_path</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">org/my_vqa</span>
+<span class="nt">custom_dataset</span><span class="p">:</span><span class="w"> </span><span class="kt">!function</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">utils.load_my_vqa</span>
+<span class="nt">test_split</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">test</span>
+<span class="nt">output_type</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">generate_until</span>
+<span class="nt">doc_to_image</span><span class="p">:</span><span class="w"> </span><span class="kt">!function</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">utils.images_of</span><span class="w">     </span><span class="c1"># list of PIL images</span>
+<span class="nt">doc_to_text</span><span class="p">:</span><span class="w"> </span><span class="kt">!function</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">utils.my_vqa_doc_to_text</span>
+<span class="nt">doc_to_target</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">answer</span>
+<span class="nt">process_results</span><span class="p">:</span><span class="w"> </span><span class="kt">!function</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">utils.my_vqa_process_results</span>
+<span class="nt">generation_kwargs</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">until</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[],</span><span class="nt"> do_sample</span><span class="p">:</span><span class="w"> </span><span class="nv">false</span><span class="p p-Indicator">}</span>
+</code></pre></div>
+<p>Loading the images:</p>
+<ul>
+<li><strong>Parquet with an image column</strong>: <code>_parquet(repo, "data/test-*.parquet")</code> keeps the
+  <code>datasets.Image</code> feature; <code>image_of(doc)</code> returns <code>[rgb(doc["image"])]</code>.</li>
+<li><strong>Several image columns</strong> (<code>image_1</code> ... <code>image_7</code> in MMMU): a function like
+  <code>mmmu_images()</code> collecting the non-empty ones.</li>
+<li><strong>Images in a zip or as loose files</strong>: read the bytes yourself and build the dataset with
+  <code>_from_rows(rows, image_columns=("images",))</code>, which declares <code>Sequence(Image())</code> and wraps
+  bytes as <code>{"bytes": b, "path": None}</code> (<code>load_slake()</code>, <code>load_medxpertqa_mm()</code>, <code>load_vstar()</code>).</li>
+<li>Always pass images through <code>rgb()</code>: lm-eval encodes PNG, and palette / CMYK / 16-bit modes
+  must be converted first.</li>
+</ul>
+<p>At run time lm-eval appends <code>{"visual": [images]}</code> to each request's arguments; the image
+task check (<code>executor._check_images()</code>) refuses profiles with <code>max_images: 0</code>, and the vLLM
+backend sends at most <code>max_images</code> images per question. Vision data is downloaded with
+<code>scripts/download_vision_benchmarks.py</code> (pinned revisions; prints registry entries).</p>
+<h2 id="e-tests-docs-registry-bundle">E. Tests, docs, registry, bundle<a class="headerlink" href="#e-tests-docs-registry-bundle" title="Permanent link">&para;</a></h2>
+<h3 id="tests-to-write">Tests to write<a class="headerlink" href="#tests-to-write" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>What</th>
+<th>Model to copy</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>file resolution of a new repo</td>
+<td><code>tests/test_offline.py</code> -&gt; <code>test_resolve</code> parameters</td>
+</tr>
+<tr>
+<td>prompt, extraction and scoring functions</td>
+<td><code>tests/test_qwen35_tasks.py</code>: loads <code>tasks/qwen35/utils.py</code> by path in a module fixture <code>u</code> and asserts on strings (right/wrong/edge-case answers, refused inputs)</td>
+</tr>
+<tr>
+<td>the whole task built by lm-eval on fake data</td>
+<td><code>tests/test_vision_tasks.py</code>: <code>build_fake_hf()</code> writes tiny copies with the real layout and columns; the <code>fake_hf</code> fixture points <code>paths.HF_DATA_DIR</code> at it (and <code>CONVERTED_DATA_DIR</code> at an empty folder) and calls <code>offline.install()</code>; <code>built</code> builds every task with <code>TaskManager(include_path=[...])</code>; tests check docs, prompts, images and scoring</td>
+</tr>
+<tr>
+<td>slow <code>process_docs</code> reuse</td>
+<td><code>tests/test_process_memo.py</code></td>
+</tr>
+</tbody>
+</table>
+<p>Tests must not depend on the real <code>data/</code> being present unless they skip without it
+(<code>tests/test_offline.py</code> uses <code>pytest.mark.skipif(not paths.HF_DATA_DIR.is_dir(), ...)</code>).
+Run <code>python -m pytest -q</code> and <code>ruff check .</code>.</p>
+<h3 id="everything-else-to-update">Everything else to update<a class="headerlink" href="#everything-else-to-update" title="Permanent link">&para;</a></h3>
+<ul>
+<li><code>configs/datasets.yaml</code>: the registry entry (revision, license, url).</li>
+<li><code>configs/suites/*.yaml</code>: the suite(s) that run it; <code>configs/references/*.yaml</code> if you
+  compare with published numbers.</li>
+<li>Docs: <code>doc/user-guide/benchmark-coverage.html</code> / <code>suites.md</code>, and the catalog
+  (<code>python main.py catalog</code>) and parameters page (<code>python main.py params</code>) are regenerated.</li>
+<li>New Python dependencies: <code>requirements/base.txt</code>, the wheels in <code>wheels/common/</code> and
+  <code>wheels/SHA256SUMS.txt</code> (the offline machine cannot <code>pip install</code> from the internet).</li>
+<li>NLTK resources: into <code>data/nltk_data/</code>.</li>
+<li>Offline bundle: everything under <code>data/</code>, <code>tasks/</code> and <code>configs/</code> is included
+  automatically; check the size of large downloads (<code>allow_patterns</code> in A2).</li>
+</ul>
+<h2 id="f-common-pitfalls">F. Common pitfalls<a class="headerlink" href="#f-common-pitfalls" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Pitfall</th>
+<th>Symptom</th>
+<th>Fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Split named after the file (<code>SuperGPQA-all</code>, <code>ifeval_input_data</code>)</td>
+<td><code>missing: splits ['train'] not found; local splits: [...]</code></td>
+<td><code>SPLIT_RENAMES</code></td>
+</tr>
+<tr>
+<td><code>dev</code>/<code>val</code> vs <code>validation</code></td>
+<td>the loader keeps <code>dev</code> / <code>val</code> as written; a YAML expecting <code>validation</code> fails</td>
+<td>use the name the files have, or rename</td>
+</tr>
+<tr>
+<td>Config name is a prefix of another (<code>math</code> vs <code>math_algebra-test.csv</code>)</td>
+<td>the prefix rule matches both (name followed by <code>-</code>, <code>_</code> or <code>.</code>), merging configs</td>
+<td>sub-folders, or <code>OVERRIDES</code></td>
+</tr>
+<tr>
+<td>No <code>dataset_name</code> on a repo with config folders</td>
+<td>rule e merges every config's files into one split</td>
+<td>set <code>dataset_name</code></td>
+</tr>
+<tr>
+<td><code>.csv</code> export next to a <code>save_to_disk</code> folder</td>
+<td>lists stored as one string</td>
+<td>handled: arrow wins when <code>dataset_info.json</code> is present</td>
+</tr>
+<tr>
+<td>Columns with different types across subjects</td>
+<td><code>concatenate_datasets</code> raises on feature mismatch</td>
+<td><code>select_columns</code> the used ones, <code>cast(parts[0].features)</code></td>
+</tr>
+<tr>
+<td>Mixed extensions in one config</td>
+<td><code>mixed file types</code></td>
+<td><code>OVERRIDES</code> or <code>data_files</code></td>
+</tr>
+<tr>
+<td>Huge contexts (LongBench: up to ~16M characters)</td>
+<td>slow <code>process_docs</code>, memory</td>
+<td>truncate once in <code>process_docs</code>, drop the big column (<code>remove_columns</code>), <code>process_memo.memoized</code></td>
+</tr>
+<tr>
+<td>Images in palette / CMYK / 16-bit mode</td>
+<td>PNG encoding fails or colours are wrong</td>
+<td><code>rgb()</code> in <code>doc_to_image</code></td>
+</tr>
+<tr>
+<td>Expensive or non-batched <code>process_docs</code></td>
+<td>minutes per build, multiplied by the rebuilds</td>
+<td><code>memoized</code>, <code>map(..., input_columns=...)</code>, avoid Python loops over rows with images</td>
+</tr>
+<tr>
+<td>Non-determinism (set iteration, <code>random</code> without seed, file order)</td>
+<td>a different document order changes what subset indices mean</td>
+<td>sort files and rows, seed everything; <code>_subjects()</code> sorts the folder names</td>
+</tr>
+<tr>
+<td>Empty evaluation split after filtering</td>
+<td><code>IndexError</code> while lm-eval "tests one doc"</td>
+<td>check the filter</td>
+</tr>
+<tr>
+<td><code>until</code> stop strings on a thinking model</td>
+<td>answers cut inside the reasoning</td>
+<td><code>until: []</code></td>
+</tr>
+<tr>
+<td>Few-shot split missing</td>
+<td>lm-eval warns <code>num_fewshot &gt; 0 but fewshot_split is None</code> and falls back to train/validation</td>
+<td>download that split, set <code>fewshot_split</code></td>
+</tr>
+<tr>
+<td>Run-time downloads in task code</td>
+<td><code>OfflineModeIsEnabled</code> or a network error</td>
+<td>put the files in <code>data/raw/</code> and read them from there</td>
+</tr>
+</tbody>
+</table>
+<h2 id="related-pages">Related pages<a class="headerlink" href="#related-pages" title="Permanent link">&para;</a></h2>
+<ul>
+<li><a href="data-loading.html">Loading datasets and preparing the evaluation</a></li>
+<li><a href="prompts.html">Prompts</a>, <a href="scoring.html">Scoring</a>, <a href="lm-eval-harness.html">lm-eval harness</a></li>
+<li><a href="../extending/benchmarks.html">Add a benchmark</a>, <a href="../extending/qwen35-tasks.html">Case study: Qwen3.5 tasks</a></li>
+<li><a href="../../user-guide/datasets.html">Datasets (user guide)</a></li>
+</ul>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.sections", "navigation.indexes", "navigation.top", "search.highlight", "content.code.copy"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>

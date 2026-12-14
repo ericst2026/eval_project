@@ -1,0 +1,48 @@
+# evalkit with Docker Compose. Guide: doc/user-guide/docker.html
+#
+#   docker compose build                                   # once (offline, from wheels/)
+#   docker compose run --rm evalkit run --model mock --suite examples --start-mock --limit 3
+#   docker compose run --rm evalkit run --model qwen3.5-4b-thinking --suite qwen35_card_sized
+#   docker compose run --rm evalkit report run <job id>
+#
+# Everything after `evalkit` is the normal `python main.py ...` command line.
+# Settings (time zone, user id) come from the .env file next to this one.
+#
+# The `hf` variant (torch inside, for models run in the container with backend: hf):
+#   docker compose --profile hf build evalkit-hf           # after the base image is built
+#   docker compose run --rm evalkit-hf run --model qwen2.5-0.5b --suite smoke --limit 5
+
+x-evalkit: &evalkit
+  # Run as your own user, so files in outputs/ stay yours (Linux; .env sets EVALKIT_UID/GID).
+  user: "${EVALKIT_UID:-1000}:${EVALKIT_GID:-1000}"
+  volumes:
+    - ./data:/app/data:ro            # datasets, tokenizers, models: read-only
+    - ./outputs:/app/outputs         # jobs, reports, scratch (outputs/.tmp): written
+    - ./configs:/app/configs:ro      # edit model profiles / suites without rebuilding
+    - ./tasks:/app/tasks:ro          # edit task YAMLs without rebuilding
+  environment:
+    TZ: ${TZ:-UTC}                   # job ids and timestamps in local time (set in .env)
+    # API keys for model profiles with `api_key_env: <NAME>`: add `- <NAME>` style entries
+    # (NAME: ${NAME}); the value is read from the host environment, never written to a file.
+  # The default bridge network reaches a vLLM server on the LAN (the profiles' base_urls).
+  # A vLLM server on THIS host: use http://host.docker.internal:8000/v1 in the profile;
+  # Linux hosts also need the extra_hosts line below.
+  # extra_hosts:
+  #   - "host.docker.internal:host-gateway"
+  stop_grace_period: 30s
+
+services:
+  evalkit:
+    <<: *evalkit
+    image: evalkit:0.1.0
+    build:
+      context: .
+      dockerfile: Dockerfile
+
+  evalkit-hf:
+    <<: *evalkit
+    image: evalkit:0.1.0-hf
+    build:
+      context: .
+      dockerfile: Dockerfile.hf
+    profiles: [hf]                   # only built/run when asked for (needs the base image first)

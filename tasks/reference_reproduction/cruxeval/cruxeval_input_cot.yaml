@@ -1,0 +1,33 @@
+# CRUX-I (CRUXEval input prediction) as the official CRUXEval harness
+# (github.com/facebookresearch/cruxeval: prompts.make_cot_input_prompt,
+# tasks/input_prediction.postprocess_generation, utils_general.evaluate_score).
+# The model gets f and an output and must give ANY input with f(input) == output.
+# Chain of thought with the prompt's one worked example; one greedy answer per problem (pass@1).
+# Correct when `<code>` + `assert <given output> == f(<predicted input>)` runs without error.
+# The Qwen3 report gives no CRUX-I value for base models: evalkit score only.
+task: evalkit_cruxeval_input_cot
+dataset_path: cruxeval-org/cruxeval
+unsafe_code: true
+output_type: generate_until
+test_split: test
+doc_to_text: !function utils.cot_input_prompt
+doc_to_target: ""
+target_delimiter: ""
+metric_list:
+  - metric: !function utils.pass_at_1
+    aggregation: mean
+    higher_is_better: true
+filter_list:
+  - name: create_test
+    filter:
+      - function: custom
+        filter_fn: !function utils.build_input_programs
+generation_kwargs:
+  until:
+    - "[/ANSWER]"
+  max_gen_toks: 2048
+  do_sample: false
+  temperature: 0
+num_fewshot: 0
+metadata:
+  version: 1.0

@@ -1,0 +1,13 @@
+# Code generation scored with the UNBIASED pass@k estimator (Chen et al. 2021):
+# n = 64 sampled answers per problem, temperature 0.2, top_p 0.95 (the Codex /
+# lm-eval humaneval_64 protocol). pass@1 here = expected fraction of correct
+# samples; pass@k (k = 2..64) = chance that at least one of k samples passes.
+# Greedy pass@1 (one deterministic answer) is in the `code` suite instead.
+# 64x the generations of `code`: about 42,000 answers for both tasks.
+name: code_sampled
+description: HumanEval and MBPP (instruct format), 64 samples per problem, unbiased pass@k
+priority: 2
+tasks:
+  # protocol stated explicitly (equals the task YAMLs) so any model is run the same way
+  - {name: humaneval_64_instruct, num_fewshot: 0, gen_kwargs: {temperature: 0.2, top_p: 0.95, top_k: -1, min_p: 0.0}}
+  - {name: mbpp_instruct_64, num_fewshot: 3, gen_kwargs: {temperature: 0.2, top_p: 0.95, top_k: -1, min_p: 0.0}}

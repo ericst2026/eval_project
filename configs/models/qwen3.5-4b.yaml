@@ -1,0 +1,45 @@
+# Qwen3.5-4B served by vLLM at 192.168.170.108:8000 (served name: qwen3.5-4b,
+# vLLM max_model_len 262144, prompt logprobs enabled -> all task types work).
+# Tokenizer: looked up automatically from served_model_name
+#   -> data/tokenizers/Qwen/Qwen3.5-4B
+name: qwen3.5-4b
+description: Qwen3.5-4B on vLLM (192.168.170.108), NON-thinking mode, greedy
+backend: vllm
+endpoint: completions            # LL + PPL + GEN + EXEC
+served_model_name: qwen3.5-4b
+base_urls:
+  - http://192.168.170.108:8000/v1
+max_concurrent_per_replica: 16   # lower it if the server runs out of memory or times out
+timeout_s: 900                   # long-context tasks (RULER up to 32k tokens) are slow
+retry: {max_retries: 3}
+max_length: 65536                # evaluation window (server allows 262144). Must exceed the largest
+                                 # task output limit: AIME asks for 32768 new tokens.
+                                 # RULER lengths (4k-32k by default) are capped at this.
+max_gen_toks: 2048               # only for generation tasks that set no limit of their own
+# Decoding for every generation task. These keys OVERRIDE the task YAMLs; stop
+# sequences and per-task token limits stay the task's own. All sampling knobs are
+# sent explicitly so results never depend on how the vLLM server was started
+# (--generation-config / --override-generation-config defaults).
+# Greedy decoding: with temperature 0, top_p/top_k/min_p have no effect.
+gen_kwargs:
+  temperature: 0.0
+  top_p: 1.0
+  top_k: -1                      # vLLM: -1 = no top-k limit
+  min_p: 0.0
+  repetition_penalty: 1.0        # 1.0 = off
+  presence_penalty: 0.0
+  frequency_penalty: 0.0
+# Model-specific rules per task (glob on task or suite entry). None: every task uses
+# the benchmark protocol (its YAML + suite), so scores compare with other models.
+# Put tuned settings in a SEPARATE profile, e.g.
+#   task_gen_kwargs: {"aime*": {temperature: 0.6, top_p: 0.95}}
+task_gen_kwargs: {}
+apply_chat_template: true        # post-trained model: prompts rendered with its chat template
+# NON-THINKING mode. Qwen3.5's template opens a thinking block unless told otherwise;
+# `thinking: false` sets enable_thinking false wherever the template is rendered (here
+# for completions, by vLLM for chat requests), and every job checks at start that the
+# rendered prompt really has no open <think> (evalkit.thinking). Thinking mode:
+# configs/models/qwen3.5-4b-thinking.yaml.
+thinking: false
+system_instruction: null
+api_key_env: null

@@ -1,0 +1,24 @@
+# Vision-language, Qwen3.5 card (tasks/vision/utils.py): MMMU-Pro, vision setting (1,730): the question and its 10 options are only in the image.
+# Qwen3.5-4B card: 66.3 (mean of standard + vision)
+task: evalkit_vl_mmmu_pro_vision
+dataset_path: MMMU/MMMU_Pro
+custom_dataset: !function utils.load_mmmu_pro_vision
+test_split: test
+output_type: generate_until
+doc_to_image: !function utils.image_of
+doc_to_text: !function utils.mmmu_pro_vision_doc_to_text
+doc_to_target: answer
+process_results: !function utils.mmmu_pro_process_results
+metric_list:
+  - metric: acc
+    aggregation: mean
+    higher_is_better: true
+  - metric: answer_found
+    aggregation: mean
+    higher_is_better: true
+generation_kwargs:
+  until: []
+  do_sample: false
+num_fewshot: 0
+metadata:
+  version: 1.0

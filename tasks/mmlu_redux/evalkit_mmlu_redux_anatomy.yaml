@@ -1,0 +1,7 @@
+include: _template_yaml
+task: evalkit_mmlu_redux_anatomy
+dataset_name: anatomy
+description: "The following are multiple choice questions (with answers) about anatomy.\n\n"
+fewshot_config:
+  sampler: first_n
+  samples: !function utils.dev_anatomy

@@ -1,0 +1,4105 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Offline LLM evaluation platform built on lm-evaluation-harness">
+      
+      
+      
+      
+        <link rel="prev" href="../index.html">
+      
+      
+        <link rel="next" href="quickstart.html">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.1">
+    
+    
+      
+        <title>Running in Docker - evalkit - offline LLM evaluation</title>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+        <script src="../assets/vendor/iframe-worker-shim.js"></script>
+      
+    
+    
+      
+    
+    
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#installation-offline" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../index.html" title="evalkit - offline LLM evaluation" class="md-header__button md-logo" aria-label="evalkit - offline LLM evaluation" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            evalkit - offline LLM evaluation
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Installation (offline)
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../index.html" title="evalkit - offline LLM evaluation" class="md-nav__button md-logo" aria-label="evalkit - offline LLM evaluation" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    evalkit - offline LLM evaluation
+  </label>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../index.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    User guide
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    User guide
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="installation.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Installation (offline)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Running in Docker
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="docker.html" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Running in Docker
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#quick-start" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Quick start
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#what-the-project-contains-for-docker" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What the project contains for Docker
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#requirements" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Requirements
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#how-the-image-is-built" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        How the image is built
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#building-the-images" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Building the images
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Building the images">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#before-you-build" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Before you build
+      
+    </span>
+  </a>
+  
+</li>        
+          <li class="md-nav__item">
+  <a href="#build-commands" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Build commands
+      
+    </span>
+  </a>
+  
+</li>        
+          <li class="md-nav__item">
+  <a href="#the-dockerfile-step-by-step" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The Dockerfile, step by step
+      
+    </span>
+  </a>
+  
+</li>        
+          <li class="md-nav__item">
+  <a href="#the-hf-variant-dockerfilehf" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The hf variant: Dockerfile.hf
+      
+    </span>
+  </a>
+  
+</li>        
+          <li class="md-nav__item">
+  <a href="#what-is-sent-to-docker-dockerignore" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What is sent to Docker: .dockerignore
+      
+    </span>
+  </a>
+  
+</li>        
+          <li class="md-nav__item">
+  <a href="#compose-settings-composeyaml-and-env" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Compose settings: compose.yaml and .env
+      
+    </span>
+  </a>
+  
+</li>        
+          <li class="md-nav__item">
+  <a href="#what-triggers-a-rebuild" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What triggers a rebuild
+      
+    </span>
+  </a>
+  
+</li>        
+          <li class="md-nav__item">
+  <a href="#checking-a-build" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Checking a build
+      
+    </span>
+  </a>
+  
+</li>        
+          <li class="md-nav__item">
+  <a href="#customising-the-image" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Customising the image
+      
+    </span>
+  </a>
+  
+</li>        
+          <li class="md-nav__item">
+  <a href="#the-code-sandbox-image" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The code-sandbox image
+      
+    </span>
+  </a>
+  
+</li>        
+          <li class="md-nav__item">
+  <a href="#build-troubleshooting" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Build troubleshooting
+      
+    </span>
+  </a>
+  
+</li>        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#run" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Run
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Run">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#commands" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Commands
+      
+    </span>
+  </a>
+  
+</li>        
+          <li class="md-nav__item">
+  <a href="#long-evaluations-in-the-background" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Long evaluations in the background
+      
+    </span>
+  </a>
+  
+</li>        
+          <li class="md-nav__item">
+  <a href="#time-zone-and-file-ownership" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Time zone and file ownership
+      
+    </span>
+  </a>
+  
+</li>        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#mounts-and-configuration" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Mounts and configuration
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#connecting-to-the-model-server" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Connecting to the model server
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#code-execution-inside-the-container" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Code execution inside the container
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-hf-variant-torch" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The hf variant (torch)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#offline-machines" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Offline machines
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#troubleshooting" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Troubleshooting
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#what-was-tested" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Test results (2026-12-01)
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Test results (2026-12-01)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#test-environment" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Test environment
+      
+    </span>
+  </a>
+  
+</li>        
+          <li class="md-nav__item">
+  <a href="#build-tests" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Build tests
+      
+    </span>
+  </a>
+  
+</li>        
+          <li class="md-nav__item">
+  <a href="#run-tests" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Run tests (evalkit:0.1.0 and evalkit:0.1.0-hf)
+      
+    </span>
+  </a>
+  
+</li>        
+          <li class="md-nav__item">
+  <a href="#code-sandbox-tests" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Code-sandbox image tests (backend: docker)
+      
+    </span>
+  </a>
+  
+</li>        
+          <li class="md-nav__item">
+  <a href="#transfer-tests" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Transfer tests (save and load)
+      
+    </span>
+  </a>
+  
+</li>        
+          <li class="md-nav__item">
+  <a href="#problems-found-and-fixed" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Problems found and fixed
+      
+    </span>
+  </a>
+  
+</li>        
+          <li class="md-nav__item">
+  <a href="#not-tested-yet" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Not tested yet
+      
+    </span>
+  </a>
+  
+</li>        
+          <li class="md-nav__item">
+  <a href="#docker-desktop-stability-during-the-tests" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Docker Desktop stability during the tests
+      
+    </span>
+  </a>
+  
+</li>        
+          <li class="md-nav__item">
+  <a href="#rerunning-the-tests" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Rerunning the tests
+      
+    </span>
+  </a>
+  
+</li>        
+      </ul>
+    </nav>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+  
+</li>
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="docker.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Running in Docker
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+      
+        <li class="md-nav__item">
+  <a href="#where-things-are-written" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Where things are written
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="quickstart.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Quickstart
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="your-own-model.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Evaluate your own model
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="concepts.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Concepts
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="model-profiles.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Model profiles
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="generation-parameters.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Models and generation parameters
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="reproducing-published-scores.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reproducing published scores
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="backends.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Backends
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="suites.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Suites and benchmarks
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="benchmark-coverage.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Benchmark coverage
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="vision-language.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Vision-language evaluation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="running.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Running evaluations
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="partial-evaluation.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Partial evaluation and resume
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="results.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Results and storage
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="statistics.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Statistics
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="reports.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reports
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="code-execution.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Code execution
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="mt-bench.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    MT-Bench and judges
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="simpleqa.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    SimpleQA
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="datasets.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Datasets
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="troubleshooting.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Troubleshooting
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reference
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Reference
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reference/cli.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Commands
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../catalog/BENCHMARK_CATALOG.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Benchmark catalog
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../catalog/GENERATION_PARAMETERS.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Generation parameters per task
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../catalog/GENERATION_PARAMETERS_code_sampled.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Generation parameters (code_sampled)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../catalog/OFFLINE_AUDIT.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Offline audit
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Development
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Development
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_1" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../development/guide/index.html" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Developer handbook
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_4_1" id="__nav_4_1_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_1_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4_1">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Developer handbook
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../development/guide/configuration.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Configuration
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../development/guide/data-loading.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Loading datasets
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../development/guide/prompts.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Prompt construction
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../development/guide/model-invocation.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Model invocation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../development/guide/scoring.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Scoring against ground truth
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../development/guide/results-storage.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Result storage
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../development/guide/troubleshooting.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Troubleshooting evaluations
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../development/guide/lm-eval-harness.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Inside lm-evaluation-harness
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../development/guide/new-model.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    How to add a model
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../development/guide/new-dataset.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    How to add a dataset
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../development/guide/benchmark-types.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Building benchmarks by type
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../development/architecture.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Architecture
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../development/conventions.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Code conventions
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../development/testing.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Testing
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_5" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../development/extending/index.html" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Extending evalkit
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_4_5" id="__nav_4_5_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Extending evalkit
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../development/extending/benchmarks.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Add a benchmark
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../development/extending/qwen35-tasks.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Case study: Qwen3.5 card tasks
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../development/extending/backends.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Add a model backend
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../development/extending/storage.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Add a storage backend
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../development/extending/metrics.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Add a metric
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../development/extending/dataset-formats.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Add a dataset format
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../development/extending/custom-evaluations.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Judges and custom evaluations
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../development/LM_EVAL_CHANGES.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Changes to lm-eval
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../development/upgrading-lm-eval.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Upgrading lm-eval
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../development/offline-bundle.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Offline bundle
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../development/REQUIREMENTS.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Requirements
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../development/PROGRESS.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Project status
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#quick-start" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Quick start
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#what-the-project-contains-for-docker" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What the project contains for Docker
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#requirements" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Requirements
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#how-the-image-is-built" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        How the image is built
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#building-the-images" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Building the images
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Building the images">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#before-you-build" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Before you build
+      
+    </span>
+  </a>
+  
+</li>        
+          <li class="md-nav__item">
+  <a href="#build-commands" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Build commands
+      
+    </span>
+  </a>
+  
+</li>        
+          <li class="md-nav__item">
+  <a href="#the-dockerfile-step-by-step" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The Dockerfile, step by step
+      
+    </span>
+  </a>
+  
+</li>        
+          <li class="md-nav__item">
+  <a href="#the-hf-variant-dockerfilehf" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The hf variant: Dockerfile.hf
+      
+    </span>
+  </a>
+  
+</li>        
+          <li class="md-nav__item">
+  <a href="#what-is-sent-to-docker-dockerignore" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What is sent to Docker: .dockerignore
+      
+    </span>
+  </a>
+  
+</li>        
+          <li class="md-nav__item">
+  <a href="#compose-settings-composeyaml-and-env" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Compose settings: compose.yaml and .env
+      
+    </span>
+  </a>
+  
+</li>        
+          <li class="md-nav__item">
+  <a href="#what-triggers-a-rebuild" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What triggers a rebuild
+      
+    </span>
+  </a>
+  
+</li>        
+          <li class="md-nav__item">
+  <a href="#checking-a-build" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Checking a build
+      
+    </span>
+  </a>
+  
+</li>        
+          <li class="md-nav__item">
+  <a href="#customising-the-image" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Customising the image
+      
+    </span>
+  </a>
+  
+</li>        
+          <li class="md-nav__item">
+  <a href="#the-code-sandbox-image" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The code-sandbox image
+      
+    </span>
+  </a>
+  
+</li>        
+          <li class="md-nav__item">
+  <a href="#build-troubleshooting" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Build troubleshooting
+      
+    </span>
+  </a>
+  
+</li>        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#run" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Run
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Run">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#commands" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Commands
+      
+    </span>
+  </a>
+  
+</li>        
+          <li class="md-nav__item">
+  <a href="#long-evaluations-in-the-background" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Long evaluations in the background
+      
+    </span>
+  </a>
+  
+</li>        
+          <li class="md-nav__item">
+  <a href="#time-zone-and-file-ownership" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Time zone and file ownership
+      
+    </span>
+  </a>
+  
+</li>        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#mounts-and-configuration" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Mounts and configuration
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#connecting-to-the-model-server" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Connecting to the model server
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#code-execution-inside-the-container" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Code execution inside the container
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-hf-variant-torch" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The hf variant (torch)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#offline-machines" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Offline machines
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#troubleshooting" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Troubleshooting
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#what-was-tested" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Test results (2026-12-01)
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Test results (2026-12-01)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#test-environment" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Test environment
+      
+    </span>
+  </a>
+  
+</li>        
+          <li class="md-nav__item">
+  <a href="#build-tests" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Build tests
+      
+    </span>
+  </a>
+  
+</li>        
+          <li class="md-nav__item">
+  <a href="#run-tests" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Run tests (evalkit:0.1.0 and evalkit:0.1.0-hf)
+      
+    </span>
+  </a>
+  
+</li>        
+          <li class="md-nav__item">
+  <a href="#code-sandbox-tests" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Code-sandbox image tests (backend: docker)
+      
+    </span>
+  </a>
+  
+</li>        
+          <li class="md-nav__item">
+  <a href="#transfer-tests" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Transfer tests (save and load)
+      
+    </span>
+  </a>
+  
+</li>        
+          <li class="md-nav__item">
+  <a href="#problems-found-and-fixed" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Problems found and fixed
+      
+    </span>
+  </a>
+  
+</li>        
+          <li class="md-nav__item">
+  <a href="#not-tested-yet" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Not tested yet
+      
+    </span>
+  </a>
+  
+</li>        
+          <li class="md-nav__item">
+  <a href="#docker-desktop-stability-during-the-tests" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Docker Desktop stability during the tests
+      
+    </span>
+  </a>
+  
+</li>        
+          <li class="md-nav__item">
+  <a href="#rerunning-the-tests" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Rerunning the tests
+      
+    </span>
+  </a>
+  
+</li>        
+      </ul>
+    </nav>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#where-things-are-written" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Where things are written
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+
+<h1 id="running-evalkit-in-docker">Running evalkit in Docker<a class="headerlink" href="#running-evalkit-in-docker" title="Permanent link">&para;</a></h1>
+<p>evalkit can run entirely inside a Docker container: the same commands, the same results, no Python installation on the host.
+The project ships everything for it, and the images are built <strong>offline</strong> from the bundle's Linux wheels.</p>
+<p>Use Docker when you want evalkit on a Linux server (or any machine with Docker) without touching its Python, when several
+people should run exactly the same environment, or to keep evaluations separate from other work on the machine.</p>
+<p>The images run Linux (Python 3.12 on Debian). On Windows, Docker Desktop runs them in its Linux VM.</p>
+<h2 id="quick-start">Quick start<a class="headerlink" href="#quick-start" title="Permanent link">&para;</a></h2>
+<p>From the project folder (Windows PowerShell or a Linux shell):</p>
+<div class="highlight"><pre><span></span><code>docker compose build                                                        # once: offline, ~2 minutes
+docker compose run --rm evalkit sandbox check                               # the code sandbox works
+docker compose run --rm evalkit run --model mock --suite examples --start-mock --limit 3
+docker compose run --rm evalkit run --model qwen3.5-4b-thinking --suite qwen35_card_sized --limit 20
+docker compose run --rm evalkit report run &lt;job id&gt;
+</code></pre></div>
+<p>Everything after <code>docker compose run --rm evalkit</code> is the normal <code>python main.py ...</code> command line, so every page of this
+documentation applies: replace <code>python main.py</code> with <code>docker compose run --rm evalkit</code>. Results appear in the project's
+<code>outputs/</code> folder on the host, as if evalkit ran there.</p>
+<h2 id="what-the-project-contains-for-docker">What the project contains for Docker<a class="headerlink" href="#what-the-project-contains-for-docker" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Dockerfile</code></td>
+<td>the image <code>evalkit:0.1.0</code>: Python 3.12, all dependencies, lm-eval and evalkit, configs, tasks, tests, documentation</td>
+</tr>
+<tr>
+<td><code>Dockerfile.hf</code></td>
+<td>the variant <code>evalkit:0.1.0-hf</code>: the same plus torch (CPU), for models run inside the container (<code>backend: hf</code>)</td>
+</tr>
+<tr>
+<td><code>.dockerignore</code></td>
+<td>keeps <code>data/</code>, <code>outputs/</code> and the Windows wheels out of the build</td>
+</tr>
+<tr>
+<td><code>compose.yaml</code></td>
+<td>the services <code>evalkit</code> and <code>evalkit-hf</code>: mounts, user, time zone, network notes</td>
+</tr>
+<tr>
+<td><code>.env</code></td>
+<td>settings read by Compose: time zone (<code>TZ</code>), user and group ids (<code>EVALKIT_UID</code>, <code>EVALKIT_GID</code>). No secrets</td>
+</tr>
+<tr>
+<td><code>scripts/docker/build.ps1</code>, <code>build.sh</code></td>
+<td>build the images and run the sandbox self-test</td>
+</tr>
+<tr>
+<td><code>scripts/docker/evalkit-docker.ps1</code>, <code>evalkit-docker.sh</code></td>
+<td>short form of <code>docker compose run --rm evalkit ...</code> (Linux: runs as your user)</td>
+</tr>
+<tr>
+<td><code>scripts/docker/save-images.ps1</code>, <code>save-images.sh</code></td>
+<td>save the images into one file (with checksum) for an offline machine</td>
+</tr>
+<tr>
+<td><code>scripts/docker/load-images.ps1</code>, <code>load-images.sh</code></td>
+<td>load that file on the offline machine and run the self-test</td>
+</tr>
+<tr>
+<td><code>wheels/torch/</code></td>
+<td>torch 2.10.0 (CPU, Linux) and its dependencies, only for <code>Dockerfile.hf</code></td>
+</tr>
+<tr>
+<td><code>src/evalkit/sandbox/container/Dockerfile</code></td>
+<td>the code-sandbox image <code>evalkit-sandbox:1</code>, only for <code>backend: docker</code> in <code>configs/sandbox.yaml</code> when evalkit is installed directly on a machine (see <a href="#the-code-sandbox-image">The code-sandbox image</a>)</td>
+</tr>
+</tbody>
+</table>
+<p>All of these are part of the offline bundle (<code>src/evalkit/bundle/contents.py</code>). The images themselves are a separate file
+(see <a href="#offline-machines">Offline machines</a>).</p>
+<h2 id="requirements">Requirements<a class="headerlink" href="#requirements" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>Docker</strong> 23 or newer with the Compose plugin (<code>docker compose version</code>). On Windows: Docker Desktop with the WSL 2 engine.
+  On Ubuntu: <code>docker.io</code> and <code>docker-compose-v2</code> (or Docker CE), and your user in the <code>docker</code> group.</li>
+<li><strong>The base image <code>python:3.12-slim</code></strong> on the machine (<code>docker images python</code>). It is the only input that does not come from
+  the project. On an offline machine, load it from a <code>docker save</code> file (the save scripts include it).</li>
+<li><strong>Disk:</strong> about 2.2 GB for <code>evalkit:0.1.0</code>, 3.2 GB for <code>evalkit:0.1.0-hf</code>, plus the data (<code>data/</code>, 6+ GB, not copied into
+  the images). Docker Desktop stores images in its own disk image; check where it is (Settings → Resources → Advanced) and that
+  the drive has room. On this machine it is on <code>D:\docker_wsl</code>.</li>
+<li><strong>Network:</strong> only to reach the model server. Building and running need no internet.</li>
+</ul>
+<h2 id="how-the-image-is-built">How the image is built<a class="headerlink" href="#how-the-image-is-built" title="Permanent link">&para;</a></h2>
+<p>The <code>Dockerfile</code> builds in four steps, ordered so that the slow ones are cached:</p>
+<ol>
+<li><strong>Dependencies.</strong> <code>requirements/</code> is copied and installed with <code>pip --no-index</code> from <code>wheels/manylinux_x86_64</code> and
+   <code>wheels/common</code>. The wheel folders are <strong>bind-mounted for this step only</strong> (<code>RUN --mount=type=bind</code>), so the ~330 MB of
+   wheels never end up in the image. This layer is rebuilt only when the requirements or those wheels change.</li>
+<li><strong>lm-eval and evalkit</strong>, installed <strong>editable</strong> (<code>pip install -e</code>), exactly like a normal installation. This matters:
+   evalkit finds its project folder (<code>configs/</code>, <code>tasks/</code>, <code>data/</code>, <code>outputs/</code>) from the location of its source files
+   (<code>PROJECT_ROOT</code> in <code>src/evalkit/paths.py</code>), so the code must stay in <code>/app/src</code>.</li>
+<li><strong>Configuration, tasks, tests and documentation</strong> are copied in, so the image also works without any mounts.</li>
+<li><strong>An unprivileged user</strong> <code>evalkit</code> (uid 1000) runs everything; <code>ENTRYPOINT ["python", "main.py"]</code>, default command <code>--help</code>.</li>
+</ol>
+<p>Inside the container the project lives in <code>/app</code>:</p>
+<div class="highlight"><pre><span></span><code>/app/main.py, src/, lm-evaluation-harness/   code (in the image)
+/app/configs/, tasks/                        in the image; compose.yaml mounts the host's copies over them (read-only)
+/app/data/                                   mounted from the host, read-only
+/app/outputs/                                mounted from the host, writable: jobs, reports, scratch (outputs/.tmp)
+</code></pre></div>
+<p>Nothing is downloaded at run time: evalkit sets the Hugging Face libraries to offline mode as always
+(<code>evalkit.paths.apply_offline_env()</code>).</p>
+<h2 id="building-the-images">Building the images<a class="headerlink" href="#building-the-images" title="Permanent link">&para;</a></h2>
+<p>This chapter covers everything about building: what to check first, the commands, every build file line by line, what makes
+Docker rebuild, how to check the result, how to change the image, and what to do when a build fails.</p>
+<h3 id="before-you-build">Before you build<a class="headerlink" href="#before-you-build" title="Permanent link">&para;</a></h3>
+<p>Go through this list once per machine:</p>
+<ol>
+<li><strong>Docker answers:</strong> <code>docker version</code> prints a <em>Server</em> section. If it says <code>failed to connect to the docker API</code>, start Docker
+   Desktop (Windows) or <code>sudo systemctl start docker</code> (Linux).</li>
+<li><strong>Docker can start containers:</strong> <code>docker run --rm python:3.12-slim python -c "print('ok')"</code> prints <code>ok</code> within a few seconds.
+   Builds can still succeed while Docker cannot start containers (seen on 2026-12-01 after Docker Desktop crashed). Then
+   every <code>docker compose run</code> hangs; restart Docker Desktop.</li>
+<li><strong>The base image is there:</strong> <code>docker images python:3.12-slim</code> lists it. Online: <code>docker pull python:3.12-slim</code>. Offline:
+   load it with <code>scripts/docker/load-images.*</code>, or from any <code>docker save</code> file.</li>
+<li><strong>The wheel folders are there:</strong> <code>wheels/manylinux_x86_64/</code> (172 wheels), <code>wheels/common/</code> (9) and, for the hf variant,
+   <code>wheels/torch/</code> (10). They come with the offline bundle.</li>
+<li><strong>BuildKit is on:</strong> it is the default builder since Docker 23 (<code>docker buildx version</code> answers). The Dockerfiles use
+   <code>RUN --mount</code>, which the old builder rejects with <em>"the --mount option requires BuildKit"</em>.</li>
+<li><strong>Disk space where Docker keeps its data:</strong> a first build needs about 6 GB free (2.2 GB base image, 3.2 GB hf image sharing
+   most layers, plus build cache). Docker Desktop keeps images in its own disk image (Settings → Resources → Advanced → Disk
+   image location; on this machine <code>D:\docker_wsl</code>), but its logs and settings stay on <code>C:</code>. <strong>Keep a few GB free on <code>C:</code> too</strong>:
+   with <code>C:</code> full, Docker Desktop crashed twice on 2026-12-01.</li>
+</ol>
+<h3 id="build-commands">Build commands<a class="headerlink" href="#build-commands" title="Permanent link">&para;</a></h3>
+<p>Three equivalent ways, from the project folder:</p>
+<table>
+<thead>
+<tr>
+<th>What</th>
+<th>Windows (PowerShell)</th>
+<th>Linux</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>helper script: build + sandbox self-test</td>
+<td><code>powershell -File scripts\docker\build.ps1</code></td>
+<td><code>scripts/docker/build.sh</code></td>
+</tr>
+<tr>
+<td>the same, with the hf variant</td>
+<td><code>powershell -File scripts\docker\build.ps1 -Hf</code></td>
+<td><code>scripts/docker/build.sh --hf</code></td>
+</tr>
+<tr>
+<td>Compose</td>
+<td><code>docker compose build evalkit</code></td>
+<td>same</td>
+</tr>
+<tr>
+<td>Compose, hf variant</td>
+<td><code>docker compose --profile hf build evalkit-hf</code></td>
+<td>same</td>
+</tr>
+<tr>
+<td>plain Docker</td>
+<td><code>docker build -t evalkit:0.1.0 .</code></td>
+<td>same</td>
+</tr>
+<tr>
+<td>plain Docker, hf variant</td>
+<td><code>docker build -f Dockerfile.hf -t evalkit:0.1.0-hf .</code></td>
+<td>same</td>
+</tr>
+</tbody>
+</table>
+<p>Always build <code>evalkit:0.1.0</code> first: the hf variant starts from it (<code>FROM evalkit:0.1.0</code>).</p>
+<p>Useful options:</p>
+<ul>
+<li><code>--no-cache</code>: rebuild every step (after replacing wheels with the same file names, for example).</li>
+<li><code>--progress=plain</code>: the full log of every step, useful when a step fails.</li>
+<li><code>--build-arg PYTHON_IMAGE=&lt;image&gt;</code>: another base image (see <a href="#customising-the-image">Customising the image</a>).</li>
+<li><code>--build-arg BASE_IMAGE=&lt;image&gt;</code> (hf variant only): the image to add torch to.</li>
+</ul>
+<p>A successful build ends with <code>naming to docker.io/library/evalkit:0.1.0</code> (plain Docker) or <code>Image evalkit:0.1.0 Built</code>
+(Compose). Measured on this machine: about 1.5 minutes for the base image and 45 seconds for the hf variant when nothing is
+cached; seconds when only code changed.</p>
+<h3 id="the-dockerfile-step-by-step">The Dockerfile, step by step<a class="headerlink" href="#the-dockerfile-step-by-step" title="Permanent link">&para;</a></h3>
+<p>The complete file (<code>Dockerfile</code> in the project folder):</p>
+<div class="highlight"><pre><span></span><code><span class="c"># evalkit in a container (Linux, Python 3.12). Guide: doc/user-guide/docker.html</span>
+<span class="c">#</span>
+<span class="c">#   docker build -t evalkit:0.1.0 .</span>
+<span class="c">#   docker compose run --rm evalkit run --model mock --suite examples --start-mock --limit 3</span>
+<span class="c">#</span>
+<span class="c"># Fully offline: Python packages come from the bundle's Linux wheels (wheels/manylinux_x86_64 +</span>
+<span class="c"># wheels/common), never from the internet. The only other input is the base image, which must</span>
+<span class="c"># already be on the machine (docker load it from a `docker save` on an offline machine).</span>
+<span class="c">#</span>
+<span class="c"># Not in the image: data/ (6+ GB) and outputs/. Both are mounted at run time (compose.yaml), so</span>
+<span class="c"># the same image serves any dataset set, and results land on the host.</span>
+<span class="c"># Not installed: torch (only lm-eval's in-process `hf` backend needs it; see the guide).</span>
+
+<span class="c"># No "# syntax=" line on purpose: it would make Docker download a frontend image (not offline).</span>
+<span class="k">ARG</span><span class="w"> </span><span class="nv">PYTHON_IMAGE</span><span class="o">=</span>python:3.12-slim
+<span class="k">FROM</span><span class="w"> </span><span class="s">${PYTHON_IMAGE}</span>
+
+<span class="k">ENV</span><span class="w"> </span><span class="nv">PYTHONUNBUFFERED</span><span class="o">=</span><span class="m">1</span><span class="w"> </span><span class="se">\</span>
+<span class="w">    </span><span class="nv">PYTHONDONTWRITEBYTECODE</span><span class="o">=</span><span class="m">1</span><span class="w"> </span><span class="se">\</span>
+<span class="w">    </span><span class="nv">PIP_DISABLE_PIP_VERSION_CHECK</span><span class="o">=</span><span class="m">1</span><span class="w"> </span><span class="se">\</span>
+<span class="w">    </span><span class="nv">PIP_NO_CACHE_DIR</span><span class="o">=</span><span class="m">1</span><span class="w"> </span><span class="se">\</span>
+<span class="w">    </span><span class="nv">HOME</span><span class="o">=</span>/tmp
+
+<span class="k">WORKDIR</span><span class="w"> </span><span class="s">/app</span>
+
+<span class="c"># 1. Dependencies, offline. The wheels are bind-mounted for this step only, so they do not end</span>
+<span class="c">#    up in the image (needs BuildKit, the default builder since Docker 23). Only the two folders</span>
+<span class="c">#    this step reads are mounted: a change elsewhere in wheels/ (e.g. wheels/torch/) does not</span>
+<span class="c">#    invalidate this slow layer.</span>
+<span class="k">COPY</span><span class="w"> </span>requirements/<span class="w"> </span>requirements/
+<span class="k">RUN</span><span class="w"> </span>--mount<span class="o">=</span><span class="nv">type</span><span class="o">=</span>bind,source<span class="o">=</span>wheels/manylinux_x86_64,target<span class="o">=</span>/wheels/manylinux_x86_64<span class="w"> </span><span class="se">\</span>
+<span class="w">    </span>--mount<span class="o">=</span><span class="nv">type</span><span class="o">=</span>bind,source<span class="o">=</span>wheels/common,target<span class="o">=</span>/wheels/common<span class="w"> </span><span class="se">\</span>
+<span class="w">    </span>python<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span>--no-index<span class="w"> </span>--find-links<span class="w"> </span>/wheels/manylinux_x86_64<span class="w"> </span>--find-links<span class="w"> </span>/wheels/common<span class="w"> </span><span class="se">\</span>
+<span class="w">        </span>-r<span class="w"> </span>requirements/base.txt
+
+<span class="c"># 2. lm-eval and evalkit, installed editable like on a normal installation: evalkit finds its</span>
+<span class="c">#    project folder (configs/, tasks/, data/, outputs/) from the location of its source files.</span>
+<span class="k">COPY</span><span class="w"> </span>lm-evaluation-harness/<span class="w"> </span>lm-evaluation-harness/
+<span class="k">COPY</span><span class="w"> </span>pyproject.toml<span class="w"> </span>main.py<span class="w"> </span>./
+<span class="k">COPY</span><span class="w"> </span>src/<span class="w"> </span>src/
+<span class="k">RUN</span><span class="w"> </span>python<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span>--no-index<span class="w"> </span>--no-build-isolation<span class="w"> </span>--no-deps<span class="w"> </span>-e<span class="w"> </span>lm-evaluation-harness<span class="w"> </span>-e<span class="w"> </span>.
+
+<span class="c"># 3. Configuration, tasks, tests and the documentation (configs/ and tasks/ can be overridden</span>
+<span class="c">#    by bind mounts, see compose.yaml).</span>
+<span class="k">COPY</span><span class="w"> </span>configs/<span class="w"> </span>configs/
+<span class="k">COPY</span><span class="w"> </span>tasks/<span class="w"> </span>tasks/
+<span class="k">COPY</span><span class="w"> </span>tests/<span class="w"> </span>tests/
+<span class="k">COPY</span><span class="w"> </span>doc/<span class="w"> </span>doc/
+
+<span class="c"># 4. Unprivileged user. data/ is mounted read-only; outputs/ must be writable by the user that</span>
+<span class="c">#    runs the container (compose.yaml sets it from EVALKIT_UID / EVALKIT_GID).</span>
+<span class="k">RUN</span><span class="w"> </span>useradd<span class="w"> </span>--uid<span class="w"> </span><span class="m">1000</span><span class="w"> </span>--create-home<span class="w"> </span>--shell<span class="w"> </span>/usr/sbin/nologin<span class="w"> </span>evalkit<span class="w"> </span><span class="se">\</span>
+<span class="w">    </span><span class="o">&amp;&amp;</span><span class="w"> </span>mkdir<span class="w"> </span>-p<span class="w"> </span>data<span class="w"> </span>outputs<span class="w"> </span><span class="se">\</span>
+<span class="w">    </span><span class="o">&amp;&amp;</span><span class="w"> </span>chown<span class="w"> </span>evalkit:evalkit<span class="w"> </span>outputs<span class="w"> </span><span class="se">\</span>
+<span class="w">    </span><span class="o">&amp;&amp;</span><span class="w"> </span>chmod<span class="w"> </span><span class="m">1777</span><span class="w"> </span>outputs
+<span class="k">USER</span><span class="w"> </span><span class="s">evalkit</span>
+
+<span class="k">ENTRYPOINT</span><span class="w"> </span><span class="p">[</span><span class="s2">"python"</span><span class="p">,</span><span class="w"> </span><span class="s2">"main.py"</span><span class="p">]</span>
+<span class="k">CMD</span><span class="w"> </span><span class="p">[</span><span class="s2">"--help"</span><span class="p">]</span>
+</code></pre></div>
+<table>
+<thead>
+<tr>
+<th>Instruction</th>
+<th>What it does</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ARG PYTHON_IMAGE=python:3.12-slim</code> / <code>FROM ${PYTHON_IMAGE}</code></td>
+<td>Debian with Python 3.12</td>
+<td>the wheels are built for CPython 3.12 on manylinux (glibc ≥ 2.28); slim keeps the image small</td>
+</tr>
+<tr>
+<td>no <code># syntax=</code> line</td>
+<td>uses the builder's built-in Dockerfile frontend</td>
+<td>a <code># syntax=docker/dockerfile:1</code> line makes Docker download a frontend image, which fails offline</td>
+</tr>
+<tr>
+<td><code>ENV PYTHONUNBUFFERED=1</code></td>
+<td>log lines appear immediately</td>
+<td>progress is visible in <code>docker logs</code></td>
+</tr>
+<tr>
+<td><code>ENV PYTHONDONTWRITEBYTECODE=1</code></td>
+<td>no <code>.pyc</code> files written at run time</td>
+<td>the code folders belong to root; the user cannot write there</td>
+</tr>
+<tr>
+<td><code>ENV PIP_NO_CACHE_DIR=1</code>, <code>PIP_DISABLE_PIP_VERSION_CHECK=1</code></td>
+<td>no pip cache in the image; no update check</td>
+<td>smaller image; no network attempt</td>
+</tr>
+<tr>
+<td><code>ENV HOME=/tmp</code></td>
+<td>a writable home folder for any user id</td>
+<td>the container may run as <code>EVALKIT_UID</code>, which has no home folder</td>
+</tr>
+<tr>
+<td><code>WORKDIR /app</code></td>
+<td>the project folder in the container</td>
+<td>all paths below are relative to <code>/app</code></td>
+</tr>
+<tr>
+<td><code>COPY requirements/</code> + <code>RUN --mount=type=bind ... pip install --no-index ... -r requirements/base.txt</code></td>
+<td>installs every pinned dependency from the local wheels</td>
+<td><strong>offline</strong> (<code>--no-index</code>: pip never contacts PyPI). The wheel folders are mounted for this step only, so the 330 MB of wheels are not stored in the image. Only the two folders this step reads are mounted, so adding files to <code>wheels/torch/</code> does not invalidate this layer</td>
+</tr>
+<tr>
+<td><code>COPY lm-evaluation-harness/</code>, <code>pyproject.toml main.py</code>, <code>src/</code></td>
+<td>the code</td>
+<td>copied after the dependencies, so code changes do not reinstall them</td>
+</tr>
+<tr>
+<td><code>RUN pip install --no-index --no-build-isolation --no-deps -e lm-evaluation-harness -e .</code></td>
+<td>installs lm-eval and evalkit <strong>editable</strong></td>
+<td>evalkit finds <code>configs/</code>, <code>tasks/</code>, <code>data/</code> and <code>outputs/</code> from its own source location (<code>PROJECT_ROOT</code> in <code>src/evalkit/paths.py</code>), so it must run from <code>/app/src</code>. <code>--no-build-isolation</code> uses the installed setuptools instead of downloading one; <code>--no-deps</code> because step 1 installed everything</td>
+</tr>
+<tr>
+<td><code>COPY configs/ tasks/ tests/ doc/</code></td>
+<td>configuration, task definitions, tests, documentation</td>
+<td>the image works without mounts; Compose mounts the host's <code>configs/</code> and <code>tasks/</code> over them</td>
+</tr>
+<tr>
+<td><code>RUN useradd --uid 1000 ... evalkit</code>, <code>mkdir -p data outputs</code>, <code>chmod 1777 outputs</code></td>
+<td>an unprivileged user; empty mount points</td>
+<td>never run model code as root; <code>outputs/</code> writable by any user id when nothing is mounted</td>
+</tr>
+<tr>
+<td><code>USER evalkit</code></td>
+<td>every later command and the container run as <code>evalkit</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>ENTRYPOINT ["python", "main.py"]</code>, <code>CMD ["--help"]</code></td>
+<td>the container <em>is</em> the evalkit command line</td>
+<td><code>docker run evalkit:0.1.0 &lt;args&gt;</code> = <code>python main.py &lt;args&gt;</code>; no arguments prints the help</td>
+</tr>
+</tbody>
+</table>
+<p>The resulting layers (<code>docker history evalkit:0.1.0</code>):</p>
+<table>
+<thead>
+<tr>
+<th>Layer</th>
+<th style="text-align: right;">Size</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>base image <code>python:3.12-slim</code></td>
+<td style="text-align: right;">~180 MB</td>
+</tr>
+<tr>
+<td>step 1: dependencies</td>
+<td style="text-align: right;">1.48 GB</td>
+</tr>
+<tr>
+<td><code>lm-evaluation-harness/</code></td>
+<td style="text-align: right;">77.5 MB</td>
+</tr>
+<tr>
+<td><code>src/</code>, <code>main.py</code>, <code>pyproject.toml</code>, editable install</td>
+<td style="text-align: right;">~1.1 MB</td>
+</tr>
+<tr>
+<td><code>configs/</code>, <code>tasks/</code>, <code>tests/</code>, <code>doc/</code></td>
+<td style="text-align: right;">~9.5 MB</td>
+</tr>
+<tr>
+<td>user and folders</td>
+<td style="text-align: right;">82 kB</td>
+</tr>
+<tr>
+<td><strong>total</strong> (<code>docker images</code>)</td>
+<td style="text-align: right;"><strong>2.18 GB</strong> (476 MB compressed)</td>
+</tr>
+</tbody>
+</table>
+<h3 id="the-hf-variant-dockerfilehf">The hf variant: Dockerfile.hf<a class="headerlink" href="#the-hf-variant-dockerfilehf" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code><span class="c"># evalkit + torch: the variant for lm-eval's in-process `hf` backend (a model run inside the</span>
+<span class="c"># container on CPU, e.g. the qwen2.5-0.5b profile). Guide: doc/user-guide/docker.html</span>
+<span class="c">#</span>
+<span class="c">#   docker build -t evalkit:0.1.0 .                         # the base image first</span>
+<span class="c">#   docker build -f Dockerfile.hf -t evalkit:0.1.0-hf .</span>
+<span class="c">#   (or: docker compose --profile hf build evalkit-hf)</span>
+<span class="c">#</span>
+<span class="c"># Offline: torch (CPU build) and its few extra dependencies come from wheels/torch/, the rest from</span>
+<span class="c"># the bundle's Linux wheels. `-c requirements/base.txt` keeps every package the base image pinned.</span>
+<span class="c"># Models served by vLLM do not need this variant.</span>
+<span class="k">ARG</span><span class="w"> </span><span class="nv">BASE_IMAGE</span><span class="o">=</span>evalkit:0.1.0
+<span class="k">FROM</span><span class="w"> </span><span class="s">${BASE_IMAGE}</span>
+
+<span class="k">USER</span><span class="w"> </span><span class="s">root</span>
+<span class="k">RUN</span><span class="w"> </span>--mount<span class="o">=</span><span class="nv">type</span><span class="o">=</span>bind,source<span class="o">=</span>wheels/torch,target<span class="o">=</span>/wheels/torch<span class="w"> </span><span class="se">\</span>
+<span class="w">    </span>--mount<span class="o">=</span><span class="nv">type</span><span class="o">=</span>bind,source<span class="o">=</span>wheels/manylinux_x86_64,target<span class="o">=</span>/wheels/manylinux_x86_64<span class="w"> </span><span class="se">\</span>
+<span class="w">    </span>--mount<span class="o">=</span><span class="nv">type</span><span class="o">=</span>bind,source<span class="o">=</span>wheels/common,target<span class="o">=</span>/wheels/common<span class="w"> </span><span class="se">\</span>
+<span class="w">    </span>python<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span>--no-index<span class="w"> </span>--find-links<span class="w"> </span>/wheels/torch<span class="w"> </span>--find-links<span class="w"> </span>/wheels/manylinux_x86_64<span class="w"> </span><span class="se">\</span>
+<span class="w">        </span>--find-links<span class="w"> </span>/wheels/common<span class="w"> </span>-c<span class="w"> </span>requirements/base.txt<span class="w"> </span><span class="s2">"torch==2.10.0+cpu"</span><span class="w"> </span><span class="se">\</span>
+<span class="w">    </span><span class="o">&amp;&amp;</span><span class="w"> </span>python<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span>--no-index<span class="w"> </span>--find-links<span class="w"> </span>/wheels/common<span class="w"> </span>--find-links<span class="w"> </span>/wheels/manylinux_x86_64<span class="w"> </span><span class="se">\</span>
+<span class="w">        </span>--no-deps<span class="w"> </span>-r<span class="w"> </span>requirements/hf-local.txt
+<span class="k">USER</span><span class="w"> </span><span class="s">evalkit</span>
+</code></pre></div>
+<ul>
+<li><code>FROM ${BASE_IMAGE}</code> starts from the finished base image, so only one layer is added (about 1 GB unpacked: torch).</li>
+<li><code>USER root</code> for the install, <code>USER evalkit</code> again afterwards.</li>
+<li><code>-c requirements/base.txt</code> makes the base image's pins <strong>constraints</strong>: pip may add torch's missing dependencies (sympy,
+  mpmath, networkx) but never changes a pinned package.</li>
+<li><code>torch==2.10.0+cpu</code>: the CPU build, the same version as on the Windows development machine. The wheels in <code>wheels/torch/</code> were
+  downloaded with
+  <code>pip download "torch==2.10.0" --index-url https://download.pytorch.org/whl/cpu --extra-index-url https://pypi.org/simple --only-binary=:all: --platform manylinux_2_28_x86_64 --python-version 3.12 --implementation cp -d wheels/torch</code>
+  (191 MB).</li>
+<li><code>requirements/hf-local.txt</code> (accelerate, peft) with <code>--no-deps</code>, as in the normal installation.</li>
+</ul>
+<h3 id="what-is-sent-to-docker-dockerignore">What is sent to Docker: .dockerignore<a class="headerlink" href="#what-is-sent-to-docker-dockerignore" title="Permanent link">&para;</a></h3>
+<p><code>docker build .</code> sends the project folder (the <em>build context</em>) to Docker. <code>.dockerignore</code> keeps out what the image must not
+contain or does not need:</p>
+<div class="highlight"><pre><span></span><code># Build context for the Dockerfile (guide: doc/user-guide/docker.html).
+# data/ and outputs/ are mounted at run time, never copied into the image.
+data/
+outputs/
+backups/
+scripts/
+.vscode/
+.pytest_cache/
+.ruff_cache/
+wheels/win_amd64/
+**/.git
+**/__pycache__
+**/*.pyc
+**/*.egg-info
+**/.ipynb_checkpoints
+</code></pre></div>
+<p><code>data/</code> (6+ GB) and <code>outputs/</code> are the important ones: they are mounted at run time, never built in. The context that remains
+is about 610 MB, mostly the Linux wheels, which only step 1 reads through its bind mount.</p>
+<h3 id="compose-settings-composeyaml-and-env">Compose settings: compose.yaml and .env<a class="headerlink" href="#compose-settings-composeyaml-and-env" title="Permanent link">&para;</a></h3>
+<p><code>compose.yaml</code> defines how the images are built and run. The shared settings sit in the <code>x-evalkit</code> block, which both services
+include (<code>&lt;&lt;: *evalkit</code>):</p>
+<div class="highlight"><pre><span></span><code><span class="c1"># evalkit with Docker Compose. Guide: doc/user-guide/docker.html</span>
+<span class="c1">#</span>
+<span class="c1">#   docker compose build                                   # once (offline, from wheels/)</span>
+<span class="c1">#   docker compose run --rm evalkit run --model mock --suite examples --start-mock --limit 3</span>
+<span class="c1">#   docker compose run --rm evalkit run --model qwen3.5-4b-thinking --suite qwen35_card_sized</span>
+<span class="c1">#   docker compose run --rm evalkit report run &lt;job id&gt;</span>
+<span class="c1">#</span>
+<span class="c1"># Everything after `evalkit` is the normal `python main.py ...` command line.</span>
+<span class="c1"># Settings (time zone, user id) come from the .env file next to this one.</span>
+<span class="c1">#</span>
+<span class="c1"># The `hf` variant (torch inside, for models run in the container with backend: hf):</span>
+<span class="c1">#   docker compose --profile hf build evalkit-hf           # after the base image is built</span>
+<span class="c1">#   docker compose run --rm evalkit-hf run --model qwen2.5-0.5b --suite smoke --limit 5</span>
+
+<span class="nt">x-evalkit</span><span class="p">:</span><span class="w"> </span><span class="nl">&amp;evalkit</span>
+<span class="w">  </span><span class="c1"># Run as your own user, so files in outputs/ stay yours (Linux; .env sets EVALKIT_UID/GID).</span>
+<span class="w">  </span><span class="nt">user</span><span class="p">:</span><span class="w"> </span><span class="s">"${EVALKIT_UID:-1000}:${EVALKIT_GID:-1000}"</span>
+<span class="w">  </span><span class="nt">volumes</span><span class="p">:</span>
+<span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">./data:/app/data:ro</span><span class="w">            </span><span class="c1"># datasets, tokenizers, models: read-only</span>
+<span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">./outputs:/app/outputs</span><span class="w">         </span><span class="c1"># jobs, reports, scratch (outputs/.tmp): written</span>
+<span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">./configs:/app/configs:ro</span><span class="w">      </span><span class="c1"># edit model profiles / suites without rebuilding</span>
+<span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">./tasks:/app/tasks:ro</span><span class="w">          </span><span class="c1"># edit task YAMLs without rebuilding</span>
+<span class="w">  </span><span class="nt">environment</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">TZ</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">${TZ:-UTC}</span><span class="w">                   </span><span class="c1"># job ids and timestamps in local time (set in .env)</span>
+<span class="w">    </span><span class="c1"># API keys for model profiles with `api_key_env: &lt;NAME&gt;`: add `- &lt;NAME&gt;` style entries</span>
+<span class="w">    </span><span class="c1"># (NAME: ${NAME}); the value is read from the host environment, never written to a file.</span>
+<span class="w">  </span><span class="c1"># The default bridge network reaches a vLLM server on the LAN (the profiles' base_urls).</span>
+<span class="w">  </span><span class="c1"># A vLLM server on THIS host: use http://host.docker.internal:8000/v1 in the profile;</span>
+<span class="w">  </span><span class="c1"># Linux hosts also need the extra_hosts line below.</span>
+<span class="w">  </span><span class="c1"># extra_hosts:</span>
+<span class="w">  </span><span class="c1">#   - "host.docker.internal:host-gateway"</span>
+<span class="w">  </span><span class="nt">stop_grace_period</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">30s</span>
+
+<span class="nt">services</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">evalkit</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">&lt;&lt;</span><span class="p">:</span><span class="w"> </span><span class="nv">*evalkit</span>
+<span class="w">    </span><span class="nt">image</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">evalkit:0.1.0</span>
+<span class="w">    </span><span class="nt">build</span><span class="p">:</span>
+<span class="w">      </span><span class="nt">context</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">.</span>
+<span class="w">      </span><span class="nt">dockerfile</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Dockerfile</span>
+
+<span class="w">  </span><span class="nt">evalkit-hf</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">&lt;&lt;</span><span class="p">:</span><span class="w"> </span><span class="nv">*evalkit</span>
+<span class="w">    </span><span class="nt">image</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">evalkit:0.1.0-hf</span>
+<span class="w">    </span><span class="nt">build</span><span class="p">:</span>
+<span class="w">      </span><span class="nt">context</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">.</span>
+<span class="w">      </span><span class="nt">dockerfile</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Dockerfile.hf</span>
+<span class="w">    </span><span class="nt">profiles</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">hf</span><span class="p p-Indicator">]</span><span class="w">                   </span><span class="c1"># only built/run when asked for (needs the base image first)</span>
+</code></pre></div>
+<p><code>.env</code> holds the values Compose substitutes (<code>${TZ}</code>, <code>${EVALKIT_UID}</code>, ...). Compose reads it automatically from the
+project folder:</p>
+<div class="highlight"><pre><span></span><code># Settings for `docker compose` (read automatically from this folder). No secrets here.
+# Guide: doc/user-guide/docker.html
+
+# Time zone of job ids and timestamps inside the container (this machine: UTC+9).
+TZ=Asia/Seoul
+
+# User and group the container runs as. On a Linux host set them to your own ids
+# (`id -u`, `id -g`) so files in outputs/ belong to you. Docker Desktop on Windows ignores them.
+EVALKIT_UID=1000
+EVALKIT_GID=1000
+</code></pre></div>
+<h3 id="what-triggers-a-rebuild">What triggers a rebuild<a class="headerlink" href="#what-triggers-a-rebuild" title="Permanent link">&para;</a></h3>
+<p>Docker rebuilds a step when its inputs changed, and every step after it.</p>
+<table>
+<thead>
+<tr>
+<th>You changed</th>
+<th>Steps rebuilt</th>
+<th>Time</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>src/</code>, <code>main.py</code>, <code>pyproject.toml</code></td>
+<td>editable install and later</td>
+<td>seconds</td>
+</tr>
+<tr>
+<td><code>lm-evaluation-harness/</code></td>
+<td>from the lm-eval copy on</td>
+<td>seconds</td>
+</tr>
+<tr>
+<td><code>configs/</code>, <code>tasks/</code>, <code>tests/</code>, <code>doc/</code></td>
+<td>from that copy on</td>
+<td>seconds (and <strong>no rebuild needed</strong> for <code>configs/</code>/<code>tasks/</code> with Compose: they are mounted)</td>
+</tr>
+<tr>
+<td><code>requirements/</code> or a file in <code>wheels/manylinux_x86_64/</code> / <code>wheels/common/</code></td>
+<td>everything from step 1</td>
+<td>~1.5 minutes</td>
+</tr>
+<tr>
+<td><code>wheels/torch/</code></td>
+<td>only the hf variant's install step</td>
+<td>~45 seconds</td>
+</tr>
+<tr>
+<td>the base image (<code>docker pull</code> / <code>docker load</code> of a new <code>python:3.12-slim</code>)</td>
+<td>everything</td>
+<td>~1.5 minutes</td>
+</tr>
+<tr>
+<td><code>Dockerfile</code> itself</td>
+<td>from the changed line on</td>
+<td>depends</td>
+</tr>
+</tbody>
+</table>
+<p>The hf variant does not notice a rebuilt base image by itself: rebuild it too (<code>build.ps1 -Hf</code> / <code>build.sh --hf</code> does both).</p>
+<h3 id="checking-a-build">Checking a build<a class="headerlink" href="#checking-a-build" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code>docker images evalkit                                          # both tags, sizes
+docker run --rm evalkit:0.1.0                                  # prints evalkit's help
+docker run --rm --entrypoint id evalkit:0.1.0                  # uid=1000(evalkit): not root
+docker compose run --rm evalkit sandbox check                  # code execution self-test
+docker compose run --rm evalkit check-data                     # datasets visible through the data mount
+docker compose run --rm evalkit run --model mock --suite examples --start-mock --limit 3
+docker compose run --rm --entrypoint python evalkit -m pytest -q -m "not docker" -p no:cacheprovider
+docker run --rm --entrypoint python evalkit:0.1.0-hf -c "import torch; print(torch.__version__)"
+</code></pre></div>
+<p>The test suite inside the container should end with only known failures (on 2026-12-01: 136 passed, 2 skipped, 1 known
+documentation-link failure).</p>
+<h3 id="customising-the-image">Customising the image<a class="headerlink" href="#customising-the-image" title="Permanent link">&para;</a></h3>
+<p><strong>Version tag.</strong> The tag <code>0.1.0</code> follows <code>version</code> in <code>pyproject.toml</code>. To release a new version, change it in <code>pyproject.toml</code>,
+<code>compose.yaml</code> (<code>image:</code> of both services), <code>Dockerfile.hf</code> (<code>ARG BASE_IMAGE</code>) and <code>scripts/docker/save-images.*</code>.</p>
+<p><strong>A different base image</strong> (another Debian release, a company mirror of <code>python:3.12-slim</code>): it must have CPython 3.12 and
+glibc 2.28 or newer.</p>
+<div class="highlight"><pre><span></span><code>docker build --build-arg PYTHON_IMAGE=registry.example/python:3.12-slim -t evalkit:0.1.0 .
+</code></pre></div>
+<p><strong>Another Python package.</strong> Add the pinned line to <code>requirements/base.txt</code>, put its Linux wheel (and its dependencies' wheels)
+into <code>wheels/manylinux_x86_64/</code> (or <code>wheels/common/</code> for pure-Python wheels), and rebuild. On the development machine:
+<code>pip download &lt;package&gt;==&lt;version&gt; --only-binary=:all: --platform manylinux_2_28_x86_64 --python-version 3.12 --implementation cp -d wheels/manylinux_x86_64</code>.
+The Windows installation needs the matching <code>win_amd64</code> wheel too.</p>
+<p><strong>System (apt) packages.</strong> The build has no internet, so <code>apt-get install</code> fails. Download the <code>.deb</code> files on a machine with
+internet (<code>apt-get download &lt;package&gt;</code> in a <code>python:3.12-slim</code> container), keep them in a folder such as <code>docker/debs/</code>, and add
+<code>COPY docker/debs/ /tmp/debs/</code> + <code>RUN dpkg -i /tmp/debs/*.deb &amp;&amp; rm -rf /tmp/debs</code> before <code>USER evalkit</code>.</p>
+<p><strong>A GPU torch.</strong> Replace the wheels in <code>wheels/torch/</code> with a CUDA build (<code>--index-url https://download.pytorch.org/whl/cu126</code>,
+several GB with its <code>nvidia-*</code> dependencies), change the version in <code>Dockerfile.hf</code>, rebuild, and run with <code>--gpus all</code>
+(NVIDIA Container Toolkit required). Not prepared or tested here.</p>
+<p><strong>Code baked in versus mounted.</strong> For development, mount <code>src/</code> instead of rebuilding after every change (see
+<a href="#mounts-and-configuration">Mounts and configuration</a>). For a release, rebuild, so the image is self-contained.</p>
+<h3 id="the-code-sandbox-image">The code-sandbox image<a class="headerlink" href="#the-code-sandbox-image" title="Permanent link">&para;</a></h3>
+<p><code>evalkit-sandbox:1</code> is a different, small image (283 MB): it runs the model's programs when <code>configs/sandbox.yaml</code> says
+<code>backend: docker</code>. That setting is for evalkit installed <strong>directly</strong> on a machine (recommended on Linux, see
+<a href="installation.html#code-execution-on-ubuntu">Running on Ubuntu</a>). The containerised evalkit does not use it.</p>
+<div class="highlight"><pre><span></span><code>python main.py sandbox build        # = docker build -t evalkit-sandbox:1 ... src/evalkit/sandbox/container
+</code></pre></div>
+<p>The build is offline: <code>python:3.12-slim</code> plus evalkit's runner script, plus <strong>numpy</strong> from the bundle's Linux wheel at the
+version <code>requirements/base.txt</code> pins (passed in as the named build context <code>wheels</code> and the build argument <code>NUMPY_VERSION</code>,
+see <code>build_image()</code> in <code>src/evalkit/sandbox/docker_sandbox.py</code>). numpy is needed because the HumanEval+ and MBPP+ test code
+compares floats with it; without it those programs fail and pass@1 drops without an error. The image name comes from
+<code>docker.image</code> in <code>configs/sandbox.yaml</code>.</p>
+<p>Inside the container, <code>runner.py</code> (<code>src/evalkit/sandbox/container/runner.py</code>) runs each program in its own process with
+memory, CPU, file-size and process-count limits, and decides pass or fail the same way as the local executor:</p>
+<ul>
+<li>a program <strong>passes only if it runs to its end without any exception</strong>. It is started through a small wrapper (<code>WRAPPER</code>), so
+  <code>exit(0)</code>, <code>sys.exit()</code> or <code>os._exit(0)</code> before a failing assert count as <strong>failed</strong> (before 2026-12-01 such a program counted
+  as passed; the self-test <code>selftest:fake-pass-with-exit</code> now guards this);</li>
+<li>numeric libraries get one thread (<code>OPENBLAS_NUM_THREADS=1</code> and others), because the memory limit counts address space and
+  numpy otherwise stops with <em>"OpenBLAS error: Memory allocation still failed"</em>.</li>
+</ul>
+<p>After changing <code>runner.py</code> or the sandbox <code>Dockerfile</code>, rebuild with <code>python main.py sandbox build</code>. The test
+<code>tests/test_sandbox.py::test_docker_backend_self_test</code> (<code>pytest -m docker</code>) runs the self-test through the image.</p>
+<h3 id="build-troubleshooting">Build troubleshooting<a class="headerlink" href="#build-troubleshooting" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Symptom</th>
+<th>Cause</th>
+<th>Fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>failed to connect to the docker API</code></td>
+<td>Docker is not running</td>
+<td>start Docker Desktop / <code>sudo systemctl start docker</code></td>
+</tr>
+<tr>
+<td>build works, but <code>docker compose run</code> / <code>docker run</code> hangs with no output</td>
+<td>Docker Desktop's container runtime is stuck (seen after crashes with <code>C:</code> full)</td>
+<td>restart Docker Desktop; free space on <code>C:</code></td>
+</tr>
+<tr>
+<td><code>python:3.12-slim: not found</code> or a pull attempt offline</td>
+<td>base image missing</td>
+<td><code>docker load</code> it</td>
+</tr>
+<tr>
+<td><code>the --mount option requires BuildKit</code></td>
+<td>old builder</td>
+<td>Docker 23+, or <code>DOCKER_BUILDKIT=1 docker build ...</code></td>
+</tr>
+<tr>
+<td>a download of <code>docker/dockerfile</code> during the build</td>
+<td>a <code># syntax=</code> line was added</td>
+<td>remove it (see the table above)</td>
+</tr>
+<tr>
+<td><code>ERROR: No matching distribution found for &lt;package&gt;</code></td>
+<td>a wheel is missing from the mounted folders</td>
+<td>add the Linux wheel to <code>wheels/manylinux_x86_64/</code> or <code>wheels/common/</code></td>
+</tr>
+<tr>
+<td><code>failed to compute cache key: "/wheels/torch" not found</code></td>
+<td><code>wheels/torch/</code> missing (hf variant)</td>
+<td>copy it from the bundle, or download it (command above)</td>
+</tr>
+<tr>
+<td><code>No space left on device</code></td>
+<td>Docker's disk image or the drive behind it is full</td>
+<td><code>docker builder prune</code> (build cache), <code>docker image prune</code> (unused images); move Docker Desktop's disk image to a larger drive</td>
+</tr>
+<tr>
+<td>step 1 runs again after a small change</td>
+<td>a file under <code>requirements/</code> or the mounted wheel folders changed</td>
+<td>expected; see <a href="#what-triggers-a-rebuild">What triggers a rebuild</a></td>
+</tr>
+<tr>
+<td>hf variant still has the old code</td>
+<td>it was not rebuilt after the base image</td>
+<td>rebuild both (<code>build.ps1 -Hf</code>)</td>
+</tr>
+<tr>
+<td><code>pip</code> tries to reach the internet</td>
+<td><code>--no-index</code> removed from a <code>pip install</code> line</td>
+<td>keep <code>--no-index</code> on every pip command</td>
+</tr>
+</tbody>
+</table>
+<h2 id="run">Run<a class="headerlink" href="#run" title="Permanent link">&para;</a></h2>
+<h3 id="commands">Commands<a class="headerlink" href="#commands" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code>docker compose run --rm evalkit &lt;command&gt; [options]
+</code></pre></div>
+<ul>
+<li><code>run --rm</code> removes the container when the command ends; the results stay in <code>outputs/</code>.</li>
+<li>The short form <code>scripts/docker/evalkit-docker.sh &lt;command&gt;</code> (Linux) or
+  <code>powershell -File scripts\docker\evalkit-docker.ps1 &lt;command&gt;</code> (Windows) does the same. Add <code>-Hf</code> (Windows) or
+  <code>EVALKIT_SERVICE=evalkit-hf</code> (Linux) for the hf variant.</li>
+</ul>
+<p>Examples:</p>
+<div class="highlight"><pre><span></span><code>docker compose run --rm evalkit check-data                                  # are the datasets complete?
+docker compose run --rm evalkit run --model qwen3.5-4b-thinking --suite qwen35_card_sized
+docker compose run --rm evalkit run --model qwen3.5-4b-thinking --suite qwen35_card_sized --resume &lt;job id&gt;
+docker compose run --rm evalkit jobs                                        # list jobs
+docker compose run --rm evalkit report runs &lt;job 1&gt; &lt;job 2&gt; &lt;job 3&gt;
+docker compose run --rm evalkit sandbox score &lt;job id&gt;                      # score code tasks of a job
+</code></pre></div>
+<h3 id="long-evaluations-in-the-background">Long evaluations in the background<a class="headerlink" href="#long-evaluations-in-the-background" title="Permanent link">&para;</a></h3>
+<p>A full suite takes hours. Start it detached, with a name, and follow its log:</p>
+<div class="highlight"><pre><span></span><code>docker compose run -d --name q35-run1 evalkit run --model qwen3.5-4b-thinking --suite qwen35_card_sized --sampling-seed 1
+docker logs -f q35-run1          # follow the progress (Ctrl+C stops following, not the job)
+docker ps                        # is it still running?
+docker rm q35-run1               # after it finished: remove the stopped container
+</code></pre></div>
+<p>If the container is stopped (<code>docker stop</code>, a reboot, Docker Desktop restarting), the job stays marked "running" in
+<code>job.json</code>. Continue it with <code>--resume &lt;job id&gt;</code>: finished benchmarks are skipped.</p>
+<h3 id="time-zone-and-file-ownership">Time zone and file ownership<a class="headerlink" href="#time-zone-and-file-ownership" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Job ids and timestamps</strong> use the container's clock. <code>.env</code> sets <code>TZ=Asia/Seoul</code> (this machine's time zone, UTC+9), so job
+  ids match those made on the host. Change it on machines in other time zones.</li>
+<li><strong>File ownership (Linux hosts):</strong> the container runs as <code>EVALKIT_UID:EVALKIT_GID</code> from <code>.env</code> (default 1000:1000). Set them
+  to your own ids (<code>id -u</code>, <code>id -g</code>) so the files in <code>outputs/</code> belong to you, or use <code>evalkit-docker.sh</code>, which does that
+  automatically. Docker Desktop on Windows ignores them.</li>
+</ul>
+<h2 id="mounts-and-configuration">Mounts and configuration<a class="headerlink" href="#mounts-and-configuration" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Host</th>
+<th>Container</th>
+<th>Mode</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>./data</code></td>
+<td><code>/app/data</code></td>
+<td>read-only</td>
+<td>datasets, tokenizers, models: large, shared, never changed by a run</td>
+</tr>
+<tr>
+<td><code>./outputs</code></td>
+<td><code>/app/outputs</code></td>
+<td>read-write</td>
+<td>everything evalkit writes</td>
+</tr>
+<tr>
+<td><code>./configs</code></td>
+<td><code>/app/configs</code></td>
+<td>read-only</td>
+<td>edit model profiles and suites on the host, no rebuild</td>
+</tr>
+<tr>
+<td><code>./tasks</code></td>
+<td><code>/app/tasks</code></td>
+<td>read-only</td>
+<td>edit task YAMLs and their <code>utils.py</code> on the host, no rebuild</td>
+</tr>
+</tbody>
+</table>
+<p>Commands that write into <code>configs/</code> (for example <code>python main.py dev registry</code>, which rewrites <code>configs/datasets.yaml</code>) fail on
+the read-only mount: run them on the host, or remove <code>:ro</code> for that one run.</p>
+<p><strong>Developing evalkit's own code</strong> without rebuilding: add a <code>compose.override.yaml</code> next to <code>compose.yaml</code> (Compose reads it
+automatically) that mounts the source too:</p>
+<div class="highlight"><pre><span></span><code><span class="nt">services</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">evalkit</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">volumes</span><span class="p">:</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">./src:/app/src:ro</span>
+<span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">./lm-evaluation-harness:/app/lm-evaluation-harness:ro</span>
+</code></pre></div>
+<p>The editable installation points to <code>/app/src</code>, so the mounted code is what runs.</p>
+<h2 id="connecting-to-the-model-server">Connecting to the model server<a class="headerlink" href="#connecting-to-the-model-server" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>A vLLM server on the network</strong> (the profiles' <code>base_urls</code>, e.g. <code>http://192.168.170.108:8000/v1</code>) is reached directly:
+  the container uses Docker's default network, which routes to the LAN like the host does. Test it with
+  <code>docker compose run --rm --entrypoint python evalkit -c "import urllib.request; print(urllib.request.urlopen('http://192.168.170.108:8000/v1/models', timeout=10).read()[:200])"</code>.</li>
+<li><strong>A vLLM server on the same machine:</strong> <code>localhost</code> inside the container is the container itself. Use
+  <code>http://host.docker.internal:8000/v1</code> in the model profile. Docker Desktop provides that name; on Linux, uncomment the
+  <code>extra_hosts</code> lines in <code>compose.yaml</code>.</li>
+<li><strong>The mock server</strong> (<code>--start-mock</code>) runs inside the container, so it needs nothing.</li>
+<li><strong>API keys:</strong> a profile with <code>api_key_env: VLLM_API_KEY</code> reads that variable. Pass it through without writing it to a file:
+  add <code>VLLM_API_KEY: ${VLLM_API_KEY}</code> under <code>environment:</code> in <code>compose.yaml</code> and set it in the host shell, or use
+  <code>docker compose run --rm -e VLLM_API_KEY evalkit ...</code>.</li>
+</ul>
+<h2 id="code-execution-inside-the-container">Code execution inside the container<a class="headerlink" href="#code-execution-inside-the-container" title="Permanent link">&para;</a></h2>
+<p>Code benchmarks (HumanEval, MBPP, LiveCodeBench) run the model's programs with the <strong>local executor</strong>, inside the evalkit
+container. It works there exactly as on Ubuntu (see <a href="installation.html#code-execution-on-ubuntu">Running on Ubuntu</a>):
+memory, CPU-time and file-size limits from the OS, the Python guard against processes, network and file damage, and every
+program killed with its process group. <code>sandbox check</code> verifies it.</p>
+<p>The container adds a boundary of its own: a program that got past the guard would see only the container, run as the
+unprivileged <code>evalkit</code> user, and could change only <code>outputs/</code> (everything else mounted is read-only). The container does
+have network access, because evalkit needs it to reach the model server.</p>
+<p>Do <strong>not</strong> set <code>backend: docker</code> in <code>configs/sandbox.yaml</code> for the containerised evalkit: that would require mounting the host's
+Docker socket into the container, which gives the container control over the host. The Docker executor is meant for evalkit
+installed directly on a machine.</p>
+<h2 id="the-hf-variant-torch">The hf variant (torch)<a class="headerlink" href="#the-hf-variant-torch" title="Permanent link">&para;</a></h2>
+<p><code>evalkit:0.1.0-hf</code> adds torch 2.10.0 (CPU build) and <code>requirements/hf-local.txt</code> (accelerate, peft), installed offline from
+<code>wheels/torch/</code> with every other package kept at the version <code>requirements/base.txt</code> pins. It is only needed for model profiles
+with <code>backend: hf</code>, which load the model <strong>inside</strong> the container (for example <code>qwen2.5-0.5b</code>, from <code>data/models/</code>). Models
+served by vLLM do not need it.</p>
+<div class="highlight"><pre><span></span><code>docker compose --profile hf build evalkit-hf      # after the base image
+docker compose run --rm evalkit-hf run --model qwen2.5-0.5b --suite smoke --limit 5
+</code></pre></div>
+<p>CPU inference is slow: keep it to small models (under ~2B parameters). For a GPU, build a variant from a CUDA torch wheel and
+run it with <code>--gpus all</code> (not prepared here).</p>
+<h2 id="offline-machines">Offline machines<a class="headerlink" href="#offline-machines" title="Permanent link">&para;</a></h2>
+<p>The target machine needs Docker, the project folder (the offline bundle, including <code>data/</code>) and the images.</p>
+<p><strong>Move the images</strong> (on the machine where they were built):</p>
+<div class="highlight"><pre><span></span><code>powershell -File scripts\docker\save-images.ps1 -Out D:\transfer\evalkit-images.tar   # Windows
+scripts/docker/save-images.sh /media/usb/evalkit-images.tar                            # Linux
+</code></pre></div>
+<p>The file holds <code>evalkit:0.1.0</code> and <code>python:3.12-slim</code> and, if built, <code>evalkit:0.1.0-hf</code> and <code>evalkit-sandbox:1</code>, with a
+<code>.sha256</code> checksum next to it. Docker stores shared layers once and compressed: all four images together made a 0.66 GB file
+on 2026-12-01 (<code>outputs/docker/evalkit-images.tar</code>). On the offline machine:</p>
+<div class="highlight"><pre><span></span><code>powershell -File scripts\docker\load-images.ps1 -In E:\evalkit-images.tar    # Windows
+scripts/docker/load-images.sh /media/usb/evalkit-images.tar                   # Linux
+</code></pre></div>
+<p>It checks the checksum, loads the images and runs <code>sandbox check</code>.</p>
+<p><strong>Or rebuild there:</strong> with <code>python:3.12-slim</code> loaded, <code>docker compose build</code> works without internet, because everything else
+comes from the bundle's <code>wheels/</code>.</p>
+<p>Then check the installation:</p>
+<div class="highlight"><pre><span></span><code>docker compose run --rm evalkit check-data
+docker compose run --rm evalkit run --model mock --suite examples --start-mock --limit 3
+docker compose run --rm --entrypoint python evalkit -m pytest -q -m "not docker" -p no:cacheprovider
+</code></pre></div>
+<h2 id="troubleshooting">Troubleshooting<a class="headerlink" href="#troubleshooting" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Symptom</th>
+<th>Cause</th>
+<th>Fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>failed to connect to the docker API</code></td>
+<td>Docker is not running</td>
+<td>start Docker Desktop (Windows) or <code>sudo systemctl start docker</code> (Linux)</td>
+</tr>
+<tr>
+<td>build: <code>python:3.12-slim ... not found</code> (offline)</td>
+<td>base image missing</td>
+<td><code>docker load</code> it (load-images scripts)</td>
+</tr>
+<tr>
+<td>build: <code>No matching distribution found</code></td>
+<td>a wheel is missing from <code>wheels/</code></td>
+<td>rebuild the bundle's wheels on the development machine</td>
+</tr>
+<tr>
+<td>build re-installs everything after a small change</td>
+<td>a file in the cached layers changed (<code>requirements/</code>, the wheel folders)</td>
+<td>expected; only code changes are cheap</td>
+</tr>
+<tr>
+<td><code>PermissionError</code> writing <code>outputs/</code> (Linux)</td>
+<td>container user differs from the folder owner</td>
+<td>set <code>EVALKIT_UID</code>/<code>EVALKIT_GID</code> in <code>.env</code> or use <code>evalkit-docker.sh</code></td>
+</tr>
+<tr>
+<td><code>Read-only file system</code></td>
+<td>a command writes into <code>configs/</code>, <code>tasks/</code> or <code>data/</code></td>
+<td>run it on the host, or drop <code>:ro</code> for that run</td>
+</tr>
+<tr>
+<td>model server unreachable from the container</td>
+<td>server down, wrong address, or <code>localhost</code> used</td>
+<td>check from the host first; use the LAN address or <code>host.docker.internal</code></td>
+</tr>
+<tr>
+<td>job ids 9 hours off</td>
+<td><code>TZ</code> not set</td>
+<td><code>TZ=Asia/Seoul</code> in <code>.env</code></td>
+</tr>
+<tr>
+<td><code>sandbox check</code> fails with <code>MemoryError</code></td>
+<td>Linux counts address space</td>
+<td>raise <code>program_memory_mb</code> in <code>configs/sandbox.yaml</code></td>
+</tr>
+<tr>
+<td><code>backend hf</code> refused / torch missing</td>
+<td>the base image has no torch</td>
+<td>use the <code>evalkit-hf</code> service</td>
+</tr>
+<tr>
+<td>disk full during build</td>
+<td>Docker's disk image or temp files on a full drive</td>
+<td>free space; move Docker Desktop's disk image (Settings → Resources)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="what-was-tested">Test results (2026-12-01)<a class="headerlink" href="#what-was-tested" title="Permanent link">&para;</a></h2>
+<p>Everything on this page was tested on 2026-12-01 on the development machine. This section records each check with the exact
+command and its result, the problems the tests found and how they were fixed, and what is still untested.</p>
+<h3 id="test-environment">Test environment<a class="headerlink" href="#test-environment" title="Permanent link">&para;</a></h3>
+<table>
+<thead><tr><th>Item</th><th>Value</th></tr></thead>
+<tbody>
+<tr><td>Host</td><td>Windows 10 Pro (19045), i7-14700, 32 GB RAM, no GPU</td></tr>
+<tr><td>Docker</td><td>Docker Desktop, engine 29.7.2, WSL 2 backend, BuildKit v0.32.2, Compose v5.4.0</td></tr>
+<tr><td>Docker data</td><td><code>D:\docker_wsl</code> (1 TB virtual disk, 58 GB used); Docker Desktop's logs and settings on <code>C:</code></td></tr>
+<tr><td>Images tested</td><td><code>evalkit:0.1.0</code> (2.18 GB), <code>evalkit:0.1.0-hf</code> (3.2 GB), <code>evalkit-sandbox:1</code> (283 MB), base <code>python:3.12-slim</code> (180 MB)</td></tr>
+<tr><td>Data</td><td>the project's <code>data/</code> mounted read-only</td></tr>
+</tbody>
+</table>
+<h3 id="build-tests">Build tests<a class="headerlink" href="#build-tests" title="Permanent link">&para;</a></h3>
+<table>
+<thead><tr><th>Check</th><th>Command</th><th>Result</th></tr></thead>
+<tbody>
+<tr><td>base image builds offline</td><td><code>docker build -t evalkit:0.1.0 .</code></td><td>passed; 1 min 22 s uncached; 2.18 GB (476 MB compressed)</td></tr>
+<tr><td>hf variant builds offline</td><td><code>docker build -f Dockerfile.hf -t evalkit:0.1.0-hf .</code></td><td>passed; 45 s; 3.2 GB</td></tr>
+<tr><td>sandbox image builds offline</td><td><code>python main.py sandbox build</code></td><td>passed; a few seconds; 283 MB, numpy 2.4.6</td></tr>
+<tr><td>build script</td><td><code>powershell -File scripts\docker\build.ps1 -Hf</code></td><td>passed (both images built)</td></tr>
+<tr><td>Compose file valid</td><td><code>docker compose config -q</code></td><td>passed</td></tr>
+<tr><td>cache: a change in <code>wheels/torch/</code> keeps the base image's dependency layer</td><td>file added to <code>wheels/torch/</code>, then <code>docker build --progress=plain -t evalkit:0.1.0 .</code></td><td>passed; the dependency step reported <code>CACHED</code>, whole rebuild 14 s</td></tr>
+</tbody>
+</table>
+<h3 id="run-tests">Run tests (evalkit:0.1.0 and evalkit:0.1.0-hf)<a class="headerlink" href="#run-tests" title="Permanent link">&para;</a></h3>
+<table>
+<thead><tr><th>Check</th><th>Command</th><th>Result</th></tr></thead>
+<tbody>
+<tr><td>the image is the evalkit command line</td><td><code>docker run --rm evalkit:0.1.0</code></td><td>passed (evalkit's help)</td></tr>
+<tr><td>not root</td><td><code>docker run --rm --entrypoint id evalkit:0.1.0</code></td><td>passed: <code>uid=1000(evalkit) gid=1000(evalkit)</code></td></tr>
+<tr><td>code sandbox inside the container</td><td><code>docker run --rm evalkit:0.1.0 sandbox check</code>; <code>docker compose run --rm evalkit sandbox check</code></td><td>passed (self-test: pass/fail, network, writes, processes, exit, timeout)</td></tr>
+<tr><td>data visible through the read-only mount</td><td><code>docker compose run --rm evalkit check-data --family tasks/examples --load</code></td><td>passed: 10 tasks scanned, 10 runnable</td></tr>
+<tr><td>full evaluation, results on the host</td><td><code>docker compose run --rm evalkit run --model mock --suite examples --start-mock --limit 3</code></td><td>passed: job finished, all 10 example benchmarks (LL, PPL, GEN, EXEC with code execution) stored in the host's <code>outputs/jobs/</code> (the test job was deleted afterwards)</td></tr>
+<tr><td>test suite inside the container</td><td><code>docker run --rm -v &lt;project&gt;/data:/app/data:ro --entrypoint python evalkit:0.1.0 -m pytest -q -m "not docker" -p no:cacheprovider</code></td><td>136 passed, 2 skipped (need torch), 1 failed: the known broken documentation link <code>#progress-events</code>, unrelated to Docker; 124 s</td></tr>
+<tr><td>time zone</td><td><code>docker run --rm -e TZ=Asia/Seoul ... datetime.now()</code></td><td>passed: <code>KST</code>, same clock as the host (job ids match)</td></tr>
+<tr><td>run wrapper, Windows</td><td><code>powershell -File scripts\docker\evalkit-docker.ps1 jobs</code></td><td>passed: lists the host's jobs</td></tr>
+<tr><td>run wrapper, bash</td><td><code>bash scripts/docker/evalkit-docker.sh sandbox check</code></td><td>passed</td></tr>
+<tr><td>hf variant: torch</td><td><code>docker run --rm --entrypoint python evalkit:0.1.0-hf -c "import torch; ..."</code></td><td>passed: torch 2.10.0+cpu; the <code>hf</code> backend imports; profile <code>qwen2.5-0.5b</code> supports EXEC, GEN, LL, PPL</td></tr>
+<tr><td>hf variant: tests that need torch</td><td><code>... evalkit:0.1.0-hf -m pytest tests/test_suite_limits.py tests/test_hf_backend.py</code></td><td>passed: 7 of 7</td></tr>
+<tr><td>hf variant through the wrapper</td><td><code>powershell -File scripts\docker\evalkit-docker.ps1 -Hf sandbox check</code></td><td>passed</td></tr>
+<tr><td>model server reachable from the container</td><td><code>urllib.request.urlopen('http://192.168.170.108:8000/v1/models')</code> in the container</td><td><strong>not reachable</strong>, and not reachable from the host either: the server was down, not a Docker problem</td></tr>
+</tbody>
+</table>
+<h3 id="code-sandbox-tests">Code-sandbox image tests (backend: docker)<a class="headerlink" href="#code-sandbox-tests" title="Permanent link">&para;</a></h3>
+<table>
+<thead><tr><th>Check</th><th>Command</th><th>Result</th></tr></thead>
+<tbody>
+<tr><td>Docker self-test</td><td><code>python -m pytest -q -m docker tests/test_sandbox.py</code></td><td>passed (after the fixes below)</td></tr>
+<tr><td>numpy under the memory limit</td><td>program <code>import numpy as np; assert np.allclose(...)</code> through <code>docker_sandbox.run_programs</code></td><td>passed</td></tr>
+<tr><td>correct / wrong program</td><td><code>assert 1 + 1 == 2</code> / <code>assert 1 == 2</code></td><td>passed / failed, as expected</td></tr>
+<tr><td>fake pass with <code>exit(0)</code></td><td><code>exit(0)</code> then <code>assert False</code></td><td>failed, as expected</td></tr>
+<tr><td>fake pass with <code>os._exit(0)</code></td><td><code>import os; os._exit(0)</code></td><td>failed, as expected</td></tr>
+<tr><td>network</td><td><code>socket.create_connection(("1.1.1.1", 53))</code></td><td>failed, as expected (<code>--network none</code>)</td></tr>
+<tr><td>real benchmark code</td><td>all 164 HumanEval reference solutions with their tests</td><td>passed: 164 of 164</td></tr>
+</tbody>
+</table>
+<h3 id="transfer-tests">Transfer tests (save and load)<a class="headerlink" href="#transfer-tests" title="Permanent link">&para;</a></h3>
+<table>
+<thead><tr><th>Check</th><th>Command</th><th>Result</th></tr></thead>
+<tbody>
+<tr><td>save all images</td><td><code>powershell -File scripts\docker\save-images.ps1</code></td><td>passed: <code>evalkit:0.1.0</code>, <code>python:3.12-slim</code>, <code>evalkit:0.1.0-hf</code>, <code>evalkit-sandbox:1</code> in one 0.66 GB file (16 s), all four tags in its manifest</td></tr>
+<tr><td>checksum readable on Linux</td><td><code>sha256sum -c evalkit-images.tar.sha256</code></td><td>passed (after the fix below)</td></tr>
+<tr><td>load, Windows</td><td><code>powershell -File scripts\docker\load-images.ps1</code></td><td>passed: checksum ok, images loaded, <code>sandbox check</code> passed</td></tr>
+<tr><td>load, bash</td><td><code>bash scripts/docker/load-images.sh</code></td><td>passed: checksum ok, images loaded, <code>sandbox check</code> passed</td></tr>
+</tbody>
+</table>
+<h3 id="problems-found-and-fixed">Problems found and fixed<a class="headerlink" href="#problems-found-and-fixed" title="Permanent link">&para;</a></h3>
+<table>
+<thead><tr><th>Problem</th><th>Effect</th><th>Fix</th></tr></thead>
+<tbody>
+<tr><td>a <code># syntax=docker/dockerfile:1</code> line in the first Dockerfile draft</td><td>the build would download a frontend image: fails offline</td><td>line removed, with a comment why</td></tr>
+<tr><td>the whole <code>wheels/</code> folder was bind-mounted</td><td>adding <code>wheels/torch/</code> forced the base image to reinstall all dependencies</td><td>each Dockerfile mounts only the wheel folders it reads (verified: <code>CACHED</code>)</td></tr>
+<tr><td>the code expected <code>evalkit-sandbox:1</code>, which did not exist; only an obsolete <code>evalkit-sandbox:0.1.0</code> from an older project layout</td><td><code>backend: docker</code> would fail with "sandbox image not found"</td><td>image built; obsolete image deleted</td></tr>
+<tr><td>the sandbox image had no numpy</td><td>HumanEval+ / MBPP+ test code fails, pass@1 drops without an error</td><td>numpy installed offline from the bundle's wheel at the pinned version</td></tr>
+<tr><td>numpy in the sandbox: "OpenBLAS error: Memory allocation still failed"</td><td>every numpy program fails under the 512 MB address-space limit</td><td>one thread for numeric libraries (<code>OPENBLAS_NUM_THREADS=1</code> and others)</td></tr>
+<tr><td><code>exit(0)</code> before a failing assert counted as passed in the Docker sandbox (older than this work; found because the self-test could finally run)</td><td>a program could fake a pass</td><td>programs run through a wrapper: only a run to the end without any exception passes</td></tr>
+<tr><td>the checksum file written by <code>save-images.ps1</code> had Windows line endings</td><td><code>sha256sum -c</code> on Linux could not read it</td><td>written with Linux line endings</td></tr>
+<tr><td><code>build.ps1</code> ignored a failed <code>sandbox check</code></td><td>a broken image would look fine</td><td>it now stops with an error</td></tr>
+</tbody>
+</table>
+<h3 id="not-tested-yet">Not tested yet<a class="headerlink" href="#not-tested-yet" title="Permanent link">&para;</a></h3>
+<ul>
+<li>a real model evaluation through Docker: the vLLM server (192.168.170.108) was unreachable during the tests, from the host as well;</li>
+<li>a Linux host running the images (they were tested on Docker Desktop's Linux VM; evalkit itself was tested in an Ubuntu 24.04
+  container, see <a href="installation.html#running-on-ubuntu">Running on Ubuntu</a>);</li>
+<li>loading the transfer file on a second machine;</li>
+<li>a GPU variant (not prepared).</li>
+</ul>
+<h3 id="docker-desktop-stability-during-the-tests">Docker Desktop stability during the tests<a class="headerlink" href="#docker-desktop-stability-during-the-tests" title="Permanent link">&para;</a></h3>
+<p>While <code>C:</code> was nearly full (0.24 GB free at worst), Docker Desktop stopped twice and once could build images but not start
+containers (<code>docker run</code> hung; the engine dropped the connection). After a restart and a few minutes' wait, with about 5 GB free
+on <code>C:</code>, every test above ran normally. Containers of other projects with a restart policy (for example the dashboard's MongoDB)
+start together with Docker Desktop, which adds to the load right after a restart. Keep several GB free on <code>C:</code> even though the
+images are stored on <code>D:</code>.</p>
+<h3 id="rerunning-the-tests">Rerunning the tests<a class="headerlink" href="#rerunning-the-tests" title="Permanent link">&para;</a></h3>
+<p>On any machine with the images (for example after <code>load-images</code>), from the project folder:</p>
+<div class="highlight"><pre><span></span><code>docker compose config -q
+docker run --rm --entrypoint id evalkit:0.1.0
+docker compose run --rm evalkit sandbox check
+docker compose run --rm evalkit check-data
+docker compose run --rm evalkit run --model mock --suite examples --start-mock --limit 3
+docker compose run --rm --entrypoint python evalkit -m pytest -q -m "not docker" -p no:cacheprovider
+docker compose --profile hf run --rm --entrypoint python evalkit-hf -m pytest -q -p no:cacheprovider tests/test_hf_backend.py
+python main.py sandbox build &amp;&amp; python -m pytest -q -m docker tests/test_sandbox.py     # host installation, backend: docker
+</code></pre></div>
+<p>Delete the mock job from <code>outputs/jobs/</code> afterwards if you do not need it.</p>
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.sections", "navigation.indexes", "navigation.top", "search.highlight", "content.code.copy"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>

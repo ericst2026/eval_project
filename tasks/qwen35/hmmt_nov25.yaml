@@ -1,0 +1,34 @@
+# HMMT Nov 2025 (MathArena/hmmt_nov_2025, 30 problems), thinking mode: the card's math instruction
+# ("Please reason step by step, and put your final answer within \boxed{}."), the last \boxed{} answer
+# checked against the final answer (normalised string or math_verify). 4 sampled answers per problem
+# with the card's thinking-mode sampling, scored as their mean (avg@4, as MathArena averages runs).
+task: evalkit_q35_hmmt_nov25
+dataset_path: MathArena/hmmt_nov_2025
+test_split: train
+output_type: generate_until
+doc_to_text: !function utils.math_doc_to_text
+doc_to_target: answer
+process_results: !function utils.math_process_results
+repeats: 4
+filter_list:
+  - name: all
+    filter:
+      - function: take_first_k
+        k: 4
+metric_list:
+  - metric: avg_at_n
+    aggregation: mean
+    higher_is_better: true
+  - metric: boxed_found
+    aggregation: mean
+    higher_is_better: true
+generation_kwargs:
+  until: []
+  do_sample: true
+  temperature: 1.0
+  top_p: 0.95
+  top_k: 20
+  min_p: 0.0
+num_fewshot: 0
+metadata:
+  version: 1.0

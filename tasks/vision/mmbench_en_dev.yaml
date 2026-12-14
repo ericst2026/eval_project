@@ -1,0 +1,30 @@
+# Vision-language, Qwen3.5 card (tasks/vision/utils.py): MMBench EN dev with circular evaluation (official protocol): each question is asked once per rotation
+# of its options (4,329 questions -> about 15,000 requests) and counts only if all are right
+# (circular_acc, the headline metric). acc = per-request accuracy. lmms-lab/MMBench holds the v1.0
+# dev questions; the card reports v1.1.
+# Qwen3.5-4B card: 89.4 (MMBench-EN-DEV v1.1)
+task: evalkit_vl_mmbench_en_dev
+dataset_path: lmms-lab/MMBench
+custom_dataset: !function utils.load_mmbench
+test_split: test
+output_type: generate_until
+doc_to_image: !function utils.image_of
+doc_to_text: !function utils.mmbench_doc_to_text
+doc_to_target: answer_letter
+process_results: !function utils.mmbench_process_results
+metric_list:
+  - metric: circular_acc
+    aggregation: !function utils.circular_mean
+    higher_is_better: true
+  - metric: acc
+    aggregation: mean
+    higher_is_better: true
+  - metric: answer_found
+    aggregation: mean
+    higher_is_better: true
+generation_kwargs:
+  until: []
+  do_sample: false
+num_fewshot: 0
+metadata:
+  version: 1.0

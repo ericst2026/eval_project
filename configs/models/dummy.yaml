@@ -1,0 +1,6 @@
+# lm-eval's built-in random model: no server needed, scores are random.
+# Useful to test the pipeline and reports.
+name: dummy
+description: lm-eval dummy model (random answers)
+backend: dummy
+max_gen_toks: 64

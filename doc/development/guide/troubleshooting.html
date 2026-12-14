@@ -1,0 +1,3509 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Offline LLM evaluation platform built on lm-evaluation-harness">
+      
+      
+      
+      
+        <link rel="prev" href="results-storage.html">
+      
+      
+        <link rel="next" href="lm-eval-harness.html">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.1">
+    
+    
+      
+        <title>Troubleshooting evaluations - evalkit - offline LLM evaluation</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+        <script src="../../assets/vendor/iframe-worker-shim.js"></script>
+      
+    
+    
+      
+    
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#handling-problems-during-an-evaluation" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../../index.html" title="evalkit - offline LLM evaluation" class="md-header__button md-logo" aria-label="evalkit - offline LLM evaluation" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            evalkit - offline LLM evaluation
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Troubleshooting evaluations
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../../index.html" title="evalkit - offline LLM evaluation" class="md-nav__button md-logo" aria-label="evalkit - offline LLM evaluation" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    evalkit - offline LLM evaluation
+  </label>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../index.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    User guide
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    User guide
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/installation.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Installation (offline)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/docker.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Running in Docker
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/quickstart.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Quickstart
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/your-own-model.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Evaluate your own model
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/concepts.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Concepts
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/model-profiles.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Model profiles
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/generation-parameters.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Models and generation parameters
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/reproducing-published-scores.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reproducing published scores
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/backends.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Backends
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/suites.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Suites and benchmarks
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/benchmark-coverage.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Benchmark coverage
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/vision-language.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Vision-language evaluation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/running.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Running evaluations
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/partial-evaluation.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Partial evaluation and resume
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/results.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Results and storage
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/statistics.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Statistics
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/reports.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reports
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/code-execution.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Code execution
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/mt-bench.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    MT-Bench and judges
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/simpleqa.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    SimpleQA
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/datasets.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Datasets
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/troubleshooting.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Troubleshooting
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reference
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Reference
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/cli.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Commands
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../catalog/BENCHMARK_CATALOG.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Benchmark catalog
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../catalog/GENERATION_PARAMETERS.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Generation parameters per task
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../catalog/GENERATION_PARAMETERS_code_sampled.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Generation parameters (code_sampled)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../catalog/OFFLINE_AUDIT.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Offline audit
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Development
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Development
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_1" checked>
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="index.html" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Developer handbook
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_4_1" id="__nav_4_1_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_1_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_4_1">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Developer handbook
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="configuration.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Configuration
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="data-loading.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Loading datasets
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="prompts.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Prompt construction
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="model-invocation.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Model invocation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="scoring.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Scoring against ground truth
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="results-storage.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Result storage
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Troubleshooting evaluations
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="troubleshooting.html" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Troubleshooting evaluations
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#how-errors-surface" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        How errors surface
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="How errors surface">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#where-to-look" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Where to look
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#config-errors-profile-suite-registry" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Config errors (profile, suite, registry)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#unknown-task-names" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Unknown task names
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#missing-local-data" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Missing local data
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#capability-errors" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Capability errors
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#tokenizer-missing" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Tokenizer missing
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#server-unreachable-preflight-failures" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Server unreachable, preflight failures
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#timeouts-and-retries" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Timeouts and retries
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#partial-failures-and-resume" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Partial failures and resume
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Partial failures and resume">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#resume-refused" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Resume refused
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#jobs-that-look-running-but-are-dead" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Jobs that look running but are dead
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#context-length-overflow-and-truncation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Context-length overflow and truncation
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#thinking-never-finished" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Thinking never finished
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#answer-extraction-failures-and-0-scores" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Answer extraction failures and 0 % scores
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sandbox-self-test-failures-and-awaiting_sandbox" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Sandbox self-test failures and awaiting_sandbox
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#judge-problems-mt-bench-simpleqa" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Judge problems (MT-Bench, SimpleQA)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#out-of-memory-and-slow-dataset-preparation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Out of memory and slow dataset preparation
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#windows-specific-issues" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Windows-specific issues
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#stale-task-index-and-catalogs" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Stale task index and catalogs
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#docs-build-failures" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Docs build failures
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#checklist-my-score-looks-wrong" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Checklist: my score looks wrong
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#checklist-my-job-stopped" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Checklist: my job stopped
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="lm-eval-harness.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Inside lm-evaluation-harness
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="new-model.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    How to add a model
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="new-dataset.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    How to add a dataset
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="benchmark-types.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Building benchmarks by type
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../architecture.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Architecture
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../conventions.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Code conventions
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../testing.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Testing
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_5" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../extending/index.html" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Extending evalkit
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_4_5" id="__nav_4_5_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Extending evalkit
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../extending/benchmarks.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Add a benchmark
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../extending/qwen35-tasks.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Case study: Qwen3.5 card tasks
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../extending/backends.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Add a model backend
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../extending/storage.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Add a storage backend
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../extending/metrics.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Add a metric
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../extending/dataset-formats.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Add a dataset format
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../extending/custom-evaluations.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Judges and custom evaluations
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../LM_EVAL_CHANGES.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Changes to lm-eval
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../upgrading-lm-eval.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Upgrading lm-eval
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../offline-bundle.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Offline bundle
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../REQUIREMENTS.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Requirements
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../PROGRESS.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Project status
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#how-errors-surface" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        How errors surface
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="How errors surface">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#where-to-look" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Where to look
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#config-errors-profile-suite-registry" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Config errors (profile, suite, registry)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#unknown-task-names" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Unknown task names
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#missing-local-data" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Missing local data
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#capability-errors" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Capability errors
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#tokenizer-missing" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Tokenizer missing
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#server-unreachable-preflight-failures" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Server unreachable, preflight failures
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#timeouts-and-retries" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Timeouts and retries
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#partial-failures-and-resume" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Partial failures and resume
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Partial failures and resume">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#resume-refused" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Resume refused
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#jobs-that-look-running-but-are-dead" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Jobs that look running but are dead
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#context-length-overflow-and-truncation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Context-length overflow and truncation
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#thinking-never-finished" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Thinking never finished
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#answer-extraction-failures-and-0-scores" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Answer extraction failures and 0 % scores
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#sandbox-self-test-failures-and-awaiting_sandbox" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Sandbox self-test failures and awaiting_sandbox
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#judge-problems-mt-bench-simpleqa" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Judge problems (MT-Bench, SimpleQA)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#out-of-memory-and-slow-dataset-preparation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Out of memory and slow dataset preparation
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#windows-specific-issues" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Windows-specific issues
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#stale-task-index-and-catalogs" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Stale task index and catalogs
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#docs-build-failures" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Docs build failures
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#checklist-my-score-looks-wrong" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Checklist: my score looks wrong
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#checklist-my-job-stopped" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Checklist: my job stopped
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+
+<h1 id="handling-problems-during-an-evaluation">Handling problems during an evaluation<a class="headerlink" href="#handling-problems-during-an-evaluation" title="Permanent link">&para;</a></h1><div class="admonition note"><p class="admonition-title">Note (2026-11-27)</p><p>The Markdown sources of this documentation (<code>doc/src/</code>) were deleted at the owner's request. <code>doc/</code> is the final HTML documentation and can no longer be rebuilt with <code>python main.py dev docs</code>, which now only writes the command reference to <code>outputs/catalog/cli.md</code>. Catalogs (<code>catalog</code>, <code>params</code>) are written to <code>outputs/catalog/</code>. To change a page, edit its <code>.html</code> file.</p></div>
+<p>This page is for the person who has to find out <strong>why</strong> a job failed or a
+score looks wrong, and fix it in the code or the configuration. The short
+user-facing table is in <a href="../../user-guide/troubleshooting.html">Troubleshooting</a>;
+the file formats referred to here are described in
+<a href="results-storage.html">How results are stored</a>.</p>
+<h2 id="how-errors-surface">How errors surface<a class="headerlink" href="#how-errors-surface" title="Permanent link">&para;</a></h2>
+<p>All deliberate errors derive from <code>EvalkitError</code> (<code>src/evalkit/errors.py</code>):</p>
+<table>
+<thead>
+<tr>
+<th>Class</th>
+<th>Meaning</th>
+<th>Main raise sites</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ConfigError</code></td>
+<td>a YAML config or option is wrong</td>
+<td><code>config/yaml_utils.py</code> (<code>find_config</code>, <code>read_yaml</code>, <code>reject_unknown_keys</code>, <code>expand_variables</code>), <code>config/models.py</code> (<code>_validate</code>, <code>_apply_thinking</code>, <code>_resolve_tokenizer</code>), <code>config/suites.py</code>, <code>catalog/expand.py</code> <code>expand_to_leaf_tasks</code>, <code>runner/executor.py</code> <code>_check_images</code> / <code>_check_decoding</code> / <code>_check_judge</code>, <code>thinking.py</code> <code>verify_template</code>, <code>backends/vllm.py</code> <code>lm_eval_model</code>, <code>backends/hf.py</code>, <code>long_context.py</code>, <code>sandbox/settings.py</code></td>
+</tr>
+<tr>
+<td><code>DataNotFoundError</code> → <code>LocalDatasetError</code></td>
+<td>data not in <code>data/</code></td>
+<td><code>offline.py</code> <code>resolve</code> / <code>_resolve_task_data_files</code> (<code>LocalDatasetError</code> is defined in <code>offline.py</code>)</td>
+</tr>
+<tr>
+<td><code>CapabilityError</code></td>
+<td>backend cannot serve a request type</td>
+<td><code>capabilities.py</code> <code>check_tasks</code>, <code>executor._check_judge</code>, <code>chat_client.ChatClient.__init__</code></td>
+</tr>
+<tr>
+<td><code>BackendError</code></td>
+<td>server unreachable or unusable</td>
+<td><code>backends/vllm.py</code> <code>preflight</code>, <code>chat_client.ChatClient.chat</code>, <code>backends/hf.py</code></td>
+</tr>
+<tr>
+<td><code>RunError</code></td>
+<td>job cannot start, resume or finish</td>
+<td><code>executor._open_job</code> (resume checks), <code>executor._run_task</code>, <code>runner/plan.py</code> <code>plan_tasks</code> / <code>_plan_one</code>, <code>runner/custom_tasks.py</code>, <code>sandbox/scoring.py</code></td>
+</tr>
+<tr>
+<td><code>StorageError</code></td>
+<td>job not found / not writable</td>
+<td><code>storage/files.py</code> <code>load_job</code>, <code>regroup</code></td>
+</tr>
+<tr>
+<td><code>ReportError</code></td>
+<td>report cannot be built</td>
+<td><code>reports/*_report.py</code></td>
+</tr>
+</tbody>
+</table>
+<p><code>cli.main</code> catches <code>EvalkitError</code> and prints <code>error: &lt;message&gt;</code> to stderr with
+exit code 1 and <strong>no traceback</strong>. Any other exception prints a full traceback:
+that is either a bug in evalkit or an error inside lm-eval that evalkit did not
+wrap. <code>python main.py -v ...</code> switches logging to DEBUG.</p>
+<p>Errors inside <code>simple_evaluate</code> (server errors after all retries, a bug in a
+task's <code>utils.py</code>, scoring errors) are caught in <code>executor._run_task</code>, stored as
+the task's <code>error</code> (<code>"&lt;Type&gt;: &lt;message&gt;"</code>, first 500 characters) and re-raised
+as <code>RunError("task X failed: ... continue with python main.py run --resume &lt;job&gt; ...")</code>.
+The original exception is chained (<code>from exc</code>); run with <code>-v</code> to see more of the
+lm-eval log around it.</p>
+<h3 id="where-to-look">Where to look<a class="headerlink" href="#where-to-look" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Source</th>
+<th>What it tells you</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The console / run log</td>
+<td>evalkit only logs to stderr (<code>logging.basicConfig</code> in <code>cli.main</code>); there is no log file. Capture it: <code>python main.py run ... 2&gt;&amp;1 \| Tee-Object run.log</code></td>
+</tr>
+<tr>
+<td><code>EVALKIT_PROGRESS</code> lines in the log</td>
+<td>which task started, finished, failed (<code>runner/progress.py</code>)</td>
+</tr>
+<tr>
+<td><code>outputs/jobs/&lt;job&gt;/job.json</code></td>
+<td><code>status</code>, per task <code>status</code> and <code>error</code></td>
+</tr>
+<tr>
+<td><code>tasks/.../samples.jsonl</code></td>
+<td>the exact prompt, raw outputs, extracted answer and per-document metrics, <code>request_errors</code>, <code>thinking_finished</code>, <code>execution</code></td>
+</tr>
+<tr>
+<td><code>tasks/.../result.json</code> <code>context</code></td>
+<td>the decoding parameters really used (<code>generation</code>), <code>scoring</code>, timestamps</td>
+</tr>
+<tr>
+<td><code>work/requests.jsonl</code></td>
+<td>every HTTP attempt: replica, latency, <code>error</code> (e.g. <code>TimeoutError()</code>), <code>thinking_finished</code></td>
+</tr>
+<tr>
+<td><code>python main.py report run &lt;job&gt;</code></td>
+<td>diagnostics per task: extraction failures, truncation, empty outputs, request errors</td>
+</tr>
+<tr>
+<td><code>python main.py report errors &lt;job&gt; &lt;task&gt;</code></td>
+<td>failure patterns of one task</td>
+</tr>
+</tbody>
+</table>
+<p>Quick job inspection without opening files:</p>
+<div class="highlight"><pre><span></span><code><span class="n">python</span> <span class="n">main</span><span class="p">.</span><span class="n">py</span> <span class="n">jobs</span>                                  <span class="c"># status and tasks done/total of every job</span>
+<span class="n">python</span> <span class="n">-c</span> <span class="s2">"import json,sys; j=json.load(open(sys.argv[1],encoding='utf-8')); [print(n,t['status'],t.get('error')) for n,t in j['tasks'].items() if t['status']!='done']"</span> <span class="n">outputs</span><span class="p">/</span><span class="n">jobs</span><span class="p">/&lt;</span><span class="n">job</span><span class="p">&gt;/</span><span class="n">job</span><span class="p">.</span><span class="n">json</span>
+</code></pre></div>
+<h2 id="config-errors-profile-suite-registry">Config errors (profile, suite, registry)<a class="headerlink" href="#config-errors-profile-suite-registry" title="Permanent link">&para;</a></h2>
+<p><strong>Symptom:</strong> <code>error: no models config 'x'. Available: ...</code>,
+<code>...: unknown keys [...]. Allowed: [...]</code>, <code>invalid YAML</code>,
+<code>environment variable X is not set (referenced as ${env:X})</code>,
+<code>the suite has no tasks</code>, <code>limit must be a count like 50 or a fraction like 0.1</code>.</p>
+<p><strong>Where:</strong> <code>config/yaml_utils.py</code> (<code>find_config</code>, <code>read_yaml</code>,
+<code>reject_unknown_keys</code>, <code>expand_variables</code>), <code>config/models.py</code>
+<code>load_model_profile</code> / <code>_validate</code>, <code>config/suites.py</code>.
+All of these run before a job is created, so nothing is written.</p>
+<p><strong>Fix:</strong> the message names the file and the key. Unknown keys are rejected on
+purpose (a typo like <code>max_gen_tok</code> would otherwise be ignored silently); the
+allowed keys are the <code>ModelProfile</code> dataclass fields (<code>config/models.py</code>) or
+<code>TASK_KEYS</code> (<code>config/suites.py</code>). A profile change after a job started makes
+<code>--resume</code> refuse (see <a href="#resume-refused">Resume refused</a>).</p>
+<p>The dataset registry <code>configs/datasets.yaml</code> (<code>catalog/dataset_registry.py</code>
+<code>load_registry</code>) only supplies <code>dataset_revision</code> for result rows; a repo
+missing from it gives <code>dataset_revision: null</code>, not an error. It is
+regenerated with <code>python main.py dev registry</code> (needs internet).</p>
+<h2 id="unknown-task-names">Unknown task names<a class="headerlink" href="#unknown-task-names" title="Permanent link">&para;</a></h2>
+<p><strong>Symptom:</strong> <code>error: lm-eval has no task, group or tag named 'X'. Check the
+exact name with evalkit tasks --search &lt;text&gt;.</code></p>
+<p><strong>Where:</strong> <code>catalog/expand.py</code> <code>expand_to_leaf_tasks</code>, called by
+<code>runner/plan.py</code> <code>leaf_tasks</code> for every suite entry.</p>
+<p><strong>Fix:</strong> there is no <code>tasks</code> command (the hint in the message is outdated).
+Find the name with <code>python main.py lm-eval list tasks</code> (or search
+<code>lm-evaluation-harness/lm_eval/tasks/</code> and <code>tasks/</code> for <code>task: X</code>). Custom
+task YAMLs in <code>tasks/</code> are found through <code>include_path</code>
+(<code>lm_eval_bridge.make_task_manager</code>).</p>
+<p>Related: <code>error: no tasks selected from suite 'S' (check --tasks / --exclude)</code>
+(<code>plan_tasks</code>) means <code>--tasks</code> matched nothing or <code>--exclude</code> / the suite's
+<code>exclude:</code> removed everything. <code>--tasks</code> names that do not exist are <strong>not</strong>
+reported individually; they just match nothing.</p>
+<h2 id="missing-local-data">Missing local data<a class="headerlink" href="#missing-local-data" title="Permanent link">&para;</a></h2>
+<p><strong>Symptom:</strong> <code>error: task 'X' cannot run: its dataset is not in data/ on this
+machine...</code> or <code>error: cannot build task 'X': &lt;Type&gt;: &lt;message&gt;</code>.</p>
+<p><strong>Where:</strong> <code>runner/plan.py</code> <code>_plan_one</code>. Every task is built once during
+planning (before the job exists). <code>_is_missing_local_data</code> walks the exception
+chain for <code>LocalDatasetError</code> (raised by <code>offline.py</code> <code>resolve</code>:
+<code>"&lt;repo&gt;: not downloaded"</code>, <code>"config 'c' not found under &lt;root&gt;"</code>,
+<code>"mixed file types"</code>, <code>"data file 'f' not found"</code>) or for Hugging Face's
+<code>OfflineModeIsEnabled</code> (a library tried the Hub and <code>HF_HUB_OFFLINE=1</code>, set by
+<code>paths.apply_offline_env</code>, blocked it).</p>
+<p><strong>Diagnosis:</strong> <code>python main.py check-data</code> (writes <code>outputs/data_check.json</code>)
+lists every task whose files are missing. For "cannot build" errors, the
+<code>&lt;Type&gt;: &lt;message&gt;</code> part is the real cause: often a <code>KeyError</code> in a task's
+<code>process_docs</code>, or a split name that <code>offline.py</code> maps differently
+(<code>SPLIT_RENAMES</code>, <code>OVERRIDES</code> at the top of <code>offline.py</code>).</p>
+<p><strong>Fix:</strong> <code>--exclude "X"</code> (globs allowed, recorded in <code>settings.exclude</code>) or an
+<code>exclude:</code> line in the suite; or copy the dataset into <code>data/hf/&lt;org&gt;/&lt;repo&gt;/</code>.
+evalkit never downloads at run time. New file layouts are handled in
+<code>offline.py</code> (see <a href="data-loading.html">Data loading</a> and
+<a href="new-dataset.html">Add a dataset</a>).</p>
+<h2 id="capability-errors">Capability errors<a class="headerlink" href="#capability-errors" title="Permanent link">&para;</a></h2>
+<p>All checked in <code>executor.run_job</code> <strong>before</strong> the job is created.</p>
+<table>
+<thead>
+<tr>
+<th>Message</th>
+<th>Where</th>
+<th>Cause / fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>model 'P' (backend vllm, endpoint chat) cannot run N task(s): t (LL) ...</code></td>
+<td><code>capabilities.check_tasks</code> with <code>VLLMBackend.capabilities</code></td>
+<td>chat endpoints and thinking profiles serve only <code>GEN</code> and <code>EXEC</code>. Use a <code>completions</code> non-thinking profile for LL/PPL tasks, or drop them</td>
+</tr>
+<tr>
+<td><code>thinking mode cannot score humaneval, ...: these code tasks expect bare code</code></td>
+<td><code>executor._check_decoding</code></td>
+<td>EXEC tasks without <code>metadata.chat_code: true</code> read bare code; run them non-thinking</td>
+</tr>
+<tr>
+<td><code>thinking mode cannot run X: these tasks write the start of the model's reply (gen_prefix)</code></td>
+<td><code>_check_decoding</code></td>
+<td><code>gen_prefix</code> would close the thinking block; run non-thinking or <code>--exclude</code></td>
+</tr>
+<tr>
+<td><code>... need(s) a judge model: add --judge &lt;profile&gt;</code></td>
+<td><code>_check_judge</code></td>
+<td>MT-Bench / SimpleQA need <code>--judge</code></td>
+</tr>
+<tr>
+<td><code>... talk(s) to the model over a chat API, which backend 'hf' does not have</code></td>
+<td><code>_check_judge</code></td>
+<td>custom evaluations need a vLLM profile (<code>serves_chat_api</code>)</td>
+</tr>
+<tr>
+<td><code>X: image task(s), but model profile 'P' sends no images (max_images: 0)</code></td>
+<td><code>_check_images</code></td>
+<td>set <code>max_images</code> (needs <code>backend: vllm</code>, <code>endpoint: chat</code>, enforced in <code>config/models.py</code> <code>_validate</code>)</td>
+</tr>
+<tr>
+<td>repeats/sampling message from <code>generation.check_repeats_sample</code></td>
+<td><code>_check_decoding</code></td>
+<td>a task with several answers per problem needs sampling; fix the profile's or suite's <code>gen_kwargs</code></td>
+</tr>
+</tbody>
+</table>
+<p><code>asks for thinking mode, but the chat template does not open a thinking block</code>
+(or the non-thinking variant) is a <code>ConfigError</code> from <code>thinking.verify_template</code>.
+It runs inside <code>VLLMBackend.preflight</code>, i.e. <strong>after</strong> <code>job.json</code> was created,
+so it leaves a job in status <code>running</code> with every task <code>pending</code> (see
+<a href="#jobs-that-look-running-but-are-dead">Jobs that look running but are dead</a>).
+Cause: wrong tokenizer, a model without thinking mode, or other thinking tokens
+(<code>think_end_token</code>). <code>python main.py check-thinking --model &lt;profile&gt;</code> checks
+the server side.</p>
+<h2 id="tokenizer-missing">Tokenizer missing<a class="headerlink" href="#tokenizer-missing" title="Permanent link">&para;</a></h2>
+<p><strong>Symptom:</strong> <code>error: model profile 'P': endpoint 'completions' needs the
+model's tokenizer ... none was found in data/tokenizers/ for 'name'</code>, or
+<code>P.yaml: tokenizer 'X' is neither a folder nor a model found in data/tokenizers/</code>,
+or <code>thinking: true needs the model's tokenizer</code>, or
+<code>RULER tasks need the model profile's local tokenizer path</code>.</p>
+<p><strong>Where:</strong> <code>config/models.py</code> <code>_resolve_tokenizer</code> (lookup by <code>tokenizer</code>, then
+<code>model_path</code>'s folder, then <code>served_model_name</code> via <code>tokenizers.find_tokenizer</code>),
+<code>backends/vllm.py</code> <code>lm_eval_model</code>, <code>thinking.verify_template</code>,
+<code>long_context.ruler_metadata</code>.</p>
+<p><strong>Fix:</strong> put the tokenizer files (no weights) in
+<code>data/tokenizers/&lt;org&gt;/&lt;model&gt;/</code> (<code>python main.py dev tokenizers --repo
+&lt;org&gt;/&lt;model&gt;</code> on a machine with internet), or set <code>tokenizer:</code> to a folder.
+A tokenizer that does not match the served model is <strong>not</strong> detected: LL
+requests are sent as token ids, so a wrong tokenizer silently produces wrong
+log-likelihoods (scores near chance).</p>
+<h2 id="server-unreachable-preflight-failures">Server unreachable, preflight failures<a class="headerlink" href="#server-unreachable-preflight-failures" title="Permanent link">&para;</a></h2>
+<p><strong>Symptom:</strong> <code>error: cannot reach the model server at http://.../v1/models
+(...). Is vLLM running and the URL in &lt;profile&gt; correct?</code>, or
+<code>environment variable X (api_key_env) is not set</code>.</p>
+<p><strong>Where:</strong> <code>backends/vllm.py</code> <code>VLLMBackend.preflight</code>, called in
+<code>executor.run_job</code> after the job was created (or reopened). It sends
+<code>GET &lt;base_url&gt;/models</code> with a 10 s timeout to <strong>every</strong> replica.</p>
+<p><strong>Fix:</strong> check <code>base_urls</code> (must end in <code>/v1</code>), the network, the server. Then
+<code>--resume &lt;job&gt;</code> the job that was just created (it has no results yet) or
+delete its folder. A server that is up but serves another model name fails
+later, inside the first task, with HTTP 404 in <code>work/requests.jsonl</code>.</p>
+<h2 id="timeouts-and-retries">Timeouts and retries<a class="headerlink" href="#timeouts-and-retries" title="Permanent link">&para;</a></h2>
+<p><strong>Where:</strong> retries are lm-eval's: <code>lm_eval/models/api_models.py</code> wraps
+<code>amodel_call</code> in tenacity <code>retry(stop=stop_after_attempt(max_retries),
+wait=wait_exponential(multiplier=0.5, min=1, max=10), reraise=True)</code>, so
+<code>retry.max_retries</code> in the profile is the <strong>total number of attempts</strong>. The
+timeout is <code>aiohttp.ClientTimeout(total=timeout_s)</code> per request. Defaults
+(<code>config/models.py</code>): <code>timeout_s: 300</code>, <code>max_retries: 3</code>. Custom evaluations
+use their own loop in <code>chat_client.ChatClient.chat</code> (same two settings,
+<code>BackendError</code> after the last attempt).</p>
+<p><strong>Diagnosis:</strong> every failed attempt is a line in <code>work/requests.jsonl</code> with
+<code>error</code> set, e.g. from the example job (thinking, 81,920-token answers,
+<code>timeout_s: 3600</code>):</p>
+<div class="highlight"><pre><span></span><code><span class="p">{</span><span class="nt">"key"</span><span class="p">:</span><span class="w"> </span><span class="s2">"adbaf3d92daa7eaa"</span><span class="p">,</span><span class="w"> </span><span class="nt">"kind"</span><span class="p">:</span><span class="w"> </span><span class="s2">"generate"</span><span class="p">,</span><span class="w"> </span><span class="nt">"replica"</span><span class="p">:</span><span class="w"> </span><span class="s2">"http://&lt;server&gt;:8000/v1/completions"</span><span class="p">,</span><span class="w"> </span><span class="nt">"latency_s"</span><span class="p">:</span><span class="w"> </span><span class="mf">3600.6347</span><span class="p">,</span><span class="w"> </span><span class="nt">"error"</span><span class="p">:</span><span class="w"> </span><span class="s2">"TimeoutError()"</span><span class="p">}</span>
+</code></pre></div>
+<div class="highlight"><pre><span></span><code><span class="nb">Select-String</span> <span class="n">-Path</span> <span class="n">outputs</span><span class="p">/</span><span class="n">jobs</span><span class="p">/&lt;</span><span class="n">job</span><span class="p">&gt;/</span><span class="n">work</span><span class="p">/</span><span class="n">requests</span><span class="p">.</span><span class="n">jsonl</span> <span class="n">-Pattern</span> <span class="s1">'"error": "'</span> <span class="p">|</span> <span class="nb">Measure-Object</span>
+</code></pre></div>
+<p>The errors are also copied into each record's <code>request_errors</code>
+(<code>records.load_request_log</code>, matched by prompt key), so a document whose
+request was retried and then succeeded still shows its earlier errors. Non-2xx
+responses are additionally logged as <code>WARNING ... request to &lt;url&gt; failed
+(&lt;status&gt;): &lt;body&gt;</code> (<code>lm_models._ReplicaMixin._post</code>).</p>
+<p><strong>Fix:</strong> if all attempts fail, the task fails with <code>RunError</code> and the job
+stops. Raise <code>timeout_s</code> for long generations (a timed-out request has used
+GPU time for nothing and is retried from scratch), raise <code>max_retries</code> for a
+flaky server, lower <code>max_concurrent_per_replica</code> if the server is overloaded
+or runs out of KV cache. Changing <code>timeout_s</code>, <code>max_retries</code> or
+<code>max_concurrent_per_replica</code> does <strong>not</strong> block <code>--resume</code> (they are not in
+<code>executor.GENERATION_SETTINGS</code>).</p>
+<h2 id="partial-failures-and-resume">Partial failures and resume<a class="headerlink" href="#partial-failures-and-resume" title="Permanent link">&para;</a></h2>
+<p>The first failed task stops the job (<code>_run_task</code> re-raises); later tasks stay
+<code>pending</code>. Continue with exactly the original options:</p>
+<div class="highlight"><pre><span></span><code><span class="n">python</span> <span class="n">main</span><span class="p">.</span><span class="n">py</span> <span class="n">run</span> <span class="p">-</span><span class="n">-model</span> <span class="p">&lt;</span><span class="n">profile</span><span class="p">&gt;</span> <span class="p">-</span><span class="n">-suite</span> <span class="p">&lt;</span><span class="n">suite</span><span class="p">&gt;</span> <span class="p">&lt;</span><span class="n">same</span> <span class="p">-</span><span class="n">-limit</span><span class="p">/-</span><span class="n">-sample</span><span class="p">/-</span><span class="n">-seed</span><span class="p">/-</span><span class="n">-exclude</span><span class="p">/-</span><span class="n">-sampling-seed</span><span class="p">/-</span><span class="n">-judge</span><span class="p">/-</span><span class="n">-ruler-lengths</span><span class="p">&gt;</span> <span class="p">-</span><span class="n">-resume</span> <span class="p">&lt;</span><span class="n">job_id</span><span class="p">&gt;</span>
+</code></pre></div>
+<p>What is reused (details in
+<a href="results-storage.html#resume-semantics">How results are stored</a>):</p>
+<ul>
+<li><code>done</code> and <code>awaiting_sandbox</code> tasks are skipped.</li>
+<li>The interrupted task runs again; greedy and log-likelihood requests that
+  were answered come from <code>work/request_cache_rank0.db</code>; lm-eval logs
+  <code>Cached requests: N, Requests remaining: M</code>.</li>
+<li><strong>Sampled requests (<code>do_sample: true</code>) are never taken from the cache</strong>
+  (lm-eval's <code>CachingLM</code> skips them and logs <code>... include non-deterministic
+  sampling. Caching will not be performed</code>). A sampled task interrupted after
+  hours starts again from zero. Split long sampled suites into several jobs,
+  or give the tasks suite <code>limit:</code>s, if that matters.</li>
+<li>Custom evaluations reuse every answer and judgment in
+  <code>work/&lt;task&gt;_cache.jsonl</code>.</li>
+</ul>
+<h3 id="resume-refused">Resume refused<a class="headerlink" href="#resume-refused" title="Permanent link">&para;</a></h3>
+<p><code>executor._open_job</code> raises <code>RunError</code> when the job and the command differ:</p>
+<table>
+<thead>
+<tr>
+<th>Message</th>
+<th>Cause</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>was run with model 'A' and suite 'B'</code></td>
+<td>other <code>--model</code> / <code>--suite</code></td>
+</tr>
+<tr>
+<td><code>used subset {...}; resume with the same subset options</code></td>
+<td><code>--limit</code>, <code>--sample</code> or <code>--seed</code> differ. The seed is compared even for full runs, so a job started with <code>--seed 1</code> needs <code>--seed 1</code></td>
+</tr>
+<tr>
+<td><code>used RULER lengths ...</code></td>
+<td><code>--ruler-lengths</code>, or <code>max_length</code> changed (lengths are capped by it)</td>
+</tr>
+<tr>
+<td><code>was run with different model settings (k, ...)</code></td>
+<td>a profile field in <code>GENERATION_SETTINGS</code> changed</td>
+</tr>
+<tr>
+<td><code>the generation settings of X changed</code> / <code>the suite's limit changed for X</code></td>
+<td>suite <code>gen_kwargs</code> / <code>limit</code> or profile <code>task_gen_kwargs</code> changed</td>
+</tr>
+<tr>
+<td><code>used --exclude ...</code>, <code>used --sampling-seed ...</code>, <code>used judge ...</code></td>
+<td>those options differ</td>
+</tr>
+</tbody>
+</table>
+<p>The intended fix is a new job. If you are certain the change does not affect
+results (e.g. you only fixed the profile's <code>description</code>), it is not in the
+check anyway.</p>
+<h3 id="jobs-that-look-running-but-are-dead">Jobs that look running but are dead<a class="headerlink" href="#jobs-that-look-running-but-are-dead" title="Permanent link">&para;</a></h3>
+<p><code>job.json</code> is marked <code>failed</code> only when the exception comes out of
+<code>simple_evaluate</code> in <code>_run_task</code>. These leave <code>status: running</code> and
+<code>finished_at: null</code>:</p>
+<ul>
+<li>Ctrl+C or a killed process (<code>KeyboardInterrupt</code> is not caught by
+  <code>except Exception</code>; the task also stays <code>running</code>);</li>
+<li>preflight failures (<code>BackendError</code>, <code>verify_template</code>'s <code>ConfigError</code>);</li>
+<li>a failing sandbox self-test during the run (<code>_score_in_sandbox</code>);</li>
+<li>an <code>EvalkitError</code> from a custom evaluation (task <code>failed</code> with
+  <code>error: "see the error message"</code>; the real message is only in the console).</li>
+</ul>
+<p>A program following the progress events gets <code>job_done</code> with
+<code>status: failed</code> in all these cases (<code>run_job</code>'s <code>except BaseException</code>).
+Resume works the same way for all of them.</p>
+<h2 id="context-length-overflow-and-truncation">Context-length overflow and truncation<a class="headerlink" href="#context-length-overflow-and-truncation" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Endpoint</th>
+<th>What happens</th>
+<th>Where</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>completions</code> (tokenized requests)</td>
+<td>generation: the prompt is <strong>left-truncated</strong> to <code>max_length - max_gen_toks</code> tokens with only a warning <code>Some contexts exceeded ... They were left truncated.</code>; LL: <code>Context length ... &gt; max_length ... Left truncating context.</code></td>
+<td><code>lm_eval/models/api_models.py</code> <code>generate_until</code>, <code>_loglikelihood_tokens</code> (lm-eval subtracts 1 from <code>max_length</code>)</td>
+</tr>
+<tr>
+<td><code>chat</code></td>
+<td>no length check (<code>Tokenized requests are disabled. Context + generation length is not checked.</code>); vLLM rejects the request with HTTP 400, lm-eval retries until <code>max_retries</code> and the task fails</td>
+<td>same file</td>
+</tr>
+</tbody>
+</table>
+<p>The stored <code>prompt</code> in <code>samples.jsonl</code> is the <strong>untruncated</strong> prompt, so
+truncation is not visible in the records. Compare <code>prompt_tokens</code> with the
+profile's <code>max_length - max_gen_toks</code>, and search the run log for
+<code>left truncated</code>. Fix: raise <code>max_length</code> to the server's real context window
+(it must not exceed it), or lower <code>max_gen_toks</code> for that task
+(<code>task_gen_kwargs</code>). Both change <code>GENERATION_SETTINGS</code>: start a new job.</p>
+<p>Truncated <strong>outputs</strong> (generation hit <code>max_gen_toks</code>) are counted by
+<code>reports/diagnostics.py</code> <code>_count_truncated</code> (<code>output_tokens</code> ≥ 98 % of the
+limit). Note that the run report passes the profile-level <code>max_gen_toks</code>
+(<code>reports/run_report.py</code>), not a per-task override from <code>task_gen_kwargs</code>, so
+for tasks with a larger per-task limit this count is too high; the limit
+really used is <code>result.json</code> → <code>context.generation.max_tokens</code>.</p>
+<h2 id="thinking-never-finished">Thinking never finished<a class="headerlink" href="#thinking-never-finished" title="Permanent link">&para;</a></h2>
+<p><strong>Symptom:</strong> warning <code>X: N of M questions (K of L answers) never finished
+thinking (token limit) and count as wrong; raise max_gen_toks if this is
+frequent</code> (<code>executor._run_task</code>); low scores on long math or code tasks.</p>
+<p><strong>Mechanism:</strong> in thinking mode <code>lm_models._ReplicaMixin.amodel_call</code> removes
+the stop sequences from the request, takes the answer after the last
+<code>&lt;/think&gt;</code> (<code>thinking.split_answer</code>, or <code>split_chat_choice</code> for chat
+endpoints with a reasoning parser) and logs <code>thinking_finished</code> per request.
+An unfinished block gives an <strong>empty answer</strong>, scored as wrong.
+<code>records.build_records</code> copies <code>thinking_finished</code> into each record (false if
+any request of the prompt did not finish).</p>
+<p><strong>Diagnosis:</strong></p>
+<div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
+<span class="n">recs</span> <span class="o">=</span> <span class="p">[</span><span class="n">json</span><span class="o">.</span><span class="n">loads</span><span class="p">(</span><span class="n">l</span><span class="p">)</span> <span class="k">for</span> <span class="n">l</span> <span class="ow">in</span> <span class="nb">open</span><span class="p">(</span><span class="s2">"outputs/jobs/&lt;job&gt;/tasks/&lt;task&gt;/samples.jsonl"</span><span class="p">,</span> <span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span><span class="p">)]</span>
+<span class="n">bad</span> <span class="o">=</span> <span class="p">[</span><span class="n">r</span> <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">recs</span> <span class="k">if</span> <span class="n">r</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"thinking_finished"</span><span class="p">)</span> <span class="ow">is</span> <span class="kc">False</span><span class="p">]</span>
+<span class="nb">print</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">bad</span><span class="p">),</span> <span class="s2">"of"</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">recs</span><span class="p">),</span> <span class="p">[</span><span class="n">r</span><span class="p">[</span><span class="s2">"output_tokens"</span><span class="p">]</span> <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">bad</span><span class="p">[:</span><span class="mi">10</span><span class="p">]])</span>
+</code></pre></div>
+<p><code>result.json</code> <code>context.thinking_unfinished</code> holds the same information
+(an integer in older jobs, the list of unfinished records in current code).</p>
+<p><strong>Fix:</strong> raise <code>max_gen_toks</code> for the task (<code>task_gen_kwargs</code>, e.g.
+<code>evalkit_q35_hmmt*: {max_gen_toks: 81920}</code>) and <code>timeout_s</code> with it; start a
+new job. If many answers are unfinished at a large limit, check
+<code>presence_penalty</code> / sampling settings against the model card (looping
+reasoning). A <code>ValueError: thinking mode, but this prompt does not end in an
+open thinking block</code> from <code>_require_open_thinking</code> means a prompt was rendered
+in the other mode: a task template or <code>gen_prefix</code> closed the block.</p>
+<h2 id="answer-extraction-failures-and-0-scores">Answer extraction failures and 0 % scores<a class="headerlink" href="#answer-extraction-failures-and-0-scores" title="Permanent link">&para;</a></h2>
+<p><strong>Symptom:</strong> a generation task far below expectations, or exactly 0.</p>
+<p><strong>Diagnosis:</strong></p>
+<ol>
+<li><code>python main.py report run &lt;job&gt;</code>: the diagnostics table shows extraction
+   failures per filter (<code>reports/diagnostics.py</code> <code>_extraction_failures</code>
+   counts records whose <code>extracted</code> values are all in <code>INVALID_EXTRACTIONS</code> =
+   <code>{"[invalid]", "", "None"}</code>), empty outputs and truncated outputs.</li>
+<li>The evalkit card tasks (<code>tasks/qwen35/</code>) report a second metric next to
+   <code>acc</code>: <code>answer_found</code> (MMLU-Pro, MMLU-Redux, C-Eval, SuperGPQA,
+   LongBench v2) or <code>boxed_found</code> (HMMT), computed in <code>tasks/qwen35/utils.py</code>.
+   <code>acc</code> close to <code>answer_found</code> means the model answered but in the wrong
+   format; a low <code>answer_found</code> means extraction failed. In the example job,
+   MMLU-Pro has <code>acc</code> 0.786 and <code>answer_found</code> 0.966: 3.4 % of answers had no
+   extractable letter (27 of them never finished thinking).</li>
+<li>Open a few records with <code>filters.&lt;f&gt;.extracted</code> wrong: compare <code>outputs</code>
+   with <code>extracted</code>. If the answer is visible in <code>outputs</code> but not extracted,
+   the filter (regex in the task YAML or <code>utils.py</code>) is the problem, not the
+   model.</li>
+<li>GSM8K-style tasks have <code>strict-match</code> and <code>flexible-extract</code>; a large gap
+   between them is a format problem (<code>report errors &lt;job&gt; &lt;task&gt;</code>).</li>
+</ol>
+<p><strong>Known cases:</strong></p>
+<ul>
+<li>Plain <code>humaneval</code> / <code>mbpp</code> with a chat or instruct model: these expect a
+  base model continuing code; a chat answer (prose, Markdown fences) does not
+  compile. Use <code>humaneval_instruct</code> / <code>mbpp_instruct</code> or the evalkit 0-shot
+  variants.</li>
+<li>Thinking profiles: EXEC tasks are refused (see above) unless the task reads
+  code from a chat answer (<code>metadata.chat_code</code>, e.g. LiveCodeBench).</li>
+<li><code>LMEVAL_MODEL_NONE_ANSWER_PLACEHOLDER</code> in <code>outputs</code>: the server returned
+  <code>null</code> content (lm-eval warns <code>API returned null content</code>); often a
+  reasoning parser on the server moved everything into <code>reasoning_content</code>.</li>
+</ul>
+<p>Fixing an extractor changes scores but not the model's outputs. Rescoring
+without new requests is not a built-in command; a new job with the same
+settings is served from the request cache only if it reuses the old job's
+<code>work/</code> folder, which evalkit does not do. Greedy tasks therefore need the
+model again.</p>
+<h2 id="sandbox-self-test-failures-and-awaiting_sandbox">Sandbox self-test failures and <code>awaiting_sandbox</code><a class="headerlink" href="#sandbox-self-test-failures-and-awaiting_sandbox" title="Permanent link">&para;</a></h2>
+<p>EXEC tasks are generated with <code>predict_only=True</code> (no code is executed by
+lm-eval) and end in <code>awaiting_sandbox</code> with rows <code>scoring: "pending_sandbox"</code>.
+Then <code>executor._score_in_sandbox</code>:</p>
+<ul>
+<li>code execution disabled (<code>configs/sandbox.yaml</code> <code>enabled: false</code>, the
+  default when the file is missing, <code>sandbox/settings.py</code>
+  <code>load_sandbox_settings</code>): only a warning <code>code generated but NOT executed</code>;
+  the task stays <code>awaiting_sandbox</code>, the job can still be <code>finished</code>.</li>
+<li>enabled: <code>sandbox/scoring.py</code> <code>score_task</code> runs <code>run_self_test</code> first.
+  <code>RunError: sandbox self-test FAILED, refusing to execute model code: &lt;id&gt;:
+  got &lt;status&gt;, expected [...]</code> means the executor no longer isolates as
+  promised (network reachable, writes outside the folder, child processes,
+  <code>ctypes</code>, endless loop not killed). Nothing of the model's code ran.</li>
+</ul>
+<p><strong>Diagnosis:</strong> <code>python main.py sandbox check</code> runs the same self-test in a
+temporary folder and prints the backend. Per-program results are in
+<code>samples.jsonl</code> → <code>filters.&lt;f&gt;.execution</code> (<code>status</code>, <code>exit_code</code>,
+<code>stderr_tail</code>, <code>seconds</code>). Many <code>timeout</code>s: raise <code>timeout_s</code> or a
+<code>task_timeout_s</code> glob in <code>configs/sandbox.yaml</code>. Many identical
+<code>stderr_tail</code>s: an environment problem (missing module in the sandbox, a
+blocked call), not the model.</p>
+<p><strong>Fix:</strong> after fixing the sandbox, <code>python main.py sandbox score &lt;job&gt;</code> scores
+every <code>awaiting_sandbox</code> task (<code>cli._cmd_sandbox</code>); <code>--resume</code> does not.
+Scoring rewrites <code>samples.jsonl</code>, <code>result.json</code> and <code>job.json</code>.</p>
+<h2 id="judge-problems-mt-bench-simpleqa">Judge problems (MT-Bench, SimpleQA)<a class="headerlink" href="#judge-problems-mt-bench-simpleqa" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Symptom</th>
+<th>Where</th>
+<th>Fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>need(s) a judge model</code></td>
+<td><code>executor._check_judge</code></td>
+<td>add <code>--judge &lt;profile&gt;</code></td>
+</tr>
+<tr>
+<td><code>judge profile 'J' (backend hf) has no chat API</code></td>
+<td><code>_check_judge</code></td>
+<td>serve the judge with vLLM</td>
+</tr>
+<tr>
+<td><code>model 'J' did not answer after N attempts</code></td>
+<td><code>chat_client.ChatClient.chat</code></td>
+<td>judge server down; resume later</td>
+</tr>
+<tr>
+<td>Low or missing scores, <code>judge_parse_failures</code> &gt; 0 in <code>result.json</code> <code>context</code></td>
+<td><code>judges/llm_judge.py</code> <code>parse_score</code> (<code>[[rating]]</code>) / <code>parse_verdict</code></td>
+<td>the judge does not follow the output format; unparsed judgments are left out of the mean</td>
+</tr>
+<tr>
+<td><code>.../mt_bench/... is missing</code></td>
+<td><code>evaluations/mt_bench.py</code> <code>_read_jsonl</code>, <code>simpleqa.py</code> <code>rows</code></td>
+<td>data belongs in <code>data/raw/mt_bench/</code>, <code>data/raw/simpleqa/</code></td>
+</tr>
+</tbody>
+</table>
+<p>Judgments are cached in <code>work/&lt;task&gt;_cache.jsonl</code> under keys such as
+<code>judge:&lt;judge profile&gt;:&lt;question_id&gt;:&lt;turn&gt;</code>, <strong>including failed parses</strong>
+(<code>score: null</code>). Resuming with the same judge reuses them. To re-judge, start
+a new job, or delete the <code>judge:</code> lines of that cache file (keep the answer
+lines) and resume. Validate a judge with <code>python main.py judge validate</code>.</p>
+<h2 id="out-of-memory-and-slow-dataset-preparation">Out of memory and slow dataset preparation<a class="headerlink" href="#out-of-memory-and-slow-dataset-preparation" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>Bootstrap</strong>: lm-eval's stderr bootstrap would open a process pool of
+  <code>cpu_count()</code> workers, which on Windows re-import everything. evalkit sets
+  <code>DISABLE_MULTIPROC=1</code> (<code>paths.apply_offline_env</code>). If metric aggregation is
+  still slow, lower <code>--bootstrap-iters</code> (0 skips non-mean stderrs; rows then
+  have <code>stderr: null</code>).</li>
+<li><strong>Tasks built twice</strong>: <code>plan_tasks</code> builds every task to count documents,
+  then <code>simple_evaluate</code> builds it again, and lm-eval re-imports a task's
+  <code>utils.py</code> each time. Expensive <code>process_docs</code> (LongBench v2: tokenising
+  multi-megabyte contexts, ~3.5 minutes per build) wrap their work in
+  <code>process_memo.memoized</code>, an in-process cache keyed by the dataset
+  fingerprint and a version tuple. It keeps <code>MAX_ENTRIES = 4</code> results
+  (~250 MB each for LongBench v2), so a process can hold about 1 GB for it.
+  A long pause after <code>job ... created</code> with no requests is this preparation,
+  not a hang.</li>
+<li><strong>Server-side OOM</strong> (vLLM errors, HTTP 500/503 in <code>requests.jsonl</code>): lower
+  <code>max_concurrent_per_replica</code>.</li>
+<li><strong>Scratch space</strong>: HF libraries write to <code>outputs/.tmp/&lt;pid&gt;/</code> (removed at
+  exit; folders of killed processes are removed at the next start). A full
+  disk there shows up as errors from <code>datasets</code> during planning.</li>
+</ul>
+<h2 id="windows-specific-issues">Windows-specific issues<a class="headerlink" href="#windows-specific-issues" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>Encoding.</strong> <code>cli.main</code> reconfigures <code>sys.stdout</code>/<code>sys.stderr</code> to UTF-8
+  (<code>errors="replace"</code>), so <code>python main.py</code> itself is safe in a cp1252
+  console. Other entry points are not: your own scripts that print results,
+  tests, or a parent process that reads evalkit's output with the default
+  code page. Set <code>PYTHONIOENCODING=utf-8</code> (and <code>PYTHONUTF8=1</code>) for those; the
+  eval_dashboard does this in <code>server/src/services/python.js</code>. All evalkit
+  files are written with <code>encoding="utf-8"</code>; open them the same way
+  (<code>open(p, encoding="utf-8")</code>); with the Windows default code page,
+  non-ASCII text (e.g. C-Eval prompts) is decoded wrongly or raises
+  <code>UnicodeDecodeError</code>.</li>
+<li><strong>Paths.</strong> Profile <code>tokenizer</code>, <code>model_path</code> and recorded <code>source</code> paths
+  are absolute Windows paths (<code>D:\...</code>) in <code>job.json</code>; a job folder copied to
+  another machine still reads, but resuming it there needs the same profile
+  files. YAML values with backslashes must be quoted or written with <code>/</code>;
+  <code>${PROJECT_ROOT}</code> and <code>${DATA_DIR}</code> (<code>yaml_utils.expand_variables</code>) avoid
+  absolute paths.</li>
+<li><strong>Processes.</strong> The local sandbox limits programs with a Windows Job Object
+  (<code>sandbox/win_job.py</code>). math_verify's own timeout does not work on Windows
+  (<code>WinError 6</code> / <code>WinError 5</code>); <code>compat.py</code> <code>run_with_timeout</code> calls it with
+  that timeout off and enforces the limit with a thread instead.</li>
+<li><strong>Two writers.</strong> Nothing locks a job folder. A second process on the same
+  job (e.g. <code>sandbox score</code> or <code>jobs --regroup</code> while the job runs, or two
+  <code>--resume</code>s) overwrites <code>job.json</code> with its own in-memory copy, and on
+  Windows <code>os.replace</code> in <code>_write_json</code> can fail with <code>PermissionError</code> while
+  another process has the target open. Run one writer per job.</li>
+</ul>
+<h2 id="stale-task-index-and-catalogs">Stale task index and catalogs<a class="headerlink" href="#stale-task-index-and-catalogs" title="Permanent link">&para;</a></h2>
+<p>lm-eval's <code>TaskManager</code> rebuilds its index (<code>lm_eval/tasks/_index.py</code>) by
+scanning <code>lm-evaluation-harness/lm_eval/tasks/</code> and evalkit's <code>tasks/</code>
+(<code>include_path</code>) at the start of every process; there is no on-disk index to
+go stale. A new or renamed task YAML is visible at the next command. What can
+be stale:</p>
+<table>
+<thead>
+<tr>
+<th>Artifact</th>
+<th>Built by</th>
+<th>Refresh</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>outputs/catalog/catalog.json</code>, <code>BENCHMARK_CATALOG.md</code></td>
+<td><code>python main.py catalog</code> (<code>catalog/build.py</code>)</td>
+<td>rerun after task or suite changes</td>
+</tr>
+<tr>
+<td><code>outputs/data_check.json</code></td>
+<td><code>python main.py check-data</code> (<code>datacheck.py</code>)</td>
+<td>rerun after copying data</td>
+</tr>
+<tr>
+<td><code>configs/datasets.yaml</code></td>
+<td><code>python main.py dev registry</code> (internet)</td>
+<td>revisions in result rows</td>
+</tr>
+<tr>
+<td><code>outputs/catalog/cli.md</code></td>
+<td><code>python main.py dev docs</code> (<code>docs_tools.write_cli_reference</code>)</td>
+<td>after CLI changes</td>
+</tr>
+</tbody>
+</table>
+<p>Two YAMLs that define the same task name shadow each other in the index; the
+symptom is a task that ignores your edits. Search both task folders for the
+name.</p>
+<h2 id="docs-build-failures">Docs build failures<a class="headerlink" href="#docs-build-failures" title="Permanent link">&para;</a></h2>
+<p><code>python main.py dev docs</code> (<code>docs_tools.build_site</code>) runs
+<code>python -m mkdocs build --clean --strict</code> into <code>outputs/.tmp/doc-build/</code> and
+copies the result into <code>doc/</code>, keeping <code>doc/src/</code>. With <code>--strict</code> every
+warning fails the build (<code>building the documentation failed; see the MkDocs
+messages above</code>). Usual causes:</p>
+<ul>
+<li>a link to a file outside <code>doc/src/</code> (e.g. a Markdown link to
+  <code>src/evalkit/...</code>): write code references as inline code instead;</li>
+<li>a link to a missing page or anchor (<code>#heading-id</code> is the lower-case
+  heading with spaces as <code>-</code>);</li>
+<li>a page listed in <code>nav:</code> of <code>mkdocs.yml</code> that does not exist.</li>
+</ul>
+<p>Pages not listed in <code>nav:</code> only produce an INFO message. To check without
+touching <code>doc/</code>:</p>
+<div class="highlight"><pre><span></span><code><span class="n">python</span> <span class="n">-m</span> <span class="n">mkdocs</span> <span class="n">build</span> <span class="p">-</span><span class="n">-strict</span> <span class="p">-</span><span class="n">-site-dir</span> <span class="nv">$env:TEMP</span><span class="p">/</span><span class="n">evalkit-site</span>
+</code></pre></div>
+<h2 id="checklist-my-score-looks-wrong">Checklist: my score looks wrong<a class="headerlink" href="#checklist-my-score-looks-wrong" title="Permanent link">&para;</a></h2>
+<ol>
+<li><strong>Right job, right settings?</strong> <code>job.json</code>: <code>model</code> (profile, <code>thinking</code>,
+   <code>chat_template_args</code>, <code>max_gen_toks</code>), <code>subset</code> (partial?), <code>suite.entries</code>
+   (<code>num_fewshot</code>, <code>limit</code>), <code>versions.lm_eval_local_changes</code>.</li>
+<li><strong>Decoding really used:</strong> <code>result.json</code> → <code>context.generation</code>
+   (temperature, <code>max_tokens</code>, <code>stop</code>, seed) and <code>context.num_fewshot_used</code>.</li>
+<li><strong>Sample size:</strong> <code>n_evaluated</code> and the CI in the row; partial subsets and
+   sampled single answers vary from run to run (<code>report runs</code> over several
+   jobs).</li>
+<li><strong>Prompts:</strong> read 3 records' <code>prompt</code> in <code>samples.jsonl</code> (chat template
+   applied? few-shot examples? <code>&lt;think&gt;</code> where it should not be?).</li>
+<li><strong>Outputs:</strong> empty (thinking unfinished, <code>thinking_finished: false</code>),
+   cut off (<code>output_tokens</code> near the limit), placeholder (null content),
+   prose where code was expected.</li>
+<li><strong>Extraction:</strong> <code>filters.&lt;f&gt;.extracted</code> vs <code>outputs</code>; <code>answer_found</code>
+   / <code>boxed_found</code>; <code>strict-match</code> vs <code>flexible-extract</code>.</li>
+<li><strong>Infrastructure:</strong> <code>request_errors</code> in records; <code>error</code> lines in
+   <code>work/requests.jsonl</code>; <code>left truncated</code> warnings in the log.</li>
+<li><strong>Code tasks:</strong> <code>scoring</code> is <code>done (sandbox)</code>, not <code>pending_sandbox</code>;
+   <code>execution.stderr_tail</code> for environment errors.</li>
+<li><strong>LL tasks:</strong> tokenizer folder matches the served model; <code>acc</code> vs
+   <code>acc_norm</code>; position bias in <code>report errors</code>.</li>
+<li><strong>Comparison:</strong> same subset and seeds as the reference (<code>report compare</code>
+    prints comparability warnings); see
+    <a href="scoring.html">Scoring</a> for how each metric is computed.</li>
+</ol>
+<h2 id="checklist-my-job-stopped">Checklist: my job stopped<a class="headerlink" href="#checklist-my-job-stopped" title="Permanent link">&para;</a></h2>
+<ol>
+<li><code>python main.py jobs</code>: is it <code>failed</code> or <code>running</code>?</li>
+<li><code>job.json</code>: which task is <code>failed</code> or <code>running</code>, and its <code>error</code>.</li>
+<li>The console / run log: the last <code>EVALKIT_PROGRESS</code> line and the
+   <code>error: ...</code> message (custom evaluations store only "see the error
+   message" in <code>job.json</code>).</li>
+<li><code>work/requests.jsonl</code> tail: timeouts, HTTP errors, which replica.</li>
+<li>Is the server up (<code>GET &lt;base_url&gt;/models</code>)? Is the sandbox OK
+   (<code>python main.py sandbox check</code>)?</li>
+<li>Fix the cause, then resume with <strong>identical</strong> options
+   (<code>--resume &lt;job&gt;</code>; <code>--seed</code> too).</li>
+<li>Sampled tasks restart from zero on resume; greedy ones are served from the
+   cache (<code>Cached requests: N</code> in the log).</li>
+<li>EXEC tasks left <code>awaiting_sandbox</code>: <code>python main.py sandbox score &lt;job&gt;</code>.</li>
+<li>Never edit <code>job.json</code> statuses by hand to skip work: a task becomes <code>done</code>
+   only with a complete <code>result.json</code> and <code>samples.jsonl</code>, and reports and the
+   dashboard rely on that.</li>
+</ol>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.sections", "navigation.indexes", "navigation.top", "search.highlight", "content.code.copy"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>

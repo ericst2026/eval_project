@@ -1,0 +1,21 @@
+# EXAMPLE 9 - cloze: log-likelihood of ONE given continuation (LAMBADA style).
+# Guide: doc/development/guide/benchmark-types.html#9-cloze-log-likelihood-of-one-continuation
+# The prompt is the sentence without its last word; the continuation is " <last word>".
+# acc = the continuation is what greedy decoding would produce; perplexity = exp of minus the
+# mean log-likelihood. LL request type: completions endpoint with prompt logprobs.
+task: evalkit_example_cloze
+tag: [evalkit_examples]
+dataset_path: evalkit_example_cloze
+test_split: test
+output_type: loglikelihood
+doc_to_text: "{{text.split(' ')[:-1]|join(' ')}}"
+doc_to_target: "{{' ' + text.split(' ')[-1]}}"   # used as is: the leading space belongs to the word
+metric_list:
+  - metric: perplexity
+    aggregation: perplexity
+    higher_is_better: false
+  - metric: acc
+    aggregation: mean
+    higher_is_better: true
+metadata:
+  version: 1.0

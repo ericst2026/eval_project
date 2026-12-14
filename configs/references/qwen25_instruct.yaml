@@ -1,0 +1,35 @@
+# Published scores: Qwen2.5 INSTRUCT models, from the Qwen2.5 report.
+# Values checked against the paper on 2026-11-24 (https://arxiv.org/html/2412.15115, v2).
+# WARNING: the report states NO evaluation settings for instruct models (shots, CoT,
+# decoding), except IFEval "strict-prompt". evalkit's settings below are assumptions,
+# so differences to these numbers are expected and say little on their own.
+id: qwen25_instruct
+title: Qwen2.5 Technical Report - instruct models
+source: "Qwen2.5 Technical Report, arXiv:2412.15115 (v2), Section 5.2, Tables 8-10"
+url: https://arxiv.org/abs/2412.15115
+verified: "2026-11-24 against https://arxiv.org/html/2412.15115"
+model_kind: instruct        # evaluate with apply_chat_template: true
+suite: qwen25_instruct_report
+notes:
+  - "Settings not published: evalkit uses the chat template, greedy decoding, and lm-eval's instruct/zero-shot variants."
+benchmarks:
+  MMLU-Pro:   {setting: "not stated", evalkit: [{entry: mmlu_pro, metric: exact_match, filter: custom-extract}],
+               note: "assumed: lm-eval mmlu_pro (5-shot CoT)"}
+  MMLU-redux: {setting: "not stated", evalkit: [{entry: mmlu_redux_generative, metric: exact_match, filter: default}],
+               note: "assumed: lm-eval mmlu_redux_generative (0-shot, generated answer letter)"}
+  MATH:       {setting: "not stated", evalkit: [{entry: minerva_math, metric: math_verify, filter: none}],
+               note: "assumed: lm-eval minerva_math, 0-shot with chat template"}
+  GSM8K:      {setting: "not stated", evalkit: [{entry: gsm8k_cot_zeroshot, metric: exact_match, filter: flexible-extract}],
+               note: "assumed: zero-shot chain-of-thought"}
+  HumanEval:  {setting: "not stated", evalkit: [{entry: humaneval_instruct, metric: pass@1, filter: create_test}]}
+  MBPP:       {setting: "not stated", evalkit: [{entry: mbpp_instruct, metric: pass@1, filter: extract_code}]}
+  IFEval:     {setting: "strict-prompt", evalkit: [{entry: ifeval, metric: prompt_level_strict_acc, filter: none}]}
+  GPQA:       {setting: "not stated", evalkit: null, why: "gated data (Idavidrein/gpqa) not downloaded"}
+  LiveBench:  {setting: "not stated", evalkit: null, why: "not in lm-eval v0.4.13"}
+  MultiPL-E:  {setting: "not stated", evalkit: null, why: "not in lm-eval v0.4.13"}
+  LiveCodeBench: {setting: "not stated", evalkit: null, why: "not implemented in evalkit"}
+models:
+  Qwen2.5-0.5B-Instruct: {MMLU-Pro: 15.0, MMLU-redux: 24.1, LiveBench: 12.6, GPQA: 29.8, MATH: 34.4, GSM8K: 49.6, HumanEval: 35.4, MBPP: 49.6, MultiPL-E: 28.5, LiveCodeBench: 5.1, IFEval: 27.9}
+  Qwen2.5-1.5B-Instruct: {MMLU-Pro: 32.4, MMLU-redux: 50.7, LiveBench: 18.8, GPQA: 29.8, MATH: 55.2, GSM8K: 73.2, HumanEval: 61.6, MBPP: 63.2, MultiPL-E: 50.4, LiveCodeBench: 14.8, IFEval: 42.5}
+  Qwen2.5-3B-Instruct:   {MMLU-Pro: 43.7, MMLU-redux: 64.4, LiveBench: 26.8, GPQA: 30.3, MATH: 65.9, GSM8K: 86.7, HumanEval: 74.4, MBPP: 72.7, MultiPL-E: 60.2, LiveCodeBench: 19.9, IFEval: 58.2}
+  Qwen2.5-7B-Instruct:   {MMLU-Pro: 56.3, MMLU-redux: 75.4, LiveBench: 35.9, GPQA: 36.4, MATH: 75.5, GSM8K: 91.6, HumanEval: 84.8, MBPP: 79.2, MultiPL-E: 70.4, LiveCodeBench: 28.7, IFEval: 71.2}

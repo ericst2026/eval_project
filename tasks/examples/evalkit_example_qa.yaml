@@ -1,0 +1,28 @@
+# EXAMPLE 3 - short-answer QA scored by Python (knowledge; TriviaQA / Natural Questions style).
+# Guide: doc/development/guide/benchmark-types.html#3-short-answer-questions
+# Each question has several accepted answers ("answers": ["Jane Austen", "Austen"]); lm-eval's
+# built-in exact_match takes one reference, so process_results (tasks/examples/utils.py)
+# scores the answer against every alias and returns the metrics.
+task: evalkit_example_qa
+tag: [evalkit_examples]
+dataset_path: evalkit_example_qa
+training_split: train
+fewshot_split: train
+test_split: test
+output_type: generate_until
+doc_to_text: "Question: {{question}}\nAnswer:"
+doc_to_target: "{{answers[0]}}"   # used for few-shot examples and stored as the reference
+process_results: !function utils.qa_process_results
+metric_list:                      # names must match the keys process_results returns
+  - metric: exact_match
+    aggregation: mean
+    higher_is_better: true
+  - metric: contains
+    aggregation: mean
+    higher_is_better: true
+generation_kwargs:
+  until: ["\n", "Question:"]
+  do_sample: false
+  max_gen_toks: 64
+metadata:
+  version: 1.0

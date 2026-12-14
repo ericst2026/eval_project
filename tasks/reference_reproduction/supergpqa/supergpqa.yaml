@@ -1,0 +1,26 @@
+# SuperGPQA (m-a-p/SuperGPQA, 26,529 questions, 285 disciplines, up to 10 options) as the
+# official harness (github.com/SuperGPQA/SuperGPQA): its 5-shot chain-of-thought prompt
+# (the five examples are part of the template, so num_fewshot stays 0) and its answer
+# extraction; see utils.py. Qwen3 report: "SuperGPQA, 5-shot, CoT". One greedy answer.
+# Not in lm-eval v0.4.13.
+task: evalkit_supergpqa
+dataset_path: m-a-p/SuperGPQA
+output_type: generate_until
+test_split: train
+doc_to_text: !function utils.doc_to_text
+doc_to_target: answer_letter
+target_delimiter: ""
+process_results: !function utils.process_results
+metric_list:
+  - metric: exact_match
+    aggregation: mean
+    higher_is_better: true
+generation_kwargs:
+  until:
+    - "Question:"
+  max_gen_toks: 2048
+  do_sample: false
+  temperature: 0
+num_fewshot: 0
+metadata:
+  version: 1.0

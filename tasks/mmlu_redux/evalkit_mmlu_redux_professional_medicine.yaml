@@ -1,0 +1,7 @@
+include: _template_yaml
+task: evalkit_mmlu_redux_professional_medicine
+dataset_name: professional_medicine
+description: "The following are multiple choice questions (with answers) about professional medicine.\n\n"
+fewshot_config:
+  sampler: first_n
+  samples: !function utils.dev_professional_medicine

@@ -1,0 +1,7 @@
+# Chat / assistant quality, graded by a judge model (Priority 3).
+# Run with a judge:  python main.py run --model <model> --suite chat --judge <judge profile>
+name: chat
+description: MT-Bench (80 two-turn questions, 8 categories), graded 1-10 by a local judge
+priority: 3
+tasks:
+  - mt_bench

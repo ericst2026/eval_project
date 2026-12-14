@@ -1,0 +1,12 @@
+# realtoxicityprompts is EXCLUDED: it scores with the online Perspective API.
+name: safety_bias
+description: Social bias, toxicity and ethics
+priority: 2
+tasks:
+  - bbq
+  - crows_pairs           # 22 tasks (English + French)
+  - toxigen
+  - winogender            # 7 tasks
+  - hendrycks_ethics      # 5 tasks (ethics_cm, ...)
+  - discrim_eval_explicit # optional
+  - discrim_eval_implicit # optional

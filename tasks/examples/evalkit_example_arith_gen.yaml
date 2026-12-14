@@ -1,0 +1,32 @@
+# EXAMPLE 2 - multiple choice scored by GENERATION: the model writes the letter (MMLU-Pro, GPQA
+# style for chat and thinking models). Same data as evalkit_example_arith.
+# Guide: doc/development/guide/benchmark-types.html#2-multiple-choice-by-generation
+# Scoring is pure YAML: a regex filter takes the last stand-alone letter A-D of the answer,
+# and lm-eval's exact_match compares it with the gold letter. No Python needed.
+task: evalkit_example_arith_gen
+tag: [evalkit_examples]
+dataset_path: evalkit_example_arith
+training_split: train
+fewshot_split: train
+test_split: test
+output_type: generate_until      # GEN: the model writes an answer
+doc_to_text: "Question: {{question}}\nA. {{choices[0]}}\nB. {{choices[1]}}\nC. {{choices[2]}}\nD. {{choices[3]}}\nAnswer with the letter of the correct option.\nAnswer:"
+doc_to_target: "{{['A', 'B', 'C', 'D'][label]}}"   # gold letter (also the few-shot answer)
+filter_list:
+  - name: letter
+    filter:
+      - function: regex
+        regex_pattern: "\\b([A-D])\\b"
+        group_select: -1         # the LAST letter: a chat answer may name other options first
+        fallback: "[no letter]"
+      - function: take_first
+metric_list:
+  - metric: exact_match
+    aggregation: mean
+    higher_is_better: true
+generation_kwargs:
+  until: ["\n\n", "Question:"]   # a base model stops after the letter; chat profiles may override
+  do_sample: false
+  max_gen_toks: 256
+metadata:
+  version: 1.0

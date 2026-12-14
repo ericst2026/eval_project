@@ -1,0 +1,2793 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Offline LLM evaluation platform built on lm-evaluation-harness">
+      
+      
+      
+      
+        <link rel="prev" href="../index.html">
+      
+      
+        <link rel="next" href="quickstart.html">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.1">
+    
+    
+      
+        <title>Installation (offline) - evalkit - offline LLM evaluation</title>
+      
+    
+    
+      <link rel="stylesheet" href="../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+        <script src="../assets/vendor/iframe-worker-shim.js"></script>
+      
+    
+    
+      
+    
+    
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#installation-offline" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../index.html" title="evalkit - offline LLM evaluation" class="md-header__button md-logo" aria-label="evalkit - offline LLM evaluation" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            evalkit - offline LLM evaluation
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Installation (offline)
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../index.html" title="evalkit - offline LLM evaluation" class="md-nav__button md-logo" aria-label="evalkit - offline LLM evaluation" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    evalkit - offline LLM evaluation
+  </label>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../index.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    User guide
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    User guide
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Installation (offline)
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="installation.html" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Installation (offline)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#requirements" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Requirements
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#1-copy-the-bundle" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. Copy the bundle
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-create-the-virtual-environment-and-install" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. Create the virtual environment and install
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-check-the-installation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. Check the installation
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-read-the-documentation-offline" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. Read the documentation offline
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#running-on-ubuntu" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Running on Ubuntu
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Running on Ubuntu">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#ubuntu-version-and-python" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Ubuntu version and Python
+      
+    </span>
+  </a>
+  
+</li>        
+          <li class="md-nav__item">
+  <a href="#running-evalkit-on-ubuntu" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Running evalkit
+      
+    </span>
+  </a>
+  
+</li>        
+          <li class="md-nav__item">
+  <a href="#code-execution-on-ubuntu" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Code execution (the sandbox)
+      
+    </span>
+  </a>
+  
+</li>        
+          <li class="md-nav__item">
+  <a href="#first-checks-on-a-new-ubuntu-machine" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        First checks on a new Ubuntu machine
+      
+    </span>
+  </a>
+  
+</li>        
+          <li class="md-nav__item">
+  <a href="#what-was-changed-for-linux" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What was changed for Linux
+      
+    </span>
+  </a>
+  
+</li>        
+      </ul>
+    </nav>
+  
+</li>
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="docker.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Running in Docker
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+      
+        <li class="md-nav__item">
+  <a href="#where-things-are-written" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Where things are written
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="quickstart.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Quickstart
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="your-own-model.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Evaluate your own model
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="concepts.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Concepts
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="model-profiles.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Model profiles
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="generation-parameters.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Models and generation parameters
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="reproducing-published-scores.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reproducing published scores
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="backends.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Backends
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="suites.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Suites and benchmarks
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="benchmark-coverage.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Benchmark coverage
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="vision-language.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Vision-language evaluation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="running.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Running evaluations
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="partial-evaluation.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Partial evaluation and resume
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="results.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Results and storage
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="statistics.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Statistics
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="reports.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reports
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="code-execution.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Code execution
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="mt-bench.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    MT-Bench and judges
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="simpleqa.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    SimpleQA
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="datasets.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Datasets
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="troubleshooting.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Troubleshooting
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reference
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Reference
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reference/cli.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Commands
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../catalog/BENCHMARK_CATALOG.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Benchmark catalog
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../catalog/GENERATION_PARAMETERS.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Generation parameters per task
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../catalog/GENERATION_PARAMETERS_code_sampled.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Generation parameters (code_sampled)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../catalog/OFFLINE_AUDIT.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Offline audit
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Development
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Development
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_1" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../development/guide/index.html" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Developer handbook
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_4_1" id="__nav_4_1_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_1_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4_1">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Developer handbook
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../development/guide/configuration.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Configuration
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../development/guide/data-loading.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Loading datasets
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../development/guide/prompts.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Prompt construction
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../development/guide/model-invocation.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Model invocation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../development/guide/scoring.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Scoring against ground truth
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../development/guide/results-storage.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Result storage
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../development/guide/troubleshooting.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Troubleshooting evaluations
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../development/guide/lm-eval-harness.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Inside lm-evaluation-harness
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../development/guide/new-model.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    How to add a model
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../development/guide/new-dataset.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    How to add a dataset
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../development/guide/benchmark-types.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Building benchmarks by type
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../development/architecture.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Architecture
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../development/conventions.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Code conventions
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../development/testing.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Testing
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_5" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../development/extending/index.html" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Extending evalkit
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_4_5" id="__nav_4_5_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Extending evalkit
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../development/extending/benchmarks.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Add a benchmark
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../development/extending/qwen35-tasks.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Case study: Qwen3.5 card tasks
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../development/extending/backends.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Add a model backend
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../development/extending/storage.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Add a storage backend
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../development/extending/metrics.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Add a metric
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../development/extending/dataset-formats.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Add a dataset format
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../development/extending/custom-evaluations.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Judges and custom evaluations
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../development/LM_EVAL_CHANGES.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Changes to lm-eval
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../development/upgrading-lm-eval.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Upgrading lm-eval
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../development/offline-bundle.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Offline bundle
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../development/REQUIREMENTS.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Requirements
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../development/PROGRESS.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Project status
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#requirements" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Requirements
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#1-copy-the-bundle" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. Copy the bundle
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-create-the-virtual-environment-and-install" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. Create the virtual environment and install
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-check-the-installation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. Check the installation
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-read-the-documentation-offline" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. Read the documentation offline
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#running-on-ubuntu" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Running on Ubuntu
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Running on Ubuntu">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#ubuntu-version-and-python" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Ubuntu version and Python
+      
+    </span>
+  </a>
+  
+</li>        
+          <li class="md-nav__item">
+  <a href="#running-evalkit-on-ubuntu" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Running evalkit
+      
+    </span>
+  </a>
+  
+</li>        
+          <li class="md-nav__item">
+  <a href="#code-execution-on-ubuntu" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Code execution (the sandbox)
+      
+    </span>
+  </a>
+  
+</li>        
+          <li class="md-nav__item">
+  <a href="#first-checks-on-a-new-ubuntu-machine" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        First checks on a new Ubuntu machine
+      
+    </span>
+  </a>
+  
+</li>        
+          <li class="md-nav__item">
+  <a href="#what-was-changed-for-linux" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What was changed for Linux
+      
+    </span>
+  </a>
+  
+</li>        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#where-things-are-written" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Where things are written
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+
+<h1 id="installation-offline">Installation (offline)<a class="headerlink" href="#installation-offline" title="Permanent link">&para;</a></h1><div class="admonition note"><p class="admonition-title">Note (2026-11-27)</p><p>The Markdown sources of this documentation (<code>doc/src/</code>) were deleted at the owner's request. <code>doc/</code> is the final HTML documentation and can no longer be rebuilt with <code>python main.py dev docs</code>, which now only writes the command reference to <code>outputs/catalog/cli.md</code>. Catalogs (<code>catalog</code>, <code>params</code>) are written to <code>outputs/catalog/</code>. To change a page, edit its <code>.html</code> file.</p></div>
+<p>The <strong>development machine</strong> has internet and prepares everything. The
+<strong>target machine</strong> has no internet and installs only from the offline bundle.</p>
+<h2 id="requirements">Requirements<a class="headerlink" href="#requirements" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Windows 10/11 or Ubuntu 22.04 or later, x86_64 (see <a href="#running-on-ubuntu">Running on Ubuntu</a>)</li>
+<li>or, instead of installing Python packages: Docker on any of these (see <a href="docker.html">Running in Docker</a>)</li>
+<li>Python <strong>3.12</strong> (the same minor version the wheels were built for)</li>
+<li>about 3 GB of disk for code, data and the virtual environment</li>
+<li>a model server (vLLM) reachable on the network, or nothing at all if you
+  only want to try evalkit with the built-in mock server</li>
+</ul>
+<p>torch is <strong>not</strong> needed for evaluating models served by vLLM. It is only
+needed for lm-eval's in-process <code>hf</code> backend. The bundle includes torch 2.10.0 (CPU build) for Windows and
+Linux in <code>wheels/torch/</code>; for a GPU, bring a CUDA torch wheel instead.</p>
+<h2 id="1-copy-the-bundle">1. Copy the bundle<a class="headerlink" href="#1-copy-the-bundle" title="Permanent link">&para;</a></h2>
+<p>Copy the bundle folder built with <code>python main.py bundle build</code> (see
+<a href="../development/offline-bundle.html">Building the offline bundle</a>) to the target
+machine, e.g. <code>D:\evalkit</code>. Check that it arrived intact <strong>before</strong> installing:
+<code>sha256sum -c SHA256SUMS.txt --quiet</code> on Ubuntu, or the PowerShell snippet in
+the bundle guide on Windows.</p>
+<h2 id="2-create-the-virtual-environment-and-install">2. Create the virtual environment and install<a class="headerlink" href="#2-create-the-virtual-environment-and-install" title="Permanent link">&para;</a></h2>
+<div class="tabbed-set tabbed-alternate" data-tabs="1:2"><input checked="checked" id="__tabbed_1_1" name="__tabbed_1" type="radio" /><input id="__tabbed_1_2" name="__tabbed_1" type="radio" /><div class="tabbed-labels"><label for="__tabbed_1_1">Windows (PowerShell)</label><label for="__tabbed_1_2">Ubuntu</label></div>
+<div class="tabbed-content">
+<div class="tabbed-block">
+<div class="highlight"><pre><span></span><code><span class="nb">cd </span><span class="n">D</span><span class="p">:\</span><span class="n">evalkit</span>
+<span class="n">py</span> <span class="p">-</span><span class="n">3</span><span class="p">.</span><span class="n">12</span> <span class="n">-m</span> <span class="n">venv</span> <span class="p">.</span><span class="n">venv</span>
+<span class="p">.</span><span class="n">venv</span><span class="p">\</span><span class="n">Scripts</span><span class="p">\</span><span class="n">python</span> <span class="n">-m</span> <span class="n">pip</span> <span class="n">install</span> <span class="p">-</span><span class="n">-no-index</span> <span class="p">-</span><span class="n">-find-links</span> <span class="n">wheels</span><span class="p">/</span><span class="n">win_amd64</span> <span class="p">-</span><span class="n">-find-links</span> <span class="n">wheels</span><span class="p">/</span><span class="n">common</span> <span class="n">-r</span> <span class="n">requirements</span><span class="p">/</span><span class="n">base</span><span class="p">.</span><span class="n">txt</span>
+<span class="p">.</span><span class="n">venv</span><span class="p">\</span><span class="n">Scripts</span><span class="p">\</span><span class="n">python</span> <span class="n">-m</span> <span class="n">pip</span> <span class="n">install</span> <span class="p">-</span><span class="n">-no-index</span> <span class="p">-</span><span class="n">-no-build-isolation</span> <span class="p">-</span><span class="n">-no-deps</span> <span class="n">-e</span> <span class="n">lm-evaluation-harness</span> <span class="n">-e</span> <span class="p">.</span>
+</code></pre></div>
+</div>
+<div class="tabbed-block">
+<div class="highlight"><pre><span></span><code><span class="nb">cd</span><span class="w"> </span>~/evalkit
+python3.12<span class="w"> </span>-m<span class="w"> </span>venv<span class="w"> </span>.venv
+.venv/bin/python<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span>--no-index<span class="w"> </span>--find-links<span class="w"> </span>wheels/manylinux_x86_64<span class="w"> </span>--find-links<span class="w"> </span>wheels/common<span class="w"> </span>-r<span class="w"> </span>requirements/base.txt
+.venv/bin/python<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span>--no-index<span class="w"> </span>--no-build-isolation<span class="w"> </span>--no-deps<span class="w"> </span>-e<span class="w"> </span>lm-evaluation-harness<span class="w"> </span>-e<span class="w"> </span>.
+</code></pre></div>
+</div>
+</div>
+</div>
+<p>Optional, only for lm-eval's in-process <code>hf</code> backend: torch (CPU) from <code>wheels/torch/</code>, then the extras.
+Use <code>wheels/win_amd64</code> on Windows and <code>wheels/manylinux_x86_64</code> on Ubuntu; <code>-c requirements/base.txt</code> keeps
+every other package at its pinned version.</p>
+<div class="highlight"><pre><span></span><code>python -m pip install --no-index --find-links wheels/torch --find-links wheels/win_amd64 --find-links wheels/common -c requirements/base.txt "torch==2.10.0+cpu"
+python -m pip install --no-index --find-links wheels/common --find-links wheels/win_amd64 --no-deps -r requirements/hf-local.txt
+</code></pre></div>
+<p>Both lm-eval and evalkit are installed <strong>editable</strong> (<code>-e</code>), so changes you
+make to their source take effect immediately.</p>
+<h2 id="3-check-the-installation">3. Check the installation<a class="headerlink" href="#3-check-the-installation" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code>python<span class="w"> </span>main.py<span class="w"> </span>--help<span class="w">            </span><span class="c1"># all commands</span>
+python<span class="w"> </span>main.py<span class="w"> </span>bundle<span class="w"> </span>verify<span class="w">     </span><span class="c1"># every file matches the bundle manifest</span>
+python<span class="w"> </span>main.py<span class="w"> </span>check-data<span class="w">        </span><span class="c1"># are the datasets complete? (~1 min)</span>
+python<span class="w"> </span>main.py<span class="w"> </span>sandbox<span class="w"> </span>check<span class="w">     </span><span class="c1"># code execution self-test (~15 s)</span>
+python<span class="w"> </span>-m<span class="w"> </span>pytest<span class="w"> </span>-q<span class="w"> </span>-m<span class="w"> </span><span class="s2">"not docker"</span><span class="w">   </span><span class="c1"># full test suite (~2 min)</span>
+</code></pre></div>
+<p><code>check-data</code> should report about 1,189 runnable tasks (lm-eval tasks with local data plus our own in <code>tasks/</code>) and no problems.</p>
+<h2 id="4-read-the-documentation-offline">4. Read the documentation offline<a class="headerlink" href="#4-read-the-documentation-offline" title="Permanent link">&para;</a></h2>
+<p>Open <code>doc/index.html</code> in a browser. No web server is needed. The documentation is
+static HTML: to change a page, edit its <code>.html</code> file (the Markdown sources were removed on
+2026-11-27, so it can no longer be rebuilt).</p>
+<h2 id="running-on-ubuntu">Running on Ubuntu<a class="headerlink" href="#running-on-ubuntu" title="Permanent link">&para;</a></h2>
+<p>evalkit runs on Ubuntu (x86_64) as well as on Windows. The offline bundle already contains the Linux packages
+(<code>wheels/manylinux_x86_64</code>, 172 wheels, plus <code>wheels/common</code>), so a bundle built on Windows installs on
+Ubuntu without changes. Paths, dataset folders, tokenizers and model folders all work on Linux's case-sensitive file system.
+The differences are in the Python setup and in the code sandbox.</p>
+<div class="admonition success">
+<p class="admonition-title">Tested in an Ubuntu 24.04 container (2026-12-01)</p>
+<p>Ubuntu 24.04.3 with Python 3.12.3, as a normal user: venv created, everything installed offline from
+<code>wheels/manylinux_x86_64</code>, then</p>
+<ul>
+<li><code>python main.py sandbox check</code>: passed;</li>
+<li>Linux sandbox checks: the venv's Python is used; memory, CPU and file-size limits are set before the program runs;
+  numpy works under the 512 MB limit and a 2 GB allocation fails; starting processes through <code>os</code>,
+  <code>posix</code> and <code>subprocess</code> internals is blocked; 80 programs on 8 threads finish without hanging;
+  timeouts kill the program; a program dies when evalkit is killed. All passed;</li>
+<li>the test suite (<code>pytest -m "not docker"</code>): everything passed except the documentation tests, which failed
+  only because <code>doc/</code> was not copied into the container.</li>
+</ul>
+<p>Not covered by that test: a real (non-container) Ubuntu machine, the Docker executor on Linux, and real code benchmark runs
+against a model. Run the <a href="#first-checks-on-a-new-ubuntu-machine">first checks</a> below on a new machine.</p>
+</div>
+<h3 id="ubuntu-version-and-python">Ubuntu version and Python<a class="headerlink" href="#ubuntu-version-and-python" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Ubuntu</th>
+<th>Python 3.12</th>
+<th>What to do</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>24.04 LTS (recommended)</td>
+<td>included (<code>python3.12</code>)</td>
+<td>install <code>python3.12-venv</code> if missing</td>
+</tr>
+<tr>
+<td>22.04 LTS</td>
+<td>not included (ships 3.10)</td>
+<td>bring Python 3.12 in the bundle: the deadsnakes <code>.deb</code> packages or a python-build-standalone archive</td>
+</tr>
+<tr>
+<td>20.04 and older</td>
+<td>not included</td>
+<td>as 22.04; 20.04 is the oldest the wheels support (they need glibc 2.28)</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>Use the same Python minor version (3.12)</strong> the wheels were built for; others will not install.</li>
+<li><strong>venv:</strong> <code>python3.12 -m venv .venv</code> needs the package <code>python3.12-venv</code>, which server
+  images often lack ("ensurepip is not available"). On an offline machine, copy its <code>.deb</code> into the bundle and install
+  it with <code>sudo apt install ./python3.12-venv_*.deb</code>.</li>
+<li><strong>Always install into the venv.</strong> Ubuntu refuses <code>pip install</code> into the system Python
+  ("externally-managed-environment", PEP 668). The install commands of <a href="#2-create-the-virtual-environment-and-install">step 2</a>
+  (Ubuntu tab) do this.</li>
+<li><strong>torch</strong> (only for the in-process <code>hf</code> backend): as in step 2, with
+  <code>wheels/manylinux_x86_64</code> in place of <code>wheels/win_amd64</code>.</li>
+</ul>
+<h3 id="running-evalkit-on-ubuntu">Running evalkit<a class="headerlink" href="#running-evalkit-on-ubuntu" title="Permanent link">&para;</a></h3>
+<p>Run every command with the venv's Python, either directly or after activating the venv:</p>
+<div class="highlight"><pre><span></span><code>.venv/bin/python<span class="w"> </span>main.py<span class="w"> </span>--help
+<span class="c1"># or</span>
+<span class="nb">source</span><span class="w"> </span>.venv/bin/activate
+python<span class="w"> </span>main.py<span class="w"> </span>run<span class="w"> </span>--model<span class="w"> </span>mock<span class="w"> </span>--suite<span class="w"> </span>smoke<span class="w"> </span>--start-mock<span class="w"> </span>--limit<span class="w"> </span><span class="m">3</span>
+</code></pre></div>
+<p>This matters for code benchmarks: the sandbox runs each generated program with <strong>the same Python</strong> that runs
+evalkit, so the venv's packages (numpy, which the HumanEval+ and MBPP+ test code uses) are available to the programs.
+The vLLM server is reached over plain HTTP, so the Ubuntu machine only needs network access to it (the address in the
+model profile's <code>base_urls</code>).</p>
+<h3 id="code-execution-on-ubuntu">Code execution (the sandbox)<a class="headerlink" href="#code-execution-on-ubuntu" title="Permanent link">&para;</a></h3>
+<p>Code benchmarks (HumanEval, MBPP, LiveCodeBench) run the model's programs in a sandbox (<a href="code-execution.html">Code execution</a>).
+The default <strong>local executor</strong> works on Linux, with these differences from Windows:</p>
+<table>
+<thead>
+<tr>
+<th>Protection</th>
+<th>Windows</th>
+<th>Ubuntu (local executor)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Memory limit</td>
+<td>Job Object, committed memory</td>
+<td><code>RLIMIT_AS</code>, address space (stricter: thread stacks count). Numeric libraries are limited to one thread</td>
+</tr>
+<tr>
+<td>CPU time, file size</td>
+<td>Job Object</td>
+<td><code>RLIMIT_CPU</code>, <code>RLIMIT_FSIZE</code>, set from the parent (<code>prlimit</code>) before the program starts</td>
+</tr>
+<tr>
+<td>Starting other processes</td>
+<td>blocked by the OS (one process per job)</td>
+<td><strong>no OS-level block</strong>; only the Python guard stops it</td>
+</tr>
+<tr>
+<td>Network</td>
+<td>Python guard</td>
+<td>Python guard</td>
+</tr>
+<tr>
+<td>Leftover processes</td>
+<td>killed with the Job Object</td>
+<td>the program's process group is killed after every program; programs die when evalkit dies</td>
+</tr>
+</tbody>
+</table>
+<p>For benchmark code from the models you evaluate, the local executor is enough. For isolation <strong>equal to or stronger
+than Windows</strong> (no network, no other processes, read-only file system, unprivileged user), use the <strong>Docker
+executor</strong>, which runs natively on Ubuntu:</p>
+<ol>
+<li>Install Docker (<code>sudo apt install docker.io</code>, or from offline <code>.deb</code> files) and start it:
+  <code>sudo systemctl enable --now docker</code>.</li>
+<li>Let your user run it: <code>sudo usermod -aG docker $USER</code>, then log in again.</li>
+<li>Get the sandbox image <code>evalkit-sandbox:1</code>: <code>python main.py sandbox build</code> builds it offline
+  (only <code>python:3.12-slim</code> must be loaded), or load it from the file made by <code>scripts/docker/save-images.*</code>
+  with <code>scripts/docker/load-images.sh</code> (see <a href="docker.html#the-code-sandbox-image">The code-sandbox image</a>).</li>
+<li>Set <code>backend: docker</code> in <code>configs/sandbox.yaml</code> and run <code>python main.py sandbox check</code>.</li>
+</ol>
+<h3 id="first-checks-on-a-new-ubuntu-machine">First checks on a new Ubuntu machine<a class="headerlink" href="#first-checks-on-a-new-ubuntu-machine" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code>python<span class="w"> </span>main.py<span class="w"> </span>bundle<span class="w"> </span>verify<span class="w">                 </span><span class="c1"># the copy is complete</span>
+python<span class="w"> </span>main.py<span class="w"> </span>check-data<span class="w">                    </span><span class="c1"># datasets found (case-sensitive paths)</span>
+python<span class="w"> </span>main.py<span class="w"> </span>sandbox<span class="w"> </span>check<span class="w">                 </span><span class="c1"># the Linux sandbox self-test</span>
+python<span class="w"> </span>-m<span class="w"> </span>pytest<span class="w"> </span>-q<span class="w"> </span>-m<span class="w"> </span><span class="s2">"not docker"</span><span class="w">         </span><span class="c1"># full test suite, includes the sandbox tests</span>
+python<span class="w"> </span>-m<span class="w"> </span>pytest<span class="w"> </span>-q<span class="w"> </span>tests/test_sandbox.py<span class="w"> </span>-k<span class="w"> </span>reference<span class="w">   </span><span class="c1"># all HumanEval reference solutions must pass</span>
+</code></pre></div>
+<ul>
+<li>If programs fail with <code>MemoryError</code> (in the self-test, the reference-solution test or real runs), raise
+  <code>program_memory_mb</code> in <code>configs/sandbox.yaml</code> (default 512): Linux counts address space, not used memory.</li>
+<li>If <code>sandbox check</code> fails, do not run code benchmarks until it passes: their scores would not be reliable.</li>
+</ul>
+<h3 id="what-was-changed-for-linux">What was changed for Linux<a class="headerlink" href="#what-was-changed-for-linux" title="Permanent link">&para;</a></h3>
+<p>For maintainers (2026-12-01; <code>src/evalkit/sandbox/local_executor.py</code> and <code>child_harness.py</code>):</p>
+<ul>
+<li>The sandbox uses the running interpreter on POSIX (before: the venv's base interpreter, which lacks the venv's packages, so
+  numpy-based test code would have failed and pass@1 dropped without an error). Windows still uses the base interpreter.</li>
+<li>Resource limits are set from the parent with <code>resource.prlimit</code> while the child waits for its go byte, instead of
+  <code>preexec_fn</code>, which can deadlock when a thread pool starts processes (other POSIX systems fall back to it).</li>
+<li>The program's process group is killed after every program, and the child asks the kernel for <code>SIGKILL</code> when its
+  parent dies (<code>PR_SET_PDEATHSIG</code>).</li>
+<li>The Python guard also blocks the process functions of the C module behind <code>os</code> (<code>posix</code> / <code>nt</code>),
+  with a new self-test (<code>selftest:start-process-os-module</code>, both systems).</li>
+<li><code>OPENBLAS_NUM_THREADS</code> and <code>MKL_NUM_THREADS</code> are set to 1, and the Docker error message gives the Linux
+  commands.</li>
+</ul>
+<h2 id="where-things-are-written">Where things are written<a class="headerlink" href="#where-things-are-written" title="Permanent link">&para;</a></h2>
+<p>evalkit reads datasets <strong>directly from <code>data/</code></strong> and keeps no cache: each
+dataset is converted in memory when a task is built (the <code>datasets</code> library's
+own reader, so rows and types are identical), and nothing is stored between
+runs. Scratch space the Hugging Face libraries still need goes to
+<code>outputs/.tmp/&lt;process id&gt;/</code>, which is deleted when the process ends (folders
+left by killed processes are removed at the next start). Results are written
+to <code>outputs/</code>. evalkit never writes to the user profile or downloads anything:
+the Hugging Face libraries are switched to offline mode by
+<code>evalkit.paths.apply_offline_env()</code>.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.sections", "navigation.indexes", "navigation.top", "search.highlight", "content.code.copy"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>

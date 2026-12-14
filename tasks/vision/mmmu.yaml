@@ -1,0 +1,25 @@
+# Vision-language, Qwen3.5 card (tasks/vision/utils.py): MMMU validation (900 questions, 30 subjects). Multiple choice: the card's MC instruction; open
+# questions: \boxed{} answer, compared as in MMMU's eval_open (numbers to 2 decimals, else contained).
+# Qwen3.5-4B card: 77.6
+task: evalkit_vl_mmmu
+dataset_path: MMMU/MMMU
+custom_dataset: !function utils.load_mmmu
+test_split: test
+output_type: generate_until
+doc_to_image: !function utils.mmmu_images
+doc_to_text: !function utils.mmmu_doc_to_text
+doc_to_target: answer
+process_results: !function utils.mmmu_process_results
+metric_list:
+  - metric: acc
+    aggregation: mean
+    higher_is_better: true
+  - metric: answer_found
+    aggregation: mean
+    higher_is_better: true
+generation_kwargs:
+  until: []
+  do_sample: false
+num_fewshot: 0
+metadata:
+  version: 1.0

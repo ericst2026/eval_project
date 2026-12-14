@@ -1,0 +1,21 @@
+# Qwen3.5-4B model card (huggingface.co/Qwen/Qwen3.5-4B), text benchmarks evalkit can run.
+# Profile: qwen3.5-4b-thinking (thinking mode, card sampling). Reference: configs/references/qwen35_card.yaml.
+# Not run: GPQA Diamond (gated), MultiChallenge / AA-LCR (LLM judge), OJBench and agent benchmarks
+# (BFCL-V4, TAU2, VITA, DeepPlanning), multilingual benchmarks (left out on request).
+# The card publishes no prompts or settings: tasks follow its "Standardize Output Format" advice
+# (tasks/qwen35/utils.py) or the benchmark's official harness where one exists.
+name: qwen35_card
+description: Qwen3.5-4B model-card text benchmarks (thinking mode)
+priority: 3
+tasks:
+  - {name: evalkit_q35_mmlu_pro}
+  - {name: evalkit_q35_mmlu_redux}
+  - {name: evalkit_q35_mmlu_redux_v1}
+  - {name: evalkit_q35_ceval}
+  - {name: evalkit_q35_supergpqa}
+  - {name: ifeval}
+  - {name: evalkit_q35_hmmt_feb25}
+  - {name: evalkit_q35_hmmt_nov25}
+  - {name: evalkit_q35_ifbench}
+  - {name: evalkit_q35_longbench_v2}
+  - {name: evalkit_q35_livecodebench_v6}

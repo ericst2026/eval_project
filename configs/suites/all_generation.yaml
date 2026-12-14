@@ -1,0 +1,35 @@
+# Every GENERATION benchmark of `all` that can run in THINKING mode (and in non-thinking
+# mode too), with the same few-shot settings as `all`:
+#   python main.py run --model qwen3.5-4b-thinking --suite all_generation
+# Not included, and why:
+#   * multiple-choice / perplexity tasks (MMLU, ARC, HellaSwag, ...): in thinking mode,
+#     scoring answer options after an open <think> measures nothing meaningful
+#   * RULER, humaneval_instruct, mbpp_instruct: they pre-fill the start of the reply
+#     (gen_prefix), which closes the thinking block -> they would run in non-thinking mode
+#   * humaneval, mbpp (plain): they expect bare code continuing the prompt; a thinking
+#     model answers with reasoning + markdown, which their scoring cannot read
+#   * chat, simpleqa: need a judge model
+name: all_generation
+description: Generation benchmarks of `all` that work in thinking and non-thinking mode (math, reasoning, knowledge QA, instruction following, long context)
+priority: 9
+exclude: ["*gpqa*"]
+tasks:
+  - {name: gsm8k, num_fewshot: 5}
+  - {name: ifeval, num_fewshot: 0}
+  - leaderboard_math_hard          # Open LLM Leaderboard v2 MATH level 5 (4-shot)
+  - leaderboard_ifeval
+  - bbh_cot_fewshot
+  - bbh_fewshot
+  - drop
+  - minerva_math
+  - hendrycks_math
+  - minerva_math500
+  - aime
+  - aime24
+  - aime25
+  - mmlu_pro
+  - triviaqa
+  - nq_open
+  - jsonschema_bench
+  - longbench
+  - babilong

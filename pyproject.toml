@@ -1,0 +1,30 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "evalkit"
+version = "0.1.0"
+description = "Offline LLM evaluation built on a vendored lm-evaluation-harness (v0.4.13)"
+requires-python = ">=3.12"
+# lm_eval is installed separately as an editable package from ./lm-evaluation-harness
+dependencies = []
+
+[project.scripts]
+evalkit = "evalkit.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = ["docker: needs a responding Docker engine (skipped otherwise); deselect with -m \"not docker\""]
+
+[tool.ruff]
+line-length = 120
+src = ["src", "tests"]
+# third-party code kept verbatim (IFBench checkers, Apache-2.0)
+extend-exclude = ["tasks/qwen35/ifbench"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B"]

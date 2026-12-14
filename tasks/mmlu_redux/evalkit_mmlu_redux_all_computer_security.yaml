@@ -1,0 +1,7 @@
+include: _template_all_yaml
+task: evalkit_mmlu_redux_all_computer_security
+dataset_name: computer_security
+description: "The following are multiple choice questions (with answers) about computer security.\n\n"
+fewshot_config:
+  sampler: first_n
+  samples: !function utils.dev_computer_security

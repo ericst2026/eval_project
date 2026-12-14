@@ -1,0 +1,28 @@
+# EXAMPLE 8 - instruction following with verifiable instructions (IFEval / IFBench style).
+# Guide: doc/development/guide/benchmark-types.html#8-instruction-following
+# Each prompt carries machine-checkable instructions ("at most 30 words", "lowercase only").
+# process_results runs one Python check per instruction (CHECKS in tasks/examples/utils.py).
+# Two levels: prompt-level (all instructions followed) and instruction-level (fraction of all
+# instructions followed), the second with a custom aggregation function.
+task: evalkit_example_ifeval
+tag: [evalkit_examples]
+dataset_path: evalkit_example_ifeval
+test_split: test
+output_type: generate_until
+doc_to_text: "{{prompt}}"
+doc_to_target: 0                  # unused: the checks are the reference
+process_results: !function utils.ifeval_process_results
+metric_list:
+  - metric: prompt_level_acc
+    aggregation: mean
+    higher_is_better: true
+  - metric: inst_level_acc
+    aggregation: !function utils.agg_inst_level_acc
+    higher_is_better: true
+generation_kwargs:
+  until: []
+  do_sample: false
+  max_gen_toks: 512
+num_fewshot: 0
+metadata:
+  version: 1.0

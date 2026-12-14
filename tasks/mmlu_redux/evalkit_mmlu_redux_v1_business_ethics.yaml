@@ -1,0 +1,7 @@
+include: _template_v1_yaml
+task: evalkit_mmlu_redux_v1_business_ethics
+dataset_name: business_ethics
+description: "The following are multiple choice questions (with answers) about business ethics.\n\n"
+fewshot_config:
+  sampler: first_n
+  samples: !function utils.dev_business_ethics

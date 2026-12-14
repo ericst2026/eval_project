@@ -1,0 +1,22 @@
+# evalkit + torch: the variant for lm-eval's in-process `hf` backend (a model run inside the
+# container on CPU, e.g. the qwen2.5-0.5b profile). Guide: doc/user-guide/docker.html
+#
+#   docker build -t evalkit:0.1.0 .                         # the base image first
+#   docker build -f Dockerfile.hf -t evalkit:0.1.0-hf .
+#   (or: docker compose --profile hf build evalkit-hf)
+#
+# Offline: torch (CPU build) and its few extra dependencies come from wheels/torch/, the rest from
+# the bundle's Linux wheels. `-c requirements/base.txt` keeps every package the base image pinned.
+# Models served by vLLM do not need this variant.
+ARG BASE_IMAGE=evalkit:0.1.0
+FROM ${BASE_IMAGE}
+
+USER root
+RUN --mount=type=bind,source=wheels/torch,target=/wheels/torch \
+    --mount=type=bind,source=wheels/manylinux_x86_64,target=/wheels/manylinux_x86_64 \
+    --mount=type=bind,source=wheels/common,target=/wheels/common \
+    python -m pip install --no-index --find-links /wheels/torch --find-links /wheels/manylinux_x86_64 \
+        --find-links /wheels/common -c requirements/base.txt "torch==2.10.0+cpu" \
+    && python -m pip install --no-index --find-links /wheels/common --find-links /wheels/manylinux_x86_64 \
+        --no-deps -r requirements/hf-local.txt
+USER evalkit

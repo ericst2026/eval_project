@@ -1,0 +1,23 @@
+# Qwen3.5 model-card benchmark, thinking-mode chat version (see tasks/qwen35/utils.py):
+# 0-shot, the card's multiple-choice instruction, answer read from the final answer.
+task: evalkit_q35_mmlu_pro
+dataset_path: TIGER-Lab/MMLU-Pro
+test_split: test
+process_docs: !function utils.process_mmlu_pro
+output_type: generate_until
+doc_to_text: !function utils.mc_doc_to_text
+doc_to_target: answer_letter
+process_results: !function utils.mc_process_results
+metric_list:
+  - metric: acc
+    aggregation: mean
+    higher_is_better: true
+  - metric: answer_found
+    aggregation: mean
+    higher_is_better: true
+generation_kwargs:
+  until: []
+  do_sample: false
+num_fewshot: 0
+metadata:
+  version: 1.0

@@ -1,0 +1,7 @@
+include: _template_yaml
+task: evalkit_mmlu_redux_security_studies
+dataset_name: security_studies
+description: "The following are multiple choice questions (with answers) about security studies.\n\n"
+fewshot_config:
+  sampler: first_n
+  samples: !function utils.dev_security_studies

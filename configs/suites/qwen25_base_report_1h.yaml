@@ -1,0 +1,37 @@
+# One-hour version of qwen25_base_report for a 0.5B model on this PC's CPU (backend hf).
+# Same benchmarks and SHOT COUNTS as the Qwen2.5 report (arXiv:2412.15115, Section 5.1),
+# but only part of each benchmark (`limit` = documents per leaf task, a seeded random
+# sample with --seed). Sizes come from measured speeds (2026-11-24, Qwen2.5-0.5B float32,
+# batch 8): ~3 log-likelihood requests/s for 5-shot MMLU, ~550 prompt tokens/s, ~15
+# decoding steps/s.
+#
+# How many documents are enough? It is the NUMBER of documents that matters, not the
+# percentage: the 95% interval of an accuracy near 50% is about +-98/sqrt(n) points
+# (n=100: +-10, n=230: +-6.5, n=400: +-5). One hour on this CPU is enough to find large
+# discrepancies (10+ points: wrong setup) but not to confirm small ones.
+#
+# Left out (too slow for one hour on CPU): MMLU-Pro (5-shot CoT, up to 2048 generated
+# tokens) and BBH (27 subtasks, 3-shot CoT, up to 1024 tokens).
+#
+#   python main.py run --model qwen2.5-0.5b --suite qwen25_base_report_1h
+#   python main.py report reference <job> --reference qwen25_base --as Qwen2.5-0.5B
+name: qwen25_base_report_1h
+description: Qwen2.5 report base-model benchmarks, sized to run in ~1 hour on CPU (0.5B model)
+priority: 3
+tasks:
+  # log-likelihood (multiple choice): cheap per document, so larger samples
+  - {name: mmlu, num_fewshot: 5, limit: 4}                 # 57 subjects x 4 = 228
+  - {name: evalkit_mmlu_redux_v1, num_fewshot: 5, limit: 8}   # 30 subjects x 8 = 240
+  - {name: winogrande, num_fewshot: 5, limit: 150}
+  - {name: truthfulqa_mc2, num_fewshot: 0, limit: 80}
+  - {name: hellaswag, num_fewshot: 10, limit: 50}          # 10-shot prompts are long
+  - {name: arc_challenge, num_fewshot: 25, limit: 40}      # 25-shot prompts are longest
+  # generation: answers are capped at 512 tokens (correct answers are far shorter; a base
+  # model that does not stop at the stop sequence otherwise holds its whole batch until
+  # the task's 1024-token limit). The report states no token limit.
+  - {name: evalkit_gsm8k, num_fewshot: 4, limit: 64, gen_kwargs: {max_gen_toks: 512}}
+  - {name: evalkit_minerva_math, num_fewshot: 4, limit: 8, gen_kwargs: {max_gen_toks: 512}}   # 7 subjects x 8 = 56
+  - {name: humaneval, num_fewshot: 0, limit: 32, gen_kwargs: {max_gen_toks: 512, until: ["\nclass", "\ndef", "\n#", "\nif", "\nprint", "\n```"]}}
+  - {name: humaneval_plus, num_fewshot: 0, limit: 32, gen_kwargs: {max_gen_toks: 512, until: ["\nclass", "\ndef", "\n#", "\nif", "\nprint", "\n```"]}}
+  - {name: evalkit_mbpp_plus_base, num_fewshot: 0, limit: 32, gen_kwargs: {max_gen_toks: 512}}
+  - {name: evalkit_mbpp_plus, num_fewshot: 0, limit: 32, gen_kwargs: {max_gen_toks: 512}}

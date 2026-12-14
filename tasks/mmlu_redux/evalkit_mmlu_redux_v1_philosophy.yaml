@@ -1,0 +1,7 @@
+include: _template_v1_yaml
+task: evalkit_mmlu_redux_v1_philosophy
+dataset_name: philosophy
+description: "The following are multiple choice questions (with answers) about philosophy.\n\n"
+fewshot_config:
+  sampler: first_n
+  samples: !function utils.dev_philosophy

@@ -1,0 +1,6 @@
+name: factual_knowledge
+description: Closed-book question answering
+priority: 2
+tasks:
+  - triviaqa   # GEN
+  - nq_open    # GEN

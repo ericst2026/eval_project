@@ -1,0 +1,121 @@
+# NOTE (2026-11-27): the Markdown sources (doc/src/) were deleted at the owner's request; doc/ holds
+# the final HTML site and cannot be rebuilt from this file any more. Kept as a record of the site's
+# configuration (theme, navigation, offline plugins).
+# Documentation site. Build:  python main.py dev docs   (output: doc/)
+# Works fully offline: no Google Fonts / CDN, search works from disk, and the
+# pages open directly from the file system (doc/index.html), no server needed.
+site_name: evalkit - offline LLM evaluation
+site_description: Offline LLM evaluation platform built on lm-evaluation-harness
+docs_dir: doc/src                # Markdown sources
+# MkDocs refuses a site_dir that contains docs_dir, so it builds here and
+# `python main.py dev docs` copies the result into doc/ (keeping doc/src/).
+site_dir: outputs/.tmp/doc-build
+use_directory_urls: false        # plain .html files, so file:// links work
+
+theme:
+  name: material
+  font: false                    # never fetch Google Fonts
+  features:
+    - navigation.sections
+    - navigation.indexes
+    - navigation.top
+    - search.highlight
+    - content.code.copy
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      toggle: {icon: material/brightness-7, name: Dark mode}
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      toggle: {icon: material/brightness-4, name: Light mode}
+
+plugins:
+  - search
+  - offline                      # Material's plugin: search + navigation from file://
+
+extra:
+  # The offline plugin would otherwise load this shim from unpkg.com at view
+  # time. Vendored copy: iframe-worker@1.0.4 (MIT), doc/src/assets/vendor/.
+  polyfills:
+    - assets/vendor/iframe-worker-shim.js
+
+markdown_extensions:
+  - admonition
+  - tables
+  - toc:
+      permalink: true
+  - pymdownx.superfences
+  - pymdownx.details
+  - pymdownx.tabbed:
+      alternate_style: true
+
+validation:
+  omitted_files: warn
+  absolute_links: warn
+  unrecognized_links: warn
+  anchors: warn
+
+exclude_docs: |
+  assets/vendor/README.md
+  catalog/catalog.json
+
+nav:
+  - Home: index.md
+  - User guide:
+      - Installation (offline): user-guide/installation.md
+      - Quickstart: user-guide/quickstart.md
+      - Evaluate your own model: user-guide/your-own-model.md
+      - Concepts: user-guide/concepts.md
+      - Model profiles: user-guide/model-profiles.md
+      - Models and generation parameters: user-guide/generation-parameters.md
+      - Reproducing published scores: user-guide/reproducing-published-scores.md
+      - Backends: user-guide/backends.md
+      - Suites and benchmarks: user-guide/suites.md
+      - Benchmark coverage: user-guide/benchmark-coverage.md
+      - Vision-language evaluation: user-guide/vision-language.md
+      - Running evaluations: user-guide/running.md
+      - Partial evaluation and resume: user-guide/partial-evaluation.md
+      - Results and storage: user-guide/results.md
+      - Statistics: user-guide/statistics.md
+      - Reports: user-guide/reports.md
+      - Code execution: user-guide/code-execution.md
+      - MT-Bench and judges: user-guide/mt-bench.md
+      - SimpleQA: user-guide/simpleqa.md
+      - Datasets: user-guide/datasets.md
+      - Troubleshooting: user-guide/troubleshooting.md
+  - Reference:
+      - Commands: reference/cli.md
+      - Benchmark catalog: catalog/BENCHMARK_CATALOG.md
+      - Generation parameters per task: catalog/GENERATION_PARAMETERS.md
+      - Generation parameters (code_sampled): catalog/GENERATION_PARAMETERS_code_sampled.md
+      - Offline audit: catalog/OFFLINE_AUDIT.md
+  - Development:
+      - Developer handbook:
+          - Overview and code map: development/guide/index.md
+          - Configuration: development/guide/configuration.md
+          - Loading datasets: development/guide/data-loading.md
+          - Prompt construction: development/guide/prompts.md
+          - Model invocation: development/guide/model-invocation.md
+          - Scoring against ground truth: development/guide/scoring.md
+          - Result storage: development/guide/results-storage.md
+          - Troubleshooting evaluations: development/guide/troubleshooting.md
+          - Inside lm-evaluation-harness: development/guide/lm-eval-harness.md
+          - How to add a model: development/guide/new-model.md
+          - How to add a dataset: development/guide/new-dataset.md
+      - Architecture: development/architecture.md
+      - Code conventions: development/conventions.md
+      - Testing: development/testing.md
+      - Extending evalkit:
+          - Overview - which files to touch: development/extending/index.md
+          - Add a benchmark: development/extending/benchmarks.md
+          - "Case study: Qwen3.5 card tasks": development/extending/qwen35-tasks.md
+          - Add a model backend: development/extending/backends.md
+          - Add a storage backend: development/extending/storage.md
+          - Add a metric: development/extending/metrics.md
+          - Add a dataset format: development/extending/dataset-formats.md
+          - Judges and custom evaluations: development/extending/custom-evaluations.md
+      - Changes to lm-eval: development/LM_EVAL_CHANGES.md
+      - Upgrading lm-eval: development/upgrading-lm-eval.md
+      - Offline bundle: development/offline-bundle.md
+      - Requirements: development/REQUIREMENTS.md
+      - Project status: development/PROGRESS.md

@@ -1,0 +1,12 @@
+name: math
+description: Competition and grade-school math
+priority: 2
+tasks:
+  - minerva_math         # GEN, 4-shot, math_verify answer checking
+  - hendrycks_math       # GEN
+  - minerva_math500      # GEN, MATH-500 subset (HuggingFaceH4/MATH-500)
+  - aime                 # GEN, AIME 1983-2024
+  - aime24               # GEN
+  - aime25               # GEN
+  - asdiv                # optional
+  - mathqa               # optional, LL

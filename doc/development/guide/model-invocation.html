@@ -1,0 +1,3301 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Offline LLM evaluation platform built on lm-evaluation-harness">
+      
+      
+      
+      
+        <link rel="prev" href="prompts.html">
+      
+      
+        <link rel="next" href="scoring.html">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.1">
+    
+    
+      
+        <title>Model invocation - evalkit - offline LLM evaluation</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+        <script src="../../assets/vendor/iframe-worker-shim.js"></script>
+      
+    
+    
+      
+    
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#how-the-model-is-called" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../../index.html" title="evalkit - offline LLM evaluation" class="md-header__button md-logo" aria-label="evalkit - offline LLM evaluation" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            evalkit - offline LLM evaluation
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Model invocation
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../../index.html" title="evalkit - offline LLM evaluation" class="md-nav__button md-logo" aria-label="evalkit - offline LLM evaluation" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    evalkit - offline LLM evaluation
+  </label>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../index.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    User guide
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    User guide
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/installation.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Installation (offline)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/docker.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Running in Docker
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/quickstart.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Quickstart
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/your-own-model.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Evaluate your own model
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/concepts.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Concepts
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/model-profiles.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Model profiles
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/generation-parameters.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Models and generation parameters
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/reproducing-published-scores.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reproducing published scores
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/backends.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Backends
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/suites.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Suites and benchmarks
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/benchmark-coverage.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Benchmark coverage
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/vision-language.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Vision-language evaluation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/running.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Running evaluations
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/partial-evaluation.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Partial evaluation and resume
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/results.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Results and storage
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/statistics.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Statistics
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/reports.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reports
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/code-execution.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Code execution
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/mt-bench.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    MT-Bench and judges
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/simpleqa.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    SimpleQA
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/datasets.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Datasets
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/troubleshooting.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Troubleshooting
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reference
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Reference
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/cli.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Commands
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../catalog/BENCHMARK_CATALOG.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Benchmark catalog
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../catalog/GENERATION_PARAMETERS.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Generation parameters per task
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../catalog/GENERATION_PARAMETERS_code_sampled.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Generation parameters (code_sampled)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../catalog/OFFLINE_AUDIT.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Offline audit
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Development
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Development
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_1" checked>
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="index.html" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Developer handbook
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_4_1" id="__nav_4_1_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_1_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_4_1">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Developer handbook
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="configuration.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Configuration
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="data-loading.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Loading datasets
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="prompts.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Prompt construction
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Model invocation
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="model-invocation.html" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Model invocation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#1-choosing-the-model-class" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. Choosing the model class
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="1. Choosing the model class">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#arguments-built-by-vllmbackendlm_eval_model-backendsvllmpy-line-36" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Arguments built by VLLMBackend.lm_eval_model() (backends/vllm.py, ~line 36)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-the-vllm-path-end-to-end" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. The vLLM path, end to end
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="2. The vLLM path, end to end">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#21-concurrency-num_concurrent-the-semaphore-and-the-replica-pool" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.1 Concurrency: num_concurrent, the semaphore and the replica pool
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#22-what-lm-eval-sends-per-request-type" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.2 What lm-eval sends, per request type
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#23-_replicamixinamodel_call-evalkits-only-change-to-the-request-path" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.3 _ReplicaMixin.amodel_call(): evalkit's only change to the request path
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#24-thinking-answers" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.4 Thinking answers
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#25-retries-and-timeouts" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.5 Retries and timeouts
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#26-the-request-log-and-request_errors" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.6 The request log and request_errors
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#27-the-request-cache-cachinglm" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.7 The request cache (CachingLM)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-the-hugging-face-path-backend-hf" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. The Hugging Face path (backend: hf)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-test-doubles-dummy-and-the-mock-server" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. Test doubles: dummy and the mock server
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5-chatclient-chat-for-mt-bench-simpleqa-and-judges" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. ChatClient: chat for MT-Bench, SimpleQA and judges
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#6-failure-behaviour-at-a-glance" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6. Failure behaviour at a glance
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="scoring.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Scoring against ground truth
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="results-storage.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Result storage
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="troubleshooting.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Troubleshooting evaluations
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="lm-eval-harness.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Inside lm-evaluation-harness
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="new-model.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    How to add a model
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="new-dataset.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    How to add a dataset
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="benchmark-types.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Building benchmarks by type
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../architecture.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Architecture
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../conventions.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Code conventions
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../testing.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Testing
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_5" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../extending/index.html" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Extending evalkit
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_4_5" id="__nav_4_5_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Extending evalkit
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../extending/benchmarks.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Add a benchmark
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../extending/qwen35-tasks.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Case study: Qwen3.5 card tasks
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../extending/backends.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Add a model backend
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../extending/storage.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Add a storage backend
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../extending/metrics.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Add a metric
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../extending/dataset-formats.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Add a dataset format
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../extending/custom-evaluations.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Judges and custom evaluations
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../LM_EVAL_CHANGES.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Changes to lm-eval
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../upgrading-lm-eval.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Upgrading lm-eval
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../offline-bundle.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Offline bundle
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../REQUIREMENTS.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Requirements
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../PROGRESS.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Project status
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#1-choosing-the-model-class" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. Choosing the model class
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="1. Choosing the model class">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#arguments-built-by-vllmbackendlm_eval_model-backendsvllmpy-line-36" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Arguments built by VLLMBackend.lm_eval_model() (backends/vllm.py, ~line 36)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-the-vllm-path-end-to-end" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. The vLLM path, end to end
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="2. The vLLM path, end to end">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#21-concurrency-num_concurrent-the-semaphore-and-the-replica-pool" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.1 Concurrency: num_concurrent, the semaphore and the replica pool
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#22-what-lm-eval-sends-per-request-type" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.2 What lm-eval sends, per request type
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#23-_replicamixinamodel_call-evalkits-only-change-to-the-request-path" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.3 _ReplicaMixin.amodel_call(): evalkit's only change to the request path
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#24-thinking-answers" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.4 Thinking answers
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#25-retries-and-timeouts" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.5 Retries and timeouts
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#26-the-request-log-and-request_errors" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.6 The request log and request_errors
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#27-the-request-cache-cachinglm" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.7 The request cache (CachingLM)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-the-hugging-face-path-backend-hf" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. The Hugging Face path (backend: hf)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-test-doubles-dummy-and-the-mock-server" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. Test doubles: dummy and the mock server
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5-chatclient-chat-for-mt-bench-simpleqa-and-judges" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. ChatClient: chat for MT-Bench, SimpleQA and judges
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#6-failure-behaviour-at-a-glance" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6. Failure behaviour at a glance
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+
+<h1 id="how-the-model-is-called">How the model is called<a class="headerlink" href="#how-the-model-is-called" title="Permanent link">&para;</a></h1>
+<p><a href="prompts.html">Prompts</a> ends with a list of lm-eval <code>Instance</code> objects. This page
+follows them to the model and back: which lm-eval model class evalkit builds,
+how that class turns instances into HTTP requests (or forward passes), how
+answers are parsed and cached, and what happens when a request fails.</p>
+<table>
+<thead>
+<tr>
+<th>Layer</th>
+<th>Code</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Profile -&gt; lm-eval model type + arguments</td>
+<td><code>src/evalkit/runner/lm_factory.py</code> -&gt; <code>build_lm()</code>; <code>src/evalkit/backends/{vllm,hf,dummy}.py</code> -&gt; <code>lm_eval_model()</code></td>
+</tr>
+<tr>
+<td>HTTP model classes (vLLM)</td>
+<td><code>src/evalkit/backends/lm_models.py</code> -&gt; <code>EvalkitCompletions</code>, <code>EvalkitChat</code>, <code>_ReplicaMixin</code>; <code>src/evalkit/backends/replica_pool.py</code> -&gt; <code>ReplicaPool</code></td>
+</tr>
+<tr>
+<td>lm-eval API machinery</td>
+<td><code>lm-evaluation-harness/lm_eval/models/api_models.py</code> -&gt; <code>TemplateAPI</code>; <code>lm_eval/models/openai_completions.py</code> -&gt; <code>LocalCompletionsAPI</code>, <code>LocalChatCompletion</code></td>
+</tr>
+<tr>
+<td>In-process model (hf)</td>
+<td><code>src/evalkit/backends/hf.py</code>, <code>hf_model.py</code> -&gt; <code>EvalkitHF</code>; <code>lm_eval/models/huggingface.py</code> -&gt; <code>HFLM</code></td>
+</tr>
+<tr>
+<td>Request cache</td>
+<td><code>lm_eval/api/model.py</code> -&gt; <code>CachingLM</code>, <code>CacheHook</code>, <code>hash_args()</code></td>
+</tr>
+<tr>
+<td>Thinking answers</td>
+<td><code>src/evalkit/thinking.py</code> -&gt; <code>split_answer()</code>; <code>lm_models.py</code> -&gt; <code>split_chat_choice()</code>, <code>cut_at_stops()</code></td>
+</tr>
+<tr>
+<td>Test doubles</td>
+<td><code>src/evalkit/mock_server.py</code>; lm-eval <code>lm_eval/models/dummy.py</code> -&gt; <code>DummyLM</code></td>
+</tr>
+<tr>
+<td>Chat for MT-Bench / SimpleQA / judges</td>
+<td><code>src/evalkit/chat_client.py</code> -&gt; <code>ChatClient</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="1-choosing-the-model-class">1. Choosing the model class<a class="headerlink" href="#1-choosing-the-model-class" title="Permanent link">&para;</a></h2>
+<p><code>executor.py</code> -&gt; <code>_run_plan()</code> creates the model <strong>once per job</strong>, on the first
+lm-eval task, and reuses it for every task:</p>
+<div class="highlight"><pre><span></span><code><span class="c1"># runner/lm_factory.py</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">build_lm</span><span class="p">(</span><span class="n">profile</span><span class="p">,</span> <span class="n">work_dir</span><span class="p">,</span> <span class="n">sampling_seed</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
+    <span class="n">register_lm_eval_models</span><span class="p">()</span>                       <span class="c1"># import backends/lm_models.py -&gt; @register_model(...)</span>
+    <span class="n">request_log</span> <span class="o">=</span> <span class="nb">str</span><span class="p">(</span><span class="n">work_dir</span> <span class="o">/</span> <span class="s2">"requests.jsonl"</span><span class="p">)</span>
+    <span class="n">model_type</span><span class="p">,</span> <span class="n">model_args</span> <span class="o">=</span> <span class="n">get_backend</span><span class="p">(</span><span class="n">profile</span><span class="o">.</span><span class="n">backend</span><span class="p">)</span><span class="o">.</span><span class="n">lm_eval_model</span><span class="p">(</span><span class="n">profile</span><span class="p">,</span> <span class="n">request_log</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">sampling_seed</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">profile</span><span class="o">.</span><span class="n">backend</span> <span class="o">==</span> <span class="s2">"vllm"</span><span class="p">:</span>
+        <span class="n">model_args</span><span class="p">[</span><span class="s2">"seed"</span><span class="p">]</span> <span class="o">=</span> <span class="n">sampling_seed</span>          <span class="c1"># base seed of every API request</span>
+    <span class="k">return</span> <span class="n">get_model</span><span class="p">(</span><span class="n">model_type</span><span class="p">)</span><span class="o">.</span><span class="n">create_from_arg_obj</span><span class="p">(</span><span class="n">model_args</span><span class="p">)</span>
+</code></pre></div>
+<p><code>get_backend()</code> looks the name up in <code>backends/__init__.py</code> -&gt; <code>BACKENDS</code>.
+<code>sampling_seed</code> is the CLI's <code>--sampling-seed</code> (default 1234, the same as
+lm-eval's own default seed).</p>
+<table>
+<thead>
+<tr>
+<th>Profile</th>
+<th><code>capabilities()</code></th>
+<th>lm-eval model type</th>
+<th>Class</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>backend: vllm</code>, <code>endpoint: completions</code></td>
+<td>LL, PPL, GEN, EXEC (GEN, EXEC if <code>thinking: true</code>)</td>
+<td><code>evalkit-completions</code></td>
+<td><code>EvalkitCompletions(_ReplicaMixin, LocalCompletionsAPI)</code></td>
+</tr>
+<tr>
+<td><code>backend: vllm</code>, <code>endpoint: chat</code></td>
+<td>GEN, EXEC</td>
+<td><code>evalkit-chat</code></td>
+<td><code>EvalkitChat(_ReplicaMixin, LocalChatCompletion)</code></td>
+</tr>
+<tr>
+<td><code>backend: hf</code></td>
+<td>all four (GEN, EXEC if <code>thinking: true</code>)</td>
+<td><code>evalkit-hf</code></td>
+<td><code>EvalkitHF(HFLM)</code></td>
+</tr>
+<tr>
+<td><code>backend: dummy</code></td>
+<td>all four</td>
+<td><code>dummy</code></td>
+<td>lm-eval <code>DummyLM</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="arguments-built-by-vllmbackendlm_eval_model-backendsvllmpy-line-36">Arguments built by <code>VLLMBackend.lm_eval_model()</code> (<code>backends/vllm.py, ~line 36</code>)<a class="headerlink" href="#arguments-built-by-vllmbackendlm_eval_model-backendsvllmpy-line-36" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Argument</th>
+<th>From the profile</th>
+<th>Consumed by</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>model</code></td>
+<td><code>served_model_name</code></td>
+<td><code>TemplateAPI.model</code> -&gt; <code>"model"</code> field of every payload</td>
+</tr>
+<tr>
+<td><code>base_urls</code></td>
+<td><code>base_urls</code></td>
+<td><code>_ReplicaMixin._setup_replicas()</code></td>
+</tr>
+<tr>
+<td><code>max_concurrent_per_replica</code></td>
+<td>same</td>
+<td><code>ReplicaPool(per_replica=...)</code> and <code>num_concurrent</code></td>
+</tr>
+<tr>
+<td><code>request_log</code></td>
+<td><code>&lt;job&gt;/work/requests.jsonl</code></td>
+<td><code>_ReplicaMixin._log_request()</code></td>
+</tr>
+<tr>
+<td><code>max_retries</code></td>
+<td><code>retry.max_retries</code></td>
+<td>tenacity <code>stop_after_attempt()</code> in <code>TemplateAPI</code></td>
+</tr>
+<tr>
+<td><code>timeout</code></td>
+<td><code>timeout_s</code></td>
+<td><code>aiohttp.ClientTimeout(total=...)</code></td>
+</tr>
+<tr>
+<td><code>max_length</code></td>
+<td><code>max_length</code></td>
+<td><code>TemplateAPI.max_length = max_length - 1</code> (one token reserved for generation)</td>
+</tr>
+<tr>
+<td><code>max_gen_toks</code></td>
+<td><code>max_gen_toks</code></td>
+<td>default <code>max_tokens</code> when a task sets none</td>
+</tr>
+<tr>
+<td><code>batch_size</code></td>
+<td>always <code>1</code></td>
+<td>one prompt per HTTP request, so latency is per sample</td>
+</tr>
+<tr>
+<td><code>chat_template_args</code>, <code>thinking</code>, <code>think_end_token</code></td>
+<td>same</td>
+<td>evalkit's classes (popped before <code>TemplateAPI.__init__</code>)</td>
+</tr>
+<tr>
+<td><code>header</code></td>
+<td><code>{"Authorization": "Bearer &lt;key&gt;"}</code> if <code>api_key_env</code> is set</td>
+<td><code>TemplateAPI.header</code></td>
+</tr>
+<tr>
+<td>completions only: <code>tokenizer_backend="huggingface"</code>, <code>tokenizer=&lt;folder&gt;</code>, <code>tokenized_requests=True</code></td>
+<td>resolved <code>tokenizer</code></td>
+<td><code>transformers.AutoTokenizer.from_pretrained(folder)</code> in <code>TemplateAPI.__init__</code></td>
+</tr>
+<tr>
+<td>chat only: <code>tokenizer_backend=None</code>, <code>tokenized_requests=False</code>, <code>max_images</code> (if &gt; 0)</td>
+<td></td>
+<td>no tokenizer; images (see <a href="prompts.html">Prompts</a>)</td>
+</tr>
+</tbody>
+</table>
+<p>A completions profile without a tokenizer is a <code>ConfigError</code> here: LL requests
+are sent as token ids and lm-eval needs the tokenizer to know where the context
+ends. <code>VLLMBackend.preflight()</code> (run once before the plan) calls
+<code>thinking.verify_template()</code>, checks the <code>api_key_env</code> variable exists and
+<code>GET &lt;base_url&gt;/models</code> on every replica (<code>requests.get(..., timeout=10)</code>).</p>
+<p>Without <code>api_key_env</code>, lm-eval still sends <code>Authorization: Bearer</code> with an
+empty key (<code>TemplateAPI.header</code> -&gt; <code>self._header or {"Authorization": f"Bearer {self.api_key}"}</code>,
+and <code>LocalCompletionsAPI.api_key</code> reads <code>OPENAI_API_KEY</code>, normally unset).
+vLLM ignores it unless started with <code>--api-key</code>.</p>
+<h2 id="2-the-vllm-path-end-to-end">2. The vLLM path, end to end<a class="headerlink" href="#2-the-vllm-path-end-to-end" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code>evaluate()  getattr(lm, reqtype)(instances)          lm = CachingLM(EvalkitCompletions | EvalkitChat)
+  CachingLM._fn                                      cached answers out, the rest to the model
+    TemplateLM.loglikelihood / TemplateAPI.loglikelihood_rolling / EvalkitCompletions.generate_until
+      TemplateAPI._loglikelihood_tokens | TemplateAPI.generate_until
+        asyncio.run(get_batched_requests(...))       one event loop per batch of requests
+          tenacity retry(amodel_call)                 per request
+            _ReplicaMixin.amodel_call                 evalkit: payload tweaks, replica slot, POST, log, cache hook
+              _create_payload (lm-eval)
+              ReplicaPool.slot()
+              _post -&gt; aiohttp session.post
+              parse_logprobs | parse_generations (lm-eval) + thinking split / stop cut (evalkit)
+</code></pre></div>
+<h3 id="21-concurrency-num_concurrent-the-semaphore-and-the-replica-pool">2.1 Concurrency: <code>num_concurrent</code>, the semaphore and the replica pool<a class="headerlink" href="#21-concurrency-num_concurrent-the-semaphore-and-the-replica-pool" title="Permanent link">&para;</a></h3>
+<p><code>_ReplicaMixin._setup_replicas()</code> (<code>lm_models.py, ~line 142</code>) appends
+<code>/completions</code> or <code>/chat/completions</code> to every base URL, creates
+<code>ReplicaPool(urls, per_replica)</code>, and returns <code>num_concurrent = max(2, per_replica * len(urls))</code>.
+lm-eval only uses its async path when <code>num_concurrent &gt; 1</code>, so even a single
+replica with <code>max_concurrent_per_replica: 1</code> gets 2; the pool enforces the real limit.</p>
+<p>Three limits apply to each request, in this order:</p>
+<ol>
+<li><code>TemplateAPI.get_batched_requests()</code> creates <code>asyncio.Semaphore(num_concurrent)</code>
+   and an <code>aiohttp.TCPConnector(limit=num_concurrent)</code>;</li>
+<li><code>ReplicaPool.slot()</code> waits on an <code>asyncio.Condition</code> until some replica has
+   fewer than <code>per_replica</code> requests in flight, then picks the <strong>least busy</strong>
+   one (lowest in-flight count, first index on ties) and yields its URL;</li>
+<li>the aiohttp request itself, bounded by <code>ClientTimeout(total=timeout_s)</code>.</li>
+</ol>
+<p><code>ReplicaPool._condition_for_current_loop()</code> creates a new condition (and
+resets the in-flight counters) whenever the running event loop changes: lm-eval
+calls <code>asyncio.run()</code> once per batch (per generation-kwargs group, see below),
+and asyncio primitives cannot cross loops.</p>
+<h3 id="22-what-lm-eval-sends-per-request-type">2.2 What lm-eval sends, per request type<a class="headerlink" href="#22-what-lm-eval-sends-per-request-type" title="Permanent link">&para;</a></h3>
+<p><strong>Log-likelihood</strong> (<code>multiple_choice</code>, <code>loglikelihood</code>). <code>TemplateLM.loglikelihood()</code>
+(<code>lm_eval/api/model.py</code>) encodes each <code>(context, continuation)</code> with
+<code>_encode_pair()</code>: trailing spaces of the context move to the continuation, the
+whole string is tokenized once and split at the context length (no special
+tokens: <code>add_bos_token</code> is <code>False</code>). An empty context gets <code>prefix_token_id</code>
+(BOS, else EOS) as context. <code>TemplateAPI._loglikelihood_tokens()</code> sorts requests
+longest first (<code>Collator</code>), and <code>batch_loglikelihood_requests()</code> left-truncates
+<code>context + continuation</code> to <code>max_length</code> tokens and computes
+<code>ctxlen = len(context_enc) - overflow</code>. Each request is then sent with
+<code>LocalCompletionsAPI._create_payload(generate=False)</code>:</p>
+<div class="highlight"><pre><span></span><code><span class="p">{</span><span class="nt">"model"</span><span class="p">:</span><span class="w"> </span><span class="s2">"qwen3-4b"</span><span class="p">,</span>
+<span class="w"> </span><span class="nt">"prompt"</span><span class="p">:</span><span class="w"> </span><span class="p">[[</span><span class="mi">785</span><span class="p">,</span><span class="w"> </span><span class="mi">2701</span><span class="p">,</span><span class="w"> </span><span class="mi">525</span><span class="p">,</span><span class="w"> </span><span class="s2">"... 351 more context ids ..."</span><span class="p">,</span><span class="w"> </span><span class="mi">362</span><span class="p">]],</span>
+<span class="w"> </span><span class="nt">"temperature"</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="nt">"max_tokens"</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="nt">"logprobs"</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="nt">"seed"</span><span class="p">:</span><span class="w"> </span><span class="mi">1234</span><span class="p">,</span><span class="w"> </span><span class="nt">"echo"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="p">}</span>
+</code></pre></div>
+<p>(MMLU anatomy doc 0 from <a href="prompts.html">Prompts</a>, option <code>" A"</code>: 353 context
+tokens + 1 continuation token.) <code>prompt</code> is a <strong>list of token-id lists</strong> (a
+batch of one). <code>parse_logprobs()</code> reads <code>choices[i].logprobs.token_logprobs[ctxlen:-1]</code>
+(the echoed continuation tokens; the last entry is the one generated token),
+sums them, and sets <code>is_greedy</code> if every continuation token equals the maximum
+of its <code>top_logprobs</code> entry. Result: <code>(logprob, is_greedy)</code> per option.</p>
+<p><strong>Rolling log-likelihood</strong> (<code>loglikelihood_rolling</code>). <code>TemplateAPI.loglikelihood_rolling()</code>
+splits the token list into disjoint windows of <code>max_length - 1</code> tokens
+(<code>utils.get_rolling_token_windows()</code>, first window prefixed with <code>prefix_token_id</code>)
+and scores each window as a log-likelihood request with cache key <code>None</code>; the
+sum is cached once for the whole document.</p>
+<p><strong>Generation on <code>/v1/completions</code>.</strong> <code>EvalkitCompletions.generate_until()</code>
+(<code>lm_models.py, ~line 237</code>) first refuses two configurations: a task designed to
+sample (<code>do_sample: true</code>) forced to temperature 0, and a token limit
+<code>&gt;= max_length</code>. <code>TemplateAPI.generate_until()</code> then tokenizes every prompt,
+groups requests by identical generation kwargs (<code>Collator(group_by="gen_kwargs")</code>),
+left-truncates each prompt to <code>max_length - max_gen_toks</code> tokens (warning only),
+and sends the token ids:</p>
+<div class="highlight"><pre><span></span><code><span class="p">{</span><span class="nt">"prompt"</span><span class="p">:</span><span class="w"> </span><span class="p">[[</span><span class="mi">14162</span><span class="p">,</span><span class="w"> </span><span class="mi">25</span><span class="p">,</span><span class="w"> </span><span class="mi">220</span><span class="p">,</span><span class="w"> </span><span class="mi">17</span><span class="p">,</span><span class="w"> </span><span class="mi">10</span><span class="p">,</span><span class="w"> </span><span class="mi">17</span><span class="p">,</span><span class="w"> </span><span class="mi">19279</span><span class="p">,</span><span class="w"> </span><span class="mi">198</span><span class="p">,</span><span class="w"> </span><span class="mi">15666</span><span class="p">,</span><span class="w"> </span><span class="mi">25</span><span class="p">]],</span>
+<span class="w"> </span><span class="nt">"model"</span><span class="p">:</span><span class="w"> </span><span class="s2">"mock-model"</span><span class="p">,</span><span class="w"> </span><span class="nt">"max_tokens"</span><span class="p">:</span><span class="w"> </span><span class="mi">32</span><span class="p">,</span><span class="w"> </span><span class="nt">"temperature"</span><span class="p">:</span><span class="w"> </span><span class="mf">0.0</span><span class="p">,</span>
+<span class="w"> </span><span class="nt">"stop"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"Question:"</span><span class="p">,</span><span class="w"> </span><span class="s2">"&lt;/s&gt;"</span><span class="p">,</span><span class="w"> </span><span class="s2">"&lt;|im_end|&gt;"</span><span class="p">],</span><span class="w"> </span><span class="nt">"seed"</span><span class="p">:</span><span class="w"> </span><span class="mi">1234</span><span class="p">}</span>
+</code></pre></div>
+<p>(captured at the mock server for <code>"Question: 2+2=?\nAnswer:"</code>, Qwen3.5-4B
+tokenizer, GSM8K's stop sequences.) <code>_create_payload()</code> pops <code>do_sample</code>, maps <code>max_tokens</code> or
+<code>max_gen_toks</code> to <code>max_tokens</code>, <code>until</code> to <code>stop</code>, and passes <strong>every other key
+of the generation kwargs through unchanged</strong> (<code>top_p</code>, <code>top_k</code>, <code>min_p</code>,
+<code>presence_penalty</code>, ... from the profile). <code>parse_generations()</code> returns
+<code>choices[i].text</code>.</p>
+<p><strong>Generation on <code>/v1/chat/completions</code>.</strong> <code>TemplateAPI.create_message()</code> decodes
+the <code>JsonChatStr</code> back into a message list; <code>LocalChatCompletion._create_payload()</code>
+builds the body below. Its shape was captured at the mock server for a
+thinking-mode image request; model name and sampling values are filled in from
+the <code>qwen3.5-4b-vl-thinking</code> profile, and the image data is shortened:</p>
+<div class="highlight"><pre><span></span><code><span class="p">{</span><span class="nt">"messages"</span><span class="p">:</span><span class="w"> </span><span class="p">[{</span><span class="nt">"role"</span><span class="p">:</span><span class="w"> </span><span class="s2">"user"</span><span class="p">,</span><span class="w"> </span><span class="nt">"content"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
+<span class="w">    </span><span class="p">{</span><span class="nt">"type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"image_url"</span><span class="p">,</span><span class="w"> </span><span class="nt">"image_url"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">"url"</span><span class="p">:</span><span class="w"> </span><span class="s2">"data:image/png;base64,iVBORw0KGgo..."</span><span class="p">,</span><span class="w"> </span><span class="nt">"detail"</span><span class="p">:</span><span class="w"> </span><span class="s2">"auto"</span><span class="p">}},</span>
+<span class="w">    </span><span class="p">{</span><span class="nt">"type"</span><span class="p">:</span><span class="w"> </span><span class="s2">"text"</span><span class="p">,</span><span class="w"> </span><span class="nt">"text"</span><span class="p">:</span><span class="w"> </span><span class="s2">"What colour?\n\nPlease show your choice ..."</span><span class="p">}]}],</span>
+<span class="w"> </span><span class="nt">"model"</span><span class="p">:</span><span class="w"> </span><span class="s2">"qwen3.5-4b"</span><span class="p">,</span><span class="w"> </span><span class="nt">"max_tokens"</span><span class="p">:</span><span class="w"> </span><span class="mi">32768</span><span class="p">,</span><span class="w"> </span><span class="nt">"temperature"</span><span class="p">:</span><span class="w"> </span><span class="mf">1.0</span><span class="p">,</span><span class="w"> </span><span class="nt">"seed"</span><span class="p">:</span><span class="w"> </span><span class="mi">1234</span><span class="p">,</span>
+<span class="w"> </span><span class="nt">"top_p"</span><span class="p">:</span><span class="w"> </span><span class="mf">0.95</span><span class="p">,</span><span class="w"> </span><span class="nt">"top_k"</span><span class="p">:</span><span class="w"> </span><span class="mi">20</span><span class="p">,</span><span class="w"> </span><span class="nt">"min_p"</span><span class="p">:</span><span class="w"> </span><span class="mf">0.0</span><span class="p">,</span><span class="w"> </span><span class="nt">"presence_penalty"</span><span class="p">:</span><span class="w"> </span><span class="mf">1.5</span><span class="p">,</span>
+<span class="w"> </span><span class="nt">"repetition_penalty"</span><span class="p">:</span><span class="w"> </span><span class="mf">1.0</span><span class="p">,</span><span class="w"> </span><span class="nt">"frequency_penalty"</span><span class="p">:</span><span class="w"> </span><span class="mf">0.0</span><span class="p">,</span>
+<span class="w"> </span><span class="nt">"chat_template_kwargs"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">"enable_thinking"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="p">}}</span>
+</code></pre></div>
+<p>No <code>stop</code> key: thinking mode removes it (section 2.4); outside thinking mode it
+is <code>stop[:4]</code>. <code>chat_template_kwargs</code> is added by evalkit's <code>amodel_call()</code> only
+for chat payloads that generate and when the profile has <code>chat_template_args</code>.
+Note that the profile's <code>chat_extra_body</code> is <strong>not</strong> applied to lm-eval chat
+requests; only <code>ChatClient</code> sends it.</p>
+<h3 id="23-_replicamixinamodel_call-evalkits-only-change-to-the-request-path">2.3 <code>_ReplicaMixin.amodel_call()</code>: evalkit's only change to the request path<a class="headerlink" href="#23-_replicamixinamodel_call-evalkits-only-change-to-the-request-path" title="Permanent link">&para;</a></h3>
+<p>lm-eval's <code>TemplateAPI.amodel_call()</code> is replaced; everything around it
+(prompt building, batching, <code>_create_payload</code>, parsing, retries, caching) stays
+lm-eval's. Step by step (<code>lm_models.py, ~line 151</code>):</p>
+<ol>
+<li><strong>Stop sequences.</strong> For generation, <code>all_stops = handle_stop_sequences(deepcopy(until), self.eos_string)</code>:
+   the task's <code>until</code> plus the tokenizer's EOS string (<code>&lt;|im_end|&gt;</code> for Qwen3.5;
+   <code>None</code> on the chat endpoint, which logs lm-eval's "Cannot determine EOS string"
+   warning). The payload itself is built without <code>eos</code>, so the server receives
+   only the task's <code>until</code>.</li>
+<li><strong>Payload.</strong> <code>self._create_payload(self.create_message(messages), generate=..., gen_kwargs=deepcopy(gen_kwargs), seed=self._request_seed(...))</code>.</li>
+<li><strong>Per-request seed</strong> (<code>_request_seed()</code>, ~line 129). lm-eval sends the same
+   seed with every request; on vLLM, same prompt + same seed = same sample, so
+   <code>repeats: n</code> would give n identical answers. For <strong>sampled generation</strong>
+   (<code>gen_kwargs["do_sample"]</code> true) evalkit counts repeats per
+   <code>sha1(json.dumps([messages, gen_kwargs]))</code> and sends <code>seed + k</code> for the k-th
+   repeat. Greedy and log-likelihood requests keep the base seed. The counter
+   lives in the model object (one per job process).</li>
+<li><strong>Thinking mode</strong> (<code>self._thinking</code>): <code>_require_open_thinking(messages)</code>
+   (completions prompts only, see <a href="prompts.html">Prompts</a>) and <code>payload.pop("stop")</code>.
+   Otherwise, a list of more than <code>MAX_SERVER_STOP = 4</code> stop strings is cut to the
+   first 4 (vLLM's OpenAI validation rejects more; HumanEval defines 5).</li>
+<li><strong>Chat template kwargs</strong> for chat payloads (above).</li>
+<li><strong>Send.</strong> <code>async with sem, self._replicas.slot() as url:</code> then <code>_post()</code>:
+   <code>session.post(url, json=payload, headers=self.header)</code>; a non-2xx response
+   logs <code>request to &lt;url&gt; failed (&lt;status&gt;): &lt;first 300 chars of body&gt;</code> and
+   <code>raise_for_status()</code> raises. Exceptions are logged to the request log with
+   <code>error=repr(exc)</code> and <strong>re-raised</strong> for lm-eval's retry wrapper.</li>
+<li><strong>Parse.</strong> <code>parse_generations()</code> / <code>parse_logprobs()</code> (lm-eval). Then:</li>
+<li>thinking + chat payload: <code>split_chat_choice()</code> per choice, then <code>cut_at_stops(answer, all_stops)</code>;</li>
+<li>thinking + completions: <code>split_answer(text, think_end_token, reasoning_separated=False)</code>, then <code>cut_at_stops()</code>;</li>
+<li>not thinking, more than 4 stops: <code>cut_at_stops(answer, all_stops)</code>, which
+     returns the text up to the <strong>earliest</strong> occurrence of any stop, the same as
+     a server that applied all of them.</li>
+<li><strong>Log</strong> one JSONL line (section 2.6), replace <code>None</code> answers by
+   <code>LMEVAL_MODEL_NONE_ANSWER_PLACEHOLDER</code> (<code>""</code> unless the env var is set).</li>
+<li><strong>Cache hook.</strong> <code>self.cache_hook.add_partial(method, key, answer)</code> for every
+   answer with a cache key (rolling windows have none), so a crash in the middle
+   of a task keeps what was already answered.</li>
+</ol>
+<h3 id="24-thinking-answers">2.4 Thinking answers<a class="headerlink" href="#24-thinking-answers" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Function</th>
+<th>Answer</th>
+<th><code>thinking_finished</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Output contains <code>&lt;/think&gt;</code></td>
+<td><code>split_answer()</code> / <code>split_chat_choice()</code></td>
+<td>text after the <strong>last</strong> <code>&lt;/think&gt;</code>, left-stripped, then cut at the task's stops</td>
+<td><code>true</code></td>
+</tr>
+<tr>
+<td>Chat, server with reasoning parser (<code>message.reasoning_content</code> or <code>reasoning</code> set)</td>
+<td><code>split_chat_choice()</code></td>
+<td><code>content</code></td>
+<td><code>true</code> unless <code>content</code> is empty and <code>finish_reason == "length"</code></td>
+</tr>
+<tr>
+<td>Chat, no reasoning field, non-empty content, <code>finish_reason != "length"</code></td>
+<td><code>split_chat_choice()</code></td>
+<td><code>content</code> (template closed the block itself, or reasoning dropped)</td>
+<td><code>true</code></td>
+</tr>
+<tr>
+<td>Completions, no <code>&lt;/think&gt;</code></td>
+<td><code>split_answer()</code></td>
+<td><code>""</code></td>
+<td><code>false</code> (token limit reached while thinking)</td>
+</tr>
+<tr>
+<td>Chat, otherwise</td>
+<td><code>split_chat_choice()</code></td>
+<td><code>""</code></td>
+<td><code>false</code></td>
+</tr>
+</tbody>
+</table>
+<p>The reasoning text is <strong>not stored</strong> anywhere: the record's <code>outputs</code> and the
+request cache hold only the answer. <code>thinking_finished</code> goes to the request log;
+<code>runner/records.py</code> -&gt; <code>load_request_log()</code> ANDs it per prompt key into the
+record, and <code>_run_task()</code> writes <code>thinking_unfinished</code> into the task context and
+logs a warning. <code>EvalkitChat</code> does not pass <code>think_end_token</code> on to
+<code>LocalChatCompletion</code>, so lm-eval's own <code>postprocess_generated_text()</code> split is
+off and only evalkit's applies.</p>
+<h3 id="25-retries-and-timeouts">2.5 Retries and timeouts<a class="headerlink" href="#25-retries-and-timeouts" title="Permanent link">&para;</a></h3>
+<p><code>TemplateAPI.get_batched_requests()</code> (<code>api_models.py, ~line 588</code>) wraps
+<code>amodel_call</code> in</p>
+<div class="highlight"><pre><span></span><code><span class="n">retry</span><span class="p">(</span><span class="n">stop</span><span class="o">=</span><span class="n">stop_after_attempt</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">max_retries</span><span class="p">),</span>
+      <span class="n">wait</span><span class="o">=</span><span class="n">wait_exponential</span><span class="p">(</span><span class="n">multiplier</span><span class="o">=</span><span class="mf">0.5</span><span class="p">,</span> <span class="nb">min</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="nb">max</span><span class="o">=</span><span class="mi">10</span><span class="p">),</span> <span class="n">reraise</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+</code></pre></div>
+<ul>
+<li><code>max_retries</code> is the <strong>total number of attempts</strong> (3 = one try + two retries);
+  waits are 1 s, 1 s, 2 s, 4 s, 8 s, then 10 s each.</li>
+<li><strong>Every exception is retried</strong>: HTTP 4xx and 5xx (<code>ClientResponseError</code>),
+  connection errors, <code>asyncio.TimeoutError</code> from <code>ClientTimeout(total=timeout_s)</code>,
+  JSON/parse errors (<code>KeyError</code> in <code>parse_logprobs</code>), and evalkit's own
+  <code>ValueError</code> from <code>_require_open_thinking()</code>. A 400 "Bad Request" (e.g. prompt +
+  <code>max_tokens</code> above the server's <code>max_model_len</code>) therefore costs all attempts
+  before failing.</li>
+<li>The timeout counts from <code>session.post()</code>: waiting for the semaphore or a
+  replica slot is not included.</li>
+<li><code>tqdm_asyncio.gather(*tasks)</code> runs all requests of a batch concurrently; when
+  one request exhausts its attempts the exception propagates out of
+  <code>asyncio.run()</code>, <code>simple_evaluate()</code> raises, and <code>executor.py</code> -&gt; <code>_run_task()</code>
+  marks the task <code>failed</code> (<code>error</code> = first 500 characters) and raises <code>RunError</code>
+  with the <code>--resume</code> command. Answers obtained before that are in the request
+  cache (cache hook), so a resume does not send them again.</li>
+</ul>
+<h3 id="26-the-request-log-and-request_errors">2.6 The request log and <code>request_errors</code><a class="headerlink" href="#26-the-request-log-and-request_errors" title="Permanent link">&para;</a></h3>
+<p>Every attempt appends one line to <code>outputs/jobs/&lt;job&gt;/work/requests.jsonl</code>
+(<code>_log_request()</code>, under a thread lock):</p>
+<div class="highlight"><pre><span></span><code><span class="p">{</span><span class="nt">"key"</span><span class="p">:</span><span class="w"> </span><span class="s2">"e0932a8aefd3cf81"</span><span class="p">,</span><span class="w"> </span><span class="nt">"kind"</span><span class="p">:</span><span class="w"> </span><span class="s2">"generate"</span><span class="p">,</span><span class="w"> </span><span class="nt">"replica"</span><span class="p">:</span><span class="w"> </span><span class="s2">"http://192.168.170.108:8000/v1/completions"</span><span class="p">,</span>
+<span class="w"> </span><span class="nt">"latency_s"</span><span class="p">:</span><span class="w"> </span><span class="mf">25.3375</span><span class="p">,</span><span class="w"> </span><span class="nt">"error"</span><span class="p">:</span><span class="w"> </span><span class="kc">null</span><span class="p">,</span><span class="w"> </span><span class="nt">"thinking_finished"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="p">}</span>
+</code></pre></div>
+<p><code>key</code> = <code>request_key(context)</code> = first 16 hex digits of the SHA-1 of
+<code>prompt_text(context)</code> (the prompt string, or for chat prompts the messages as
+JSON without image parts). The context comes from the request's cache key
+(<code>(context, gen_kwargs)</code> for generation, <code>(context, continuation)</code> for LL).</p>
+<p><code>runner/records.py</code> -&gt; <code>load_request_log()</code> sums <code>latency_s</code> per key (an LL
+document's latency is the sum over its options) and collects <code>error</code> values;
+<code>_base_record()</code> joins them by the key of the stored prompt into each record's
+<code>latency_s</code> and <code>request_errors</code>. Because a task fails as a whole when a request
+runs out of attempts, a finished task's <code>request_errors</code> contain only errors of
+attempts that were <strong>retried successfully</strong> (e.g. transient 400s or
+timeouts); they show up in the run report's diagnostics
+(<code>reports/diagnostics.py</code> counts records with non-empty <code>request_errors</code>). The
+error string is <code>repr()</code> of the aiohttp exception (status and headers, not the
+response body; the body is only in the log warning). Repeats of the same prompt
+share a key, so their latencies add up.</p>
+<h3 id="27-the-request-cache-cachinglm">2.7 The request cache (<code>CachingLM</code>)<a class="headerlink" href="#27-the-request-cache-cachinglm" title="Permanent link">&para;</a></h3>
+<p><code>_run_task()</code> passes <code>use_cache=&lt;work&gt;/request_cache</code>; <code>simple_evaluate()</code> then
+wraps the model: <code>CachingLM(lm, "&lt;work&gt;/request_cache_rank0.db")</code> (a new
+wrapper per task, the same SQLite file, <code>sqlitedict</code> with autocommit), and sets
+<code>lm.cache_hook</code>.</p>
+<ul>
+<li><strong>Key:</strong> <code>hash_args(method, req.args)</code> = SHA-256 of
+  <code>json.dumps([method, *args])</code>: method name + full prompt + continuation or
+  generation kwargs (images are serialised by <code>_multimodal_cache_default</code>). The
+  model name is not part of the key; the cache is per job.</li>
+<li><strong>Read:</strong> before calling the model, <code>CachingLM._fn</code> returns cached answers and
+  sends only the misses. <strong>Sampled generation (<code>do_sample: true</code>) is never read
+  from the cache</strong> (otherwise all repeats would be identical); such requests are
+  always sent again on resume.</li>
+<li><strong>Write:</strong> the partial hook in <code>amodel_call()</code> writes each answer as soon as it
+  arrives; <code>CachingLM</code> writes all new answers again after the call returns
+  (sampled ones too, although they are never read).</li>
+<li>What is cached is the <strong>post-processed</strong> answer (thinking removed, stops
+  applied) and <code>(logprob, is_greedy)</code> tuples.</li>
+</ul>
+<h2 id="3-the-hugging-face-path-backend-hf">3. The Hugging Face path (<code>backend: hf</code>)<a class="headerlink" href="#3-the-hugging-face-path-backend-hf" title="Permanent link">&para;</a></h2>
+<p>No HTTP: <code>HFBackend.lm_eval_model()</code> (<code>backends/hf.py, ~line 66</code>) returns
+<code>"evalkit-hf"</code> with</p>
+<table>
+<thead>
+<tr>
+<th>Argument</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>pretrained</code></td>
+<td>the model folder (save_pretrained layout, <code>ModelFiles.standard_folder</code>), <strong>or</strong> an already-built <code>torch.nn.Module</code> from <code>load_from_weights()</code> for weights-only checkpoints</td>
+</tr>
+<tr>
+<td><code>tokenizer</code></td>
+<td>the tokenizer folder (<code>model_files()</code>: profile <code>tokenizer</code>, else the weights folder)</td>
+</tr>
+<tr>
+<td><code>device</code></td>
+<td><code>resolve_device(profile.device)</code>: <code>auto</code> -&gt; <code>cuda</code> if <code>torch.cuda.is_available()</code>, else <code>cpu</code></td>
+</tr>
+<tr>
+<td><code>dtype</code></td>
+<td>profile <code>dtype</code> (<code>auto</code> = as saved)</td>
+</tr>
+<tr>
+<td><code>batch_size</code></td>
+<td>profile <code>batch_size</code> (int or <code>auto</code>)</td>
+</tr>
+<tr>
+<td><code>max_length</code>, <code>max_gen_toks</code></td>
+<td>profile</td>
+</tr>
+<tr>
+<td><code>trust_remote_code</code></td>
+<td>always <code>False</code></td>
+</tr>
+<tr>
+<td><code>chat_template_args</code></td>
+<td>profile (or <code>None</code>)</td>
+</tr>
+<tr>
+<td><code>think_end_token</code></td>
+<td>only if <code>thinking: true</code></td>
+</tr>
+</tbody>
+</table>
+<p><code>load_from_weights()</code> builds the architecture from <code>config.json</code>
+(<code>AutoModelForCausalLM.from_config</code>), loads every <code>.safetensors</code> file with
+<code>safetensors.torch.load_file</code>, <code>load_state_dict(strict=False)</code> and raises
+<code>ConfigError</code> on any missing (except tied embeddings) or unexpected tensor.
+<code>HFBackend.preflight()</code> checks torch + accelerate, a CUDA device if one was
+requested, the files, and <code>verify_template()</code>.</p>
+<p><code>EvalkitHF(HFLM)</code> (<code>backends/hf_model.py</code>) changes two things: the default
+generation limit comes from the profile (<code>max_gen_toks</code> property instead of
+lm-eval's 256), and <code>neutral_generation_config()</code> replaces the model's
+<code>generation_config</code> with one that keeps only <code>bos/eos/pad/decoder_start_token_id</code>
+(dropped values are logged).</p>
+<p>What lm-eval's <code>HFLM</code> then does:</p>
+<ul>
+<li><strong>Log-likelihood:</strong> <code>TemplateLM.loglikelihood()</code> encodes pairs as above;
+  <code>HFLM._loglikelihood_tokens()</code> sorts longest first, groups requests that share
+  a context (<code>logits_cache</code>, one forward pass answers several one-token options),
+  feeds <code>(context + continuation)[-(max_length+1):][:-1]</code> through <code>_model_call()</code>
+  (<code>self.model(inps).logits</code> under <code>torch.no_grad()</code>), takes <code>log_softmax</code> over the
+  continuation positions, sums the target tokens and checks greedy with <code>argmax</code>.
+  <code>batch_size: auto</code> detects the largest batch that fits.</li>
+<li><strong>Generation:</strong> <code>HFLM.generate_until()</code> groups by generation kwargs, normalises
+  them (<code>normalize_gen_kwargs()</code>), adds the EOS string to <code>until</code>, left-truncates
+  the prompt to <code>max_length - max_gen_toks</code>, and calls <code>_model_generate()</code> -&gt;
+  <code>model.generate(input_ids, max_length=prompt+max_gen_toks, stopping_criteria=stop_sequences_criteria(...), do_sample=..., ...)</code>.
+  <code>temperature: 0</code> without <code>do_sample</code> becomes greedy. The decoded continuation
+  is cut at the stop strings (<code>postprocess_generated_text()</code>).</li>
+<li><strong>Seeds:</strong> <code>simple_evaluate(torch_random_seed=--sampling-seed)</code> seeds torch for
+  sampled generation; there is no per-request seed.</li>
+<li><strong>Thinking</strong> (<code>think_end_token</code> set): <code>postprocess_generated_text()</code> keeps the
+  text after the last <code>&lt;/think&gt;</code>. Unlike the vLLM path, the stop sequences are
+  <strong>active during generation</strong> (the stopping criteria see the reasoning too), an
+  answer that never closed its thinking block is returned <strong>whole</strong> (reasoning
+  included) instead of empty, and no <code>thinking_finished</code> is recorded. evalkit
+  does not pass <code>enable_thinking</code> to <code>HFLM</code> (it is inside <code>chat_template_args</code>),
+  so <code>HFLM.loglikelihood()</code>'s own thinking guard is not active; the capability
+  check refuses LL/PPL instead.</li>
+<li>No request log: records of hf jobs have <code>latency_s: null</code>.</li>
+</ul>
+<h2 id="4-test-doubles-dummy-and-the-mock-server">4. Test doubles: <code>dummy</code> and the mock server<a class="headerlink" href="#4-test-doubles-dummy-and-the-mock-server" title="Permanent link">&para;</a></h2>
+<p><strong><code>dummy</code></strong> (<code>backends/dummy.py</code> -&gt; <code>"dummy", {}</code>): lm-eval's <code>DummyLM</code> returns
+<code>(-random.random(), False)</code> for log-likelihoods, the string <code>"lol"</code> for every
+generation, and a random number for rolling log-likelihoods. It has no request
+log. Its <code>apply_chat_template()</code> would load the tokenizer
+<code>allenai/Olmo-3-32B-Think</code> (not shipped), so use it without a chat template.</p>
+<p><strong>Mock server</strong> (<code>src/evalkit/mock_server.py</code>, FastAPI): <code>python main.py mock-server --port &lt;n&gt;</code>,
+<code>run --start-mock</code>, or <code>MockServer(port=...).start()</code> in tests (uvicorn in a
+daemon thread). It is deterministic:</p>
+<table>
+<thead>
+<tr>
+<th>Endpoint</th>
+<th>Behaviour</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>GET /v1/models</code></td>
+<td><code>{"data": [{"id": "mock-model"}]}</code> (enough for <code>preflight()</code>)</td>
+</tr>
+<tr>
+<td><code>POST /v1/completions</code> with <code>echo</code> + <code>logprobs</code></td>
+<td>one choice per prompt; per-token logprob from <code>crc32(previous|token)</code> (<code>_logprob()</code>), every given token reported as greedy, plus one generated token <code>"x"</code></td>
+</tr>
+<tr>
+<td><code>POST /v1/completions</code> otherwise</td>
+<td><code>" The answer is &lt;A-D&gt;. #### &lt;0-99&gt;"</code> from a hash of the last 50 prompt tokens; with <code>temperature &gt; 0</code> and <code>top_k != 1</code> the seed is mixed in, so different seeds give different samples</td>
+</tr>
+<tr>
+<td><code>POST /v1/chat/completions</code></td>
+<td>same kind of answer from the last message; image parts are counted in <code>IMAGES_RECEIVED</code>; MT-Bench / SimpleQA judge prompts get deterministic verdicts (<code>_judge_reply()</code>)</td>
+</tr>
+</tbody>
+</table>
+<p>It ignores <code>stop</code>, <code>max_tokens</code> and <code>chat_template_kwargs</code>, never emits
+<code>&lt;/think&gt;</code>, and always answers <code>finish_reason: "stop"</code> for generations, so a
+thinking-mode chat request against it is treated as finished
+(<code>split_chat_choice()</code>, third case).</p>
+<h2 id="5-chatclient-chat-for-mt-bench-simpleqa-and-judges">5. <code>ChatClient</code>: chat for MT-Bench, SimpleQA and judges<a class="headerlink" href="#5-chatclient-chat-for-mt-bench-simpleqa-and-judges" title="Permanent link">&para;</a></h2>
+<p>Custom evaluations do not go through lm-eval. <code>chat_client.py</code> -&gt; <code>ChatClient(profile)</code>
+(used by <code>evaluations/mt_bench.py</code>, <code>evaluations/simpleqa.py</code>, <code>judges/llm_judge.py</code>,
+<code>judges/simpleqa_check.py</code>) requires <code>backend: vllm</code> with <code>base_urls</code> and
+always posts to <code>&lt;base_url&gt;/chat/completions</code>, whatever the profile's
+<code>endpoint</code>.</p>
+<p><code>chat(messages, temperature, max_tokens)</code>:</p>
+<ul>
+<li>prepends <code>system_instruction</code> as a system message if the conversation does not
+  start with one;</li>
+<li>payload <code>{"model", "messages", "temperature", "max_tokens"}</code>, plus
+  <code>chat_template_kwargs</code> from <code>chat_template_args</code> and every key of
+  <code>chat_extra_body</code>. <strong>No</strong> <code>seed</code>, no stop sequences, and none of the profile's
+  <code>gen_kwargs</code> (temperature and token limit are fixed by the evaluation, see
+  <a href="../../user-guide/mt-bench.html">MT-Bench</a>);</li>
+<li>replicas are used <strong>round robin</strong> (<code>itertools.cycle</code>), not least-busy;</li>
+<li>up to <code>retry.max_retries</code> attempts with <code>requests.post(timeout=timeout_s)</code>;
+  after each failure (<code>RequestException</code>, malformed JSON / missing <code>choices</code>) it
+  sleeps <code>min(10, 2 ** attempt)</code> seconds (also after the last attempt), then
+  raises <code>BackendError</code>;</li>
+<li>returns <code>ChatResult(text=choices[0].message.content or "", latency_s, finish_reason)</code>.
+  The reasoning is not split off: with a reasoning parser on the server the
+  content is already the answer; without one, <code>&lt;think&gt;...&lt;/think&gt;</code> stays in the text.</li>
+</ul>
+<p><code>map(function, items)</code> runs calls in a <code>ThreadPoolExecutor</code> with
+<code>max_concurrent_per_replica * len(base_urls)</code> workers.</p>
+<h2 id="6-failure-behaviour-at-a-glance">6. Failure behaviour at a glance<a class="headerlink" href="#6-failure-behaviour-at-a-glance" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Failure</th>
+<th>Where it surfaces</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Server unreachable at job start</td>
+<td><code>VLLMBackend.preflight()</code></td>
+<td><code>BackendError</code>, nothing runs</td>
+</tr>
+<tr>
+<td>Wrong thinking mode in the template</td>
+<td><code>verify_template()</code> (preflight)</td>
+<td><code>ConfigError</code>, nothing runs</td>
+</tr>
+<tr>
+<td>Task needs LL/PPL on chat or thinking profile</td>
+<td><code>capabilities.check_tasks()</code></td>
+<td><code>CapabilityError</code> before the job</td>
+</tr>
+<tr>
+<td>Token limit &gt;= <code>max_length</code>; sampled task forced greedy</td>
+<td><code>EvalkitCompletions.generate_until()</code></td>
+<td><code>ValueError</code> -&gt; task <code>failed</code> (completions endpoint only)</td>
+</tr>
+<tr>
+<td>Prompt longer than <code>max_length - max_gen_toks</code></td>
+<td><code>TemplateAPI.generate_until()</code> / <code>batch_loglikelihood_requests()</code></td>
+<td>silently left-truncated, warning in the log</td>
+</tr>
+<tr>
+<td>HTTP error, timeout, bad JSON in one attempt</td>
+<td><code>amodel_call()</code> -&gt; tenacity</td>
+<td>logged in <code>requests.jsonl</code> (<code>error</code>), retried</td>
+</tr>
+<tr>
+<td>All attempts of one request failed</td>
+<td><code>asyncio.run()</code> -&gt; <code>simple_evaluate()</code> -&gt; <code>_run_task()</code></td>
+<td>task <code>failed</code>, <code>RunError</code> with the resume command; answered requests stay cached</td>
+</tr>
+<tr>
+<td>Prompt not in an open thinking block</td>
+<td><code>_require_open_thinking()</code></td>
+<td><code>ValueError</code>, retried <code>max_retries</code> times, then task <code>failed</code></td>
+</tr>
+<tr>
+<td>Server returns <code>content: null</code></td>
+<td>lm-eval parse -&gt; <code>None</code></td>
+<td>replaced by <code>""</code> (<code>LMEVAL_MODEL_NONE_ANSWER_PLACEHOLDER</code>) and scored as a wrong answer</td>
+</tr>
+<tr>
+<td>Thinking not finished within the token limit</td>
+<td><code>split_answer()</code> / <code>split_chat_choice()</code></td>
+<td>empty answer, <code>thinking_finished: false</code>, warning per task</td>
+</tr>
+<tr>
+<td><code>endpoint: chat</code> with <code>apply_chat_template: false</code></td>
+<td><code>LocalChatCompletion._create_payload()</code> assertion</td>
+<td>not caught by profile validation: every request fails its assertion and is retried until the task fails</td>
+</tr>
+<tr>
+<td><code>ChatClient</code> request fails</td>
+<td><code>ChatClient.chat()</code></td>
+<td>retried, then <code>BackendError</code> (custom evaluation fails)</td>
+</tr>
+</tbody>
+</table>
+<p>For the user-facing side of these errors see <a href="troubleshooting.html">Troubleshooting</a>.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.sections", "navigation.indexes", "navigation.top", "search.highlight", "content.code.copy"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>

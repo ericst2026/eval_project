@@ -1,0 +1,23 @@
+# Reproduce the Qwen2.5 Technical Report's BASE-model evaluation (arXiv:2412.15115, Section 5.1)
+# with the shot counts stated there. Reference: configs/references/qwen25_base.yaml.
+# Use a BASE model profile (e.g. qwen2.5-0.5b), then:
+#   python main.py report reference <job> --reference qwen25_base --as Qwen2.5-0.5B
+# Not reproducible here: GPQA (gated), TheoremQA, MultiPL-E (not in lm-eval).
+name: qwen25_base_report
+description: Qwen2.5 report base-model benchmarks with the report's shot counts
+priority: 3
+tasks:
+  - {name: mmlu, num_fewshot: 5}
+  - {name: mmlu_pro, num_fewshot: 5}
+  - {name: evalkit_mmlu_redux_v1, num_fewshot: 5}
+  - {name: bbh_cot_fewshot, num_fewshot: 3, gen_kwargs: {until: ["</s>", "Q:", "\n\n"], max_gen_toks: 2048}}   # CoT; stop "Q:" not "Q" (cut words like "Queen"), room for long traces
+  - {name: arc_challenge, num_fewshot: 25}
+  - {name: truthfulqa_mc2, num_fewshot: 0}
+  - {name: winogrande, num_fewshot: 5}
+  - {name: hellaswag, num_fewshot: 10}
+  - {name: evalkit_gsm8k, num_fewshot: 4}   # lm-eval gsm8k, answers compared as numbers
+  - {name: evalkit_minerva_math, num_fewshot: 4}   # minerva_math + math_equiv (text answers)
+  - {name: humaneval, num_fewshot: 0, gen_kwargs: {until: ["\nclass", "\ndef", "\n#", "\nif", "\nprint", "\n```"]}}
+  - {name: humaneval_plus, num_fewshot: 0, gen_kwargs: {until: ["\nclass", "\ndef", "\n#", "\nif", "\nprint", "\n```"]}}
+  - {name: evalkit_mbpp_plus_base, num_fewshot: 0}
+  - {name: evalkit_mbpp_plus, num_fewshot: 0}

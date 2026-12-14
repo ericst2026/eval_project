@@ -1,0 +1,30 @@
+# Qwen3.5-4B, NON-thinking mode, with the model card's recommended sampling
+# (huggingface.co/Qwen/Qwen3.5-4B, "Instruct (or non-thinking) mode for general tasks",
+# read 2026-11-24): temperature 0.7, top_p 0.8, top_k 20, min_p 0.0, presence_penalty 1.5,
+# repetition_penalty 1.0. Same server as qwen3.5-4b.yaml.
+# Use: the model "as its developer recommends". qwen3.5-4b.yaml (greedy) is the CONTROL:
+# identical decoding for every model. Sampling -> repeat runs and use `report runs`.
+name: qwen3.5-4b-card
+description: Qwen3.5-4B on vLLM, non-thinking mode, model-card sampling (repeat runs)
+backend: vllm
+endpoint: completions
+served_model_name: qwen3.5-4b
+base_urls:
+  - http://192.168.170.108:8000/v1
+max_concurrent_per_replica: 16
+timeout_s: 900
+retry: {max_retries: 3}
+max_length: 65536
+max_gen_toks: 2048
+gen_kwargs:
+  temperature: 0.7
+  top_p: 0.8
+  top_k: 20
+  min_p: 0.0
+  presence_penalty: 1.5
+  repetition_penalty: 1.0
+  frequency_penalty: 0.0
+apply_chat_template: true
+thinking: false
+system_instruction: null
+api_key_env: null

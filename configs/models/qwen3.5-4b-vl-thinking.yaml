@@ -1,0 +1,37 @@
+# Qwen3.5-4B as a VISION-LANGUAGE model in THINKING mode, same vLLM server as qwen3.5-4b-thinking.
+# Differences from qwen3.5-4b-thinking.yaml:
+#   * endpoint chat: images travel inside the chat messages and the SERVER renders the chat template
+#     and the images with the model's processor (lm-eval refuses images on the completions endpoint);
+#   * max_images: images per question (MMMU has up to 7; MMLongBench-Doc would need more).
+# The vLLM server must accept images (it serves the full Qwen3.5-4B checkpoint, vision encoder
+# included). Thinking: the template opens a thinking block by default; evalkit reads the answer after
+# </think>, or the content when the server separates the reasoning (reasoning parser); an answer
+# whose thinking reached the token limit is empty and counts as wrong (evalkit.backends.lm_models).
+name: qwen3.5-4b-vl-thinking
+description: Qwen3.5-4B on vLLM (192.168.170.108), vision-language, THINKING mode, model-card sampling
+backend: vllm
+endpoint: chat
+served_model_name: qwen3.5-4b
+base_urls:
+  - http://192.168.170.108:8000/v1
+max_concurrent_per_replica: 64
+timeout_s: 3600
+retry: {max_retries: 30}
+max_length: 262144
+max_gen_toks: 32768              # model card: 32,768 for most queries
+max_images: 8
+gen_kwargs:                      # model card, thinking mode, general tasks
+  temperature: 1.0
+  top_p: 0.95
+  top_k: 20
+  min_p: 0.0
+  presence_penalty: 1.5
+  repetition_penalty: 1.0
+  frequency_penalty: 0.0
+task_gen_kwargs:
+  "*": {max_gen_toks: 32768}
+apply_chat_template: true
+thinking: true
+think_end_token: "</think>"
+system_instruction: null
+api_key_env: null

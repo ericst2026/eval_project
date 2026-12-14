@@ -1,0 +1,7 @@
+# Mainly for base models. PPL tasks need rolling log-likelihood support.
+name: language_modeling
+description: Perplexity and next-word prediction
+priority: 2
+tasks:
+  - wikitext         # PPL (loglikelihood_rolling)
+  - lambada_openai   # LL

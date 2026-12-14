@@ -1,0 +1,25 @@
+# Vision-language, Qwen3.5 card (tasks/vision/utils.py): CharXiv reasoning questions, validation (1,000 charts). Officially graded by an LLM judge (GPT-4o);
+# match_proxy (numbers equal, or normalised text equal / contained) is only an approximation.
+# Qwen3.5-4B card: 70.8 (LLM-judged; match_proxy is NOT comparable)
+task: evalkit_vl_charxiv_reasoning
+dataset_path: princeton-nlp/CharXiv
+custom_dataset: !function utils.load_charxiv
+test_split: test
+output_type: generate_until
+doc_to_image: !function utils.image_of
+doc_to_text: !function utils.charxiv_doc_to_text
+doc_to_target: reasoning_a
+process_results: !function utils.charxiv_process_results
+metric_list:
+  - metric: match_proxy
+    aggregation: mean
+    higher_is_better: true
+  - metric: answer_found
+    aggregation: mean
+    higher_is_better: true
+generation_kwargs:
+  until: []
+  do_sample: false
+num_fewshot: 0
+metadata:
+  version: 1.0

@@ -1,0 +1,11 @@
+# RULER builds synthetic samples with the model's LOCAL tokenizer. Context
+# lengths come from the run metadata (max_seq_lengths), capped at the model
+# profile's max_length by the runner.
+name: long_context
+description: Long-context retrieval and understanding
+priority: 2
+tasks:
+  - ruler          # GEN, 13 synthetic tasks
+  - longbench2     # LL/MC, LongBench v2
+  - longbench      # optional, GEN
+  - babilong       # optional, GEN

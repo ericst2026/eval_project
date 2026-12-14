@@ -1,0 +1,50 @@
+# GSM8K: lm-eval's `gsm8k` (v3.0: same prompt, train-split examples, stops and filters)
+# with answers compared as NUMBERS ("$16.00" = "16"), as evalkit_gsm8k_cot. Used where a
+# report states GSM8K without chain-of-thought examples (Qwen2.5: "4-shot").
+task: evalkit_gsm8k
+dataset_path: openai/gsm8k
+dataset_name: main
+output_type: generate_until
+training_split: train
+fewshot_split: train
+test_split: test
+doc_to_text: "Question: {{question}}\nAnswer:"
+doc_to_target: "{{answer}}" #" {{answer.split('### ')[-1].rstrip()}}"
+metric_list:
+  - metric: exact_match
+    aggregation: mean
+    higher_is_better: true
+    ignore_case: true
+    ignore_punctuation: false
+    regexes_to_ignore:
+      - ","
+      - "\\$"
+      - "(?s).*#### "
+      - "\\.$"
+generation_kwargs:
+  until:
+    - "Question:"
+    - "</s>"
+    - "<|im_end|>"
+  do_sample: false
+  temperature: 0.0
+repeats: 1
+num_fewshot: 5
+filter_list:
+  - name: "strict-match"
+    filter:
+      - function: "regex"
+        regex_pattern: "#### (\\-?[0-9\\.\\,]+)"
+      - function: custom
+        filter_fn: !function utils.canonical_numbers
+      - function: "take_first"
+  - name: "flexible-extract"
+    filter:
+      - function: "regex"
+        group_select: -1
+        regex_pattern: "(-?[$0-9.,]{2,})|(-?[0-9]+)"
+      - function: custom
+        filter_fn: !function utils.canonical_numbers
+      - function: "take_first"
+metadata:
+  version: 1.0

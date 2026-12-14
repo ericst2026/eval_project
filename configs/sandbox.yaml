@@ -1,0 +1,28 @@
+# Code execution for EXEC tasks (HumanEval, MBPP).
+#
+# Scoring these tasks RUNS CODE WRITTEN BY THE MODEL on this machine.
+# Read doc/user-guide/code-execution.html for what is protected and what is not.
+enabled: true                 # enabled on request of the project owner (2026-11-20)
+
+# local  = evalkit's own executor: one guarded Python process per program,
+#          OS limits (Windows Job Object / POSIX rlimits). No Docker needed. (default)
+#          On Linux the OS limits cover memory, CPU time and file size only: blocking
+#          child processes and network relies on the Python-level guard. For Windows-level
+#          isolation on Linux, use docker (doc/user-guide/code-execution.html).
+# docker = optional stronger isolation in a container (see `docker:` below).
+backend: local
+
+timeout_s: 10                 # wall-clock (and CPU-time) limit per program
+task_timeout_s:               # per-task limits (glob: seconds) for programs that run many tests
+  "evalkit_q35_livecodebench*": 120   # all of a problem's tests in one program (official: 6 s per test)
+program_memory_mb: 512        # memory limit per program
+workers: 4                    # programs executed in parallel
+
+# Only used when backend: docker
+docker:
+  image: evalkit-sandbox:1
+  container_memory_mb: 2048
+  cpus: 2
+  pids_limit: 128
+  tmpfs_mb: 256
+  container_timeout_s: 3600

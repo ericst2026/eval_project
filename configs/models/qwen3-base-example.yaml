@@ -1,0 +1,23 @@
+# TEMPLATE for a Qwen3 BASE (pre-trained) model on vLLM, to reproduce the Qwen3 report's
+# base-model tables (suite qwen3_base_report, reference configs/references/qwen3_base.yaml):
+#   vllm serve Qwen/Qwen3-4B-Base --host 0.0.0.0 --max-logprobs 20
+#   python main.py run --model qwen3-base-example --suite qwen3_base_report
+#   python main.py report reference <job> --reference qwen3_base      (model matched from served name)
+# Base models: no chat template (plain few-shot prompts), greedy decoding, no thinking mode.
+name: qwen3-base-example
+description: Qwen3-4B-Base on vLLM (edit the URL / model before use), plain few-shot prompts, greedy
+backend: vllm
+endpoint: completions
+served_model_name: Qwen/Qwen3-4B-Base     # tokenizer found in data/tokenizers/Qwen/Qwen3-4B-Base
+base_urls:
+  - http://192.168.170.108:8000/v1
+max_concurrent_per_replica: 16
+timeout_s: 900
+retry: {max_retries: 3}
+max_length: 32768
+max_gen_toks: 2048
+gen_kwargs: {temperature: 0.0, top_p: 1.0, top_k: -1, min_p: 0.0, repetition_penalty: 1.0,
+             presence_penalty: 0.0, frequency_penalty: 0.0}
+apply_chat_template: false                # base model: few-shot prompts as plain text
+system_instruction: null
+api_key_env: null

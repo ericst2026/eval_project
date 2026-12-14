@@ -1,0 +1,77 @@
+# Every benchmark that needs no judge, in ONE job (one command, one report, one --resume):
+#   python main.py run --model <profile> --suite all
+# = core + leaderboard_v2 + code + reasoning + math + hard_knowledge + factual_knowledge
+#   + language_modeling + structured_output + long_context + safety_bias,
+# with the same few-shot settings as those suites. Tasks listed twice run once.
+# Not included: smoke (a plumbing test), chat (MT-Bench) and simpleqa (both need a judge model).
+# HumanEval/MBPP: the plain tasks expect a base model that CONTINUES the code. A chat
+# model with its chat template rewrites the function in markdown, and the plain tasks'
+# stop sequences cut it off (score near 0). For chat models read humaneval_instruct /
+# mbpp_instruct (lm-eval's variants: code prefix in the reply + code extraction).
+name: all
+description: Every suite that needs no judge (core, leaderboard_v2, code, reasoning, math, hard_knowledge, factual_knowledge, language_modeling, structured_output, long_context, safety_bias)
+priority: 9
+# GPQA needs gated data (Hugging Face login + accepting its terms) that is not in data/.
+# Delete this line after copying Idavidrein/gpqa into data/hf/ to include it.
+exclude: ["*gpqa*"]
+tasks:
+  # core: Open LLM Leaderboard v1 few-shot counts
+  - {name: mmlu, num_fewshot: 5}
+  - {name: evalkit_mmlu_redux, num_fewshot: 0}
+  - {name: arc_easy, num_fewshot: 25}
+  - {name: arc_challenge, num_fewshot: 25}
+  - {name: hellaswag, num_fewshot: 10}
+  - {name: winogrande, num_fewshot: 5}
+  - {name: piqa, num_fewshot: 0}
+  - {name: boolq, num_fewshot: 0}
+  - {name: race, num_fewshot: 0}
+  - {name: truthfulqa_mc1, num_fewshot: 0}
+  - {name: truthfulqa_mc2, num_fewshot: 0}
+  - {name: gsm8k, num_fewshot: 5}
+  - {name: humaneval, num_fewshot: 0}       # also the `code` suite
+  - {name: mbpp, num_fewshot: 3}            # also the `code` suite
+  - {name: humaneval_instruct, num_fewshot: 0}  # EXEC; for chat models (apply_chat_template: true)
+  - {name: mbpp_instruct, num_fewshot: 3}       # EXEC; for chat models (apply_chat_template: true)
+  - {name: ifeval, num_fewshot: 0}
+  # leaderboard_v2: few-shot counts fixed inside the group (do not override)
+  - leaderboard
+  # reasoning
+  - bbh_cot_fewshot
+  - bbh_fewshot
+  - leaderboard_musr                        # already part of `leaderboard`; runs once
+  - logiqa2
+  - drop
+  # math
+  - minerva_math
+  - hendrycks_math
+  - minerva_math500
+  - aime
+  - aime24
+  - aime25
+  - asdiv
+  - mathqa
+  # hard_knowledge
+  - mmlu_pro
+  - gpqa_main_zeroshot
+  - gpqa_diamond_zeroshot
+  # factual_knowledge
+  - triviaqa
+  - nq_open
+  # language_modeling
+  - wikitext
+  - lambada_openai
+  # structured_output
+  - jsonschema_bench
+  # long_context
+  - ruler
+  - longbench2
+  - longbench
+  - babilong
+  # safety_bias
+  - bbq
+  - crows_pairs
+  - toxigen
+  - winogender
+  - hendrycks_ethics
+  - discrim_eval_explicit
+  - discrim_eval_implicit

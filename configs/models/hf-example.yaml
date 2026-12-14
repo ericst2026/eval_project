@@ -1,0 +1,20 @@
+# TEMPLATE for a local .safetensors model run IN-PROCESS (no vLLM server):
+# copy to configs/models/<your-model>.yaml and set model_path.
+# Needs torch (+ accelerate). On a machine without a GPU only small models
+# (< ~2B parameters) are practical; for anything bigger, serve the model with
+# vLLM and use a `backend: vllm` profile instead (vllm-example.yaml).
+name: hf-example
+description: Local safetensors model, loaded with transformers (edit before use)
+backend: hf
+model_path: ${DATA_DIR}/models/my-org/my-model   # model folder (config.json + *.safetensors) or ONE .safetensors file
+# tokenizer: omitted -> the tokenizer files next to the weights. For a lone
+#   weights file (e.g. a fine-tuning checkpoint) name the base model instead:
+#   tokenizer: Qwen/Qwen3-0.6B        (its folder in data/tokenizers/ also supplies config.json)
+device: auto                          # auto (GPU if visible, else CPU) | cpu | cuda
+dtype: auto                           # auto (as saved) | bfloat16 | float16 | float32 (safest on CPU)
+batch_size: 1                         # or "auto" on a GPU
+max_length: 4096                      # context window used for evaluation
+max_gen_toks: 1024
+gen_kwargs: {temperature: 0.0}
+apply_chat_template: true             # true for chat/instruct models, false for base models
+system_instruction: null

@@ -1,0 +1,38 @@
+# Published scores: Qwen2.5 pre-trained BASE models, from the Qwen2.5 report itself.
+# Values checked against the paper on 2026-11-24 (https://arxiv.org/html/2412.15115, v2).
+id: qwen25_base
+title: Qwen2.5 Technical Report - base models
+source: "Qwen2.5 Technical Report, arXiv:2412.15115 (v2), Section 5.1, Tables 4-5"
+url: https://arxiv.org/abs/2412.15115
+verified: "2026-11-24 against https://arxiv.org/html/2412.15115"
+model_kind: base
+suite: qwen25_base_report
+notes:
+  - "Shot counts are stated in Section 5.1; chain-of-thought is stated only for MGSM. Prompts, answer extraction and decoding are not published."
+  - "Differs from the Qwen3 report's re-run of the same models (other settings, e.g. MBPP 0-shot here vs 3-shot there)."
+benchmarks:
+  MMLU:       {setting: "5-shot", evalkit: [{entry: mmlu, metric: acc, filter: none}]}
+  MMLU-pro:   {setting: "5-shot", evalkit: [{entry: mmlu_pro, metric: exact_match, filter: custom-extract}],
+               note: "lm-eval's mmlu_pro is chain-of-thought; the report does not say"}
+  MMLU-redux: {setting: "5-shot", evalkit: [{entry: evalkit_mmlu_redux_v1, metric: acc, filter: none}]}
+  BBH:        {setting: "3-shot", evalkit: [{entry: bbh_cot_fewshot, metric: exact_match, filter: get-answer}],
+               note: "CoT not stated in the report; evalkit uses the CoT variant (as the Qwen3 report states)"}
+  ARC-C:      {setting: "25-shot", evalkit: [{entry: arc_challenge, metric: acc_norm, filter: none}]}
+  TruthfulQA: {setting: "0-shot", evalkit: [{entry: truthfulqa_mc2, metric: acc, filter: none}],
+               note: "MC2 variant assumed (Open LLM Leaderboard convention)"}
+  Winogrande: {setting: "5-shot", evalkit: [{entry: winogrande, metric: acc, filter: none}]}
+  HellaSwag:  {setting: "10-shot", evalkit: [{entry: hellaswag, metric: acc_norm, filter: none}]}
+  GSM8K:      {setting: "4-shot", evalkit: [{entry: evalkit_gsm8k, metric: exact_match, filter: flexible-extract}]}
+  MATH:       {setting: "4-shot", evalkit: [{entry: evalkit_minerva_math, metric: math_equiv, filter: none}]}
+  HumanEval:  {setting: "0-shot", evalkit: [{entry: humaneval, metric: pass@1, filter: create_test}]}
+  HumanEval+: {setting: "0-shot", evalkit: [{entry: humaneval_plus, metric: pass@1, filter: create_test}]}
+  MBPP:       {setting: "0-shot", evalkit: [{entry: evalkit_mbpp_plus_base, metric: pass@1, filter: none}], note: "EvalPlus MBPP (assumed: the report lists it with HumanEval(+), MBPP+)"}
+  MBPP+:      {setting: "0-shot", evalkit: [{entry: evalkit_mbpp_plus, metric: pass@1, filter: none}]}
+  GPQA:       {setting: "5-shot", evalkit: null, why: "gated data (Idavidrein/gpqa) not downloaded"}
+  TheoremQA:  {setting: "5-shot", evalkit: null, why: "not in lm-eval v0.4.13"}
+  MultiPL-E:  {setting: "0-shot", evalkit: null, why: "not in lm-eval v0.4.13"}
+models:
+  Qwen2.5-0.5B: {MMLU: 47.5, MMLU-pro: 15.7, MMLU-redux: 45.1, BBH: 20.3, ARC-C: 35.6, TruthfulQA: 40.2, Winogrande: 56.3, HellaSwag: 52.1, GPQA: 24.8, TheoremQA: 16.0, MATH: 19.5, GSM8K: 41.6, HumanEval: 30.5, HumanEval+: 26.8, MBPP: 39.3, MBPP+: 33.8, MultiPL-E: 18.9}
+  Qwen2.5-1.5B: {MMLU: 60.9, MMLU-pro: 28.5, MMLU-redux: 58.5, BBH: 45.1, ARC-C: 54.7, TruthfulQA: 46.6, Winogrande: 65.0, HellaSwag: 67.9, GPQA: 24.2, TheoremQA: 22.1, MATH: 35.0, GSM8K: 68.5, HumanEval: 37.2, HumanEval+: 32.9, MBPP: 60.2, MBPP+: 49.6, MultiPL-E: 33.1}
+  Qwen2.5-3B:   {MMLU: 65.6, MMLU-pro: 34.6, MMLU-redux: 63.7, BBH: 56.3, ARC-C: 56.5, TruthfulQA: 48.9, Winogrande: 71.1, HellaSwag: 74.6, GPQA: 26.3, TheoremQA: 27.4, MATH: 42.6, GSM8K: 79.1, HumanEval: 42.1, HumanEval+: 36.0, MBPP: 57.1, MBPP+: 49.4, MultiPL-E: 41.2}
+  Qwen2.5-7B:   {MMLU: 74.2, MMLU-pro: 45.0, MMLU-redux: 71.1, BBH: 70.4, ARC-C: 63.7, TruthfulQA: 56.4, Winogrande: 75.9, HellaSwag: 80.2, GPQA: 36.4, TheoremQA: 36.0, MATH: 49.8, GSM8K: 85.4, HumanEval: 57.9, HumanEval+: 50.6, MBPP: 74.9, MBPP+: 62.9, MultiPL-E: 50.3}

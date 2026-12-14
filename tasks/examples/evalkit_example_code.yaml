@@ -1,0 +1,30 @@
+# EXAMPLE 6 - code, COMPLETION style, pass@1 (HumanEval style; base models, non-thinking chat).
+# Guide: doc/development/guide/benchmark-types.html#6-code-completion-style
+# The prompt is a function signature + docstring and the model continues it. The metric name
+# contains "pass", which makes this an EXEC task: during the run lm-eval only generates; evalkit
+# then runs  <filtered answer> + "\n" + <doc_to_target>  in its sandbox (configs/sandbox.yaml)
+# and stores pass@1. `unsafe_code: true` is required by lm-eval for code tasks.
+task: evalkit_example_code
+tag: [evalkit_examples]
+dataset_path: evalkit_example_code
+test_split: test
+unsafe_code: true
+output_type: generate_until
+doc_to_text: "{{prompt}}"
+doc_to_target: "{{tests}}"        # the assert lines, appended to the program
+filter_list:
+  - name: create_test
+    filter:
+      - function: custom
+        filter_fn: !function utils.build_completion_programs   # prompt + answer = whole function
+metric_list:
+  - metric: !function utils.pass_at_1
+    aggregation: mean
+    higher_is_better: true
+generation_kwargs:
+  until: ["\ndef ", "\nclass ", "\nif __name__", "\nprint(", "\n#", "\n```"]   # end of the function body
+  do_sample: false
+  max_gen_toks: 512
+num_fewshot: 0
+metadata:
+  version: 1.0

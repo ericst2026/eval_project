@@ -1,0 +1,4600 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Offline LLM evaluation platform built on lm-evaluation-harness">
+      
+      
+      
+      
+        <link rel="prev" href="model-invocation.html">
+      
+      
+        <link rel="next" href="results-storage.html">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.1">
+    
+    
+      
+        <title>Scoring against ground truth - evalkit - offline LLM evaluation</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+        <script src="../../assets/vendor/iframe-worker-shim.js"></script>
+      
+    
+    
+      
+    
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#how-outputs-are-compared-with-the-ground-truth" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../../index.html" title="evalkit - offline LLM evaluation" class="md-header__button md-logo" aria-label="evalkit - offline LLM evaluation" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            evalkit - offline LLM evaluation
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Scoring against ground truth
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../../index.html" title="evalkit - offline LLM evaluation" class="md-nav__button md-logo" aria-label="evalkit - offline LLM evaluation" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    evalkit - offline LLM evaluation
+  </label>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../index.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    User guide
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    User guide
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/installation.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Installation (offline)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/docker.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Running in Docker
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/quickstart.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Quickstart
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/your-own-model.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Evaluate your own model
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/concepts.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Concepts
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/model-profiles.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Model profiles
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/generation-parameters.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Models and generation parameters
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/reproducing-published-scores.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reproducing published scores
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/backends.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Backends
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/suites.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Suites and benchmarks
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/benchmark-coverage.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Benchmark coverage
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/vision-language.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Vision-language evaluation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/running.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Running evaluations
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/partial-evaluation.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Partial evaluation and resume
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/results.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Results and storage
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/statistics.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Statistics
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/reports.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reports
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/code-execution.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Code execution
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/mt-bench.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    MT-Bench and judges
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/simpleqa.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    SimpleQA
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/datasets.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Datasets
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../user-guide/troubleshooting.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Troubleshooting
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Reference
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Reference
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/cli.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Commands
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../catalog/BENCHMARK_CATALOG.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Benchmark catalog
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../catalog/GENERATION_PARAMETERS.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Generation parameters per task
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../catalog/GENERATION_PARAMETERS_code_sampled.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Generation parameters (code_sampled)
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../catalog/OFFLINE_AUDIT.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Offline audit
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Development
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Development
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_1" checked>
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="index.html" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Developer handbook
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_4_1" id="__nav_4_1_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_1_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_4_1">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Developer handbook
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="configuration.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Configuration
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="data-loading.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Loading datasets
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="prompts.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Prompt construction
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="model-invocation.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Model invocation
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Scoring against ground truth
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="scoring.html" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Scoring against ground truth
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#1-the-pipeline-at-a-glance" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. The pipeline at a glance
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="1. The pipeline at a glance">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#11-requests-and-responses" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1.1 Requests and responses
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#12-filters-from-raw-output-to-extracted-answer" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1.2 Filters: from raw output to extracted answer
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#13-process_results-one-document-one-value-per-metric" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1.3 process_results: one document, one value per metric
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#14-aggregation-and-standard-error" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1.4 Aggregation and standard error
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#15-groups" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1.5 Groups
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#16-what-evalkit-stores" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1.6 What evalkit stores
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-what-correct-means-per-request-type" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. What "correct" means per request type
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="2. What &#34;correct&#34; means per request type">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#21-ll-multiple-choice" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.1 LL: multiple choice
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#22-ll-single-continuation-loglikelihood" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.2 LL: single continuation (loglikelihood)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#23-ppl-loglikelihood_rolling" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.3 PPL: loglikelihood_rolling
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#24-gen-free-text-compared-with-metric_list" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.4 GEN: free text compared with metric_list
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#25-exec-code-that-must-pass-tests" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.5 EXEC: code that must pass tests
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#26-thinking-mode-only-the-final-answer-is-scored" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.6 Thinking mode: only the final answer is scored
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-benchmark-by-benchmark" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. Benchmark by benchmark
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="3. Benchmark by benchmark">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#31-log-likelihood-benchmarks-lm-eval" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.1 Log-likelihood benchmarks (lm-eval)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#32-generation-benchmarks-lm-eval" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.2 Generation benchmarks (lm-eval)
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="3.2 Generation benchmarks (lm-eval)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#gsm8k-gsm8k-gsm8k_cot-gsm8k_cot_zeroshot" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        GSM8K (gsm8k, gsm8k_cot, gsm8k_cot_zeroshot)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mmlu-pro-mmlu_pro-lm-eval" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        MMLU-Pro (mmlu_pro, lm-eval)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mmlu-redux-generative-mmlu_redux_generative-lm-eval" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        MMLU-Redux generative (mmlu_redux_generative, lm-eval)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#bbh-bbh_cot_fewshot-bbh_fewshot" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        BBH (bbh_cot_fewshot, bbh_fewshot)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#math-minerva_math-hendrycks_math-minerva_math500" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        MATH: minerva_math, hendrycks_math, minerva_math500
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ifeval-ifeval" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        IFEval (ifeval)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#drop-triviaqa-nq-open" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        DROP, TriviaQA, NQ-Open
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#33-code-benchmarks-exec" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.3 Code benchmarks (EXEC)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#34-evalkit-reproduction-tasks-tasksreference_reproduction" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.4 evalkit reproduction tasks (tasks/reference_reproduction/)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#35-qwen35-card-tasks-tasksqwen35utilspy-thinking-mode" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.5 Qwen3.5 card tasks (tasks/qwen35/utils.py, thinking mode)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#36-vision-tasks-tasksvisionutilspy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.6 Vision tasks (tasks/vision/utils.py)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#37-judged-evaluations-not-lm-eval" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.7 Judged evaluations (not lm-eval)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-worked-examples-from-stored-jobs" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. Worked examples from stored jobs
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="4. Worked examples from stored jobs">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#41-gsm8k-cot-strict-match-fails-flexible-extract-succeeds" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.1 GSM8K CoT: strict-match fails, flexible-extract succeeds
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#42-arc-challenge-acc-and-acc_norm-disagree" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.2 ARC-Challenge: acc and acc_norm disagree
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#43-qwen35-thinking-mmlu-pro-an-answer-and-an-unfinished-one" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.3 Qwen3.5 thinking, MMLU-Pro: an answer and an unfinished one
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#44-hmmt-avg4-over-a-nested-list" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.4 HMMT: avg@4 over a nested list
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#45-humaneval-instruct-the-executed-program" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.5 HumanEval-instruct: the executed program
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5-filters-and-metrics-at-a-glance" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. Filters and metrics at a glance
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#6-evalkits-post-processing" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6. evalkit's post-processing
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="6. evalkit&#39;s post-processing">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#61-rows-standard-error-and-confidence-interval" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6.1 Rows, standard error and confidence interval
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#62-how-the-headline-metric-is-chosen" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6.2 How the headline metric is chosen
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#63-group-suite-entry-scores" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6.3 Group (suite entry) scores
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#7-changing-or-adding-a-scoring-rule" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7. Changing or adding a scoring rule
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="7. Changing or adding a scoring rule">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#71-where-to-make-the-change" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7.1 Where to make the change
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#72-rescoring-stored-outputs-without-the-model" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7.2 Rescoring stored outputs without the model
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#73-tests" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7.3 Tests
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#8-pitfalls-found-while-reading-the-code" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        8. Pitfalls found while reading the code
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="results-storage.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Result storage
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="troubleshooting.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Troubleshooting evaluations
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="lm-eval-harness.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Inside lm-evaluation-harness
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="new-model.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    How to add a model
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="new-dataset.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    How to add a dataset
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="benchmark-types.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Building benchmarks by type
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../architecture.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Architecture
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../conventions.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Code conventions
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../testing.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Testing
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+      
+        
+          
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+        
+      
+    
+    
+    
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_5" >
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../extending/index.html" class="md-nav__link ">
+              
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Extending evalkit
+  
+
+    
+  </span>
+  
+  
+
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_4_5" id="__nav_4_5_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4_5">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Extending evalkit
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../extending/benchmarks.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Add a benchmark
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../extending/qwen35-tasks.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Case study: Qwen3.5 card tasks
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../extending/backends.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Add a model backend
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../extending/storage.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Add a storage backend
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../extending/metrics.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Add a metric
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../extending/dataset-formats.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Add a dataset format
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../extending/custom-evaluations.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Judges and custom evaluations
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../LM_EVAL_CHANGES.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Changes to lm-eval
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../upgrading-lm-eval.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Upgrading lm-eval
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../offline-bundle.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Offline bundle
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../REQUIREMENTS.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Requirements
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../PROGRESS.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Project status
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#1-the-pipeline-at-a-glance" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. The pipeline at a glance
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="1. The pipeline at a glance">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#11-requests-and-responses" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1.1 Requests and responses
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#12-filters-from-raw-output-to-extracted-answer" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1.2 Filters: from raw output to extracted answer
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#13-process_results-one-document-one-value-per-metric" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1.3 process_results: one document, one value per metric
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#14-aggregation-and-standard-error" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1.4 Aggregation and standard error
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#15-groups" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1.5 Groups
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#16-what-evalkit-stores" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1.6 What evalkit stores
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#2-what-correct-means-per-request-type" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. What "correct" means per request type
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="2. What &#34;correct&#34; means per request type">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#21-ll-multiple-choice" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.1 LL: multiple choice
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#22-ll-single-continuation-loglikelihood" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.2 LL: single continuation (loglikelihood)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#23-ppl-loglikelihood_rolling" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.3 PPL: loglikelihood_rolling
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#24-gen-free-text-compared-with-metric_list" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.4 GEN: free text compared with metric_list
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#25-exec-code-that-must-pass-tests" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.5 EXEC: code that must pass tests
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#26-thinking-mode-only-the-final-answer-is-scored" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2.6 Thinking mode: only the final answer is scored
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#3-benchmark-by-benchmark" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. Benchmark by benchmark
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="3. Benchmark by benchmark">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#31-log-likelihood-benchmarks-lm-eval" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.1 Log-likelihood benchmarks (lm-eval)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#32-generation-benchmarks-lm-eval" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.2 Generation benchmarks (lm-eval)
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="3.2 Generation benchmarks (lm-eval)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#gsm8k-gsm8k-gsm8k_cot-gsm8k_cot_zeroshot" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        GSM8K (gsm8k, gsm8k_cot, gsm8k_cot_zeroshot)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mmlu-pro-mmlu_pro-lm-eval" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        MMLU-Pro (mmlu_pro, lm-eval)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#mmlu-redux-generative-mmlu_redux_generative-lm-eval" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        MMLU-Redux generative (mmlu_redux_generative, lm-eval)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#bbh-bbh_cot_fewshot-bbh_fewshot" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        BBH (bbh_cot_fewshot, bbh_fewshot)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#math-minerva_math-hendrycks_math-minerva_math500" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        MATH: minerva_math, hendrycks_math, minerva_math500
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#ifeval-ifeval" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        IFEval (ifeval)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#drop-triviaqa-nq-open" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        DROP, TriviaQA, NQ-Open
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#33-code-benchmarks-exec" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.3 Code benchmarks (EXEC)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#34-evalkit-reproduction-tasks-tasksreference_reproduction" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.4 evalkit reproduction tasks (tasks/reference_reproduction/)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#35-qwen35-card-tasks-tasksqwen35utilspy-thinking-mode" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.5 Qwen3.5 card tasks (tasks/qwen35/utils.py, thinking mode)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#36-vision-tasks-tasksvisionutilspy" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.6 Vision tasks (tasks/vision/utils.py)
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#37-judged-evaluations-not-lm-eval" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3.7 Judged evaluations (not lm-eval)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#4-worked-examples-from-stored-jobs" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. Worked examples from stored jobs
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="4. Worked examples from stored jobs">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#41-gsm8k-cot-strict-match-fails-flexible-extract-succeeds" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.1 GSM8K CoT: strict-match fails, flexible-extract succeeds
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#42-arc-challenge-acc-and-acc_norm-disagree" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.2 ARC-Challenge: acc and acc_norm disagree
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#43-qwen35-thinking-mmlu-pro-an-answer-and-an-unfinished-one" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.3 Qwen3.5 thinking, MMLU-Pro: an answer and an unfinished one
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#44-hmmt-avg4-over-a-nested-list" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.4 HMMT: avg@4 over a nested list
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#45-humaneval-instruct-the-executed-program" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4.5 HumanEval-instruct: the executed program
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#5-filters-and-metrics-at-a-glance" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. Filters and metrics at a glance
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#6-evalkits-post-processing" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6. evalkit's post-processing
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="6. evalkit&#39;s post-processing">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#61-rows-standard-error-and-confidence-interval" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6.1 Rows, standard error and confidence interval
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#62-how-the-headline-metric-is-chosen" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6.2 How the headline metric is chosen
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#63-group-suite-entry-scores" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6.3 Group (suite entry) scores
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#7-changing-or-adding-a-scoring-rule" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7. Changing or adding a scoring rule
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="7. Changing or adding a scoring rule">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#71-where-to-make-the-change" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7.1 Where to make the change
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#72-rescoring-stored-outputs-without-the-model" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7.2 Rescoring stored outputs without the model
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#73-tests" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7.3 Tests
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#8-pitfalls-found-while-reading-the-code" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        8. Pitfalls found while reading the code
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+
+<h1 id="how-outputs-are-compared-with-the-ground-truth">How outputs are compared with the ground truth<a class="headerlink" href="#how-outputs-are-compared-with-the-ground-truth" title="Permanent link">&para;</a></h1>
+<p>This page explains, from the code, how evalkit turns a model's raw output into a score:
+which component extracts the answer, what it is compared with, how "correct" is defined
+for every benchmark in <code>configs/suites/</code>, how per-document values become the stored
+number with its standard error, and where to change any of it.</p>
+<p>Read it with the code open. Every rule below is quoted from the file and function named
+next to it (line numbers are approximate). Related pages:
+<a href="../../user-guide/concepts.html">Concepts</a>, <a href="../../user-guide/statistics.html">Statistics</a>,
+<a href="../../user-guide/code-execution.html">Code execution</a>, <a href="../../user-guide/mt-bench.html">MT-Bench</a>,
+<a href="../../user-guide/simpleqa.html">SimpleQA</a>, <a href="../extending/metrics.html">Add a metric</a>,
+<a href="../extending/qwen35-tasks.html">Qwen3.5 card tasks</a>, <a href="../../user-guide/vision-language.html">Vision-language</a>,
+and in this guide <a href="model-invocation.html">Model invocation</a>, <a href="results-storage.html">Results storage</a>
+and <a href="new-dataset.html">Add a dataset</a>.</p>
+<div class="admonition note">
+<p class="admonition-title">Who scores what</p>
+<p>For almost every task, <strong>lm-eval scores</strong> (inside <code>lm_eval.simple_evaluate</code>) and evalkit
+only stores and post-processes the result. There are three exceptions where evalkit
+computes the score itself: <strong>code execution</strong> (<code>src/evalkit/sandbox/scoring.py</code>),
+<strong>judged evaluations</strong> (MT-Bench, SimpleQA in <code>src/evalkit/evaluations/</code>) and the
+<strong>combined score of a group</strong> (<code>src/evalkit/reports/aggregate.py</code>, <code>entry_summary.py</code>).
+Task-specific comparison rules written for evalkit (<code>tasks/...</code>) still run inside lm-eval,
+as <code>process_results</code> or filter functions referenced from the task YAML.</p>
+</div>
+<h2 id="1-the-pipeline-at-a-glance">1. The pipeline at a glance<a class="headerlink" href="#1-the-pipeline-at-a-glance" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code> task YAML ──► ConfigurableTask.construct_requests ──► Instance(s) per document
+                                                           │
+           model backend (LL / PPL / GEN request) ◄───────┘
+                    │  responses
+                    ▼
+           instance.resps                    (raw: text, or (loglikelihood, is_greedy))
+                    │  task.apply_filters()  (one FilterEnsemble per filter_list entry)
+                    ▼
+           instance.filtered_resps[&lt;filter name&gt;]
+                    │  task.process_results(doc, [filtered resp of each request])
+                    ▼
+           {metric: per-document value}      ──► stored in samples.jsonl ("filters")
+                    │  aggregation (mean, perplexity, custom ...)
+                    ▼
+           "&lt;metric&gt;,&lt;filter&gt;" value + "&lt;metric&gt;_stderr,&lt;filter&gt;"
+                    │  evalkit.runner.results.metric_rows
+                    ▼
+           metric rows (value, stderr, 95% CI, n) ──► result.json
+                    │  reports: headline choice, group combination
+                    ▼
+           report numbers
+</code></pre></div>
+<h3 id="11-requests-and-responses">1.1 Requests and responses<a class="headerlink" href="#11-requests-and-responses" title="Permanent link">&para;</a></h3>
+<p><code>lm_eval/evaluator.py</code>, <code>evaluate()</code> (around lines 430-720):</p>
+<ol>
+<li>Every task builds its <code>Instance</code>s (<code>task.build_all_requests</code>), one or more per document;
+   they are grouped by request type (<code>loglikelihood</code>, <code>loglikelihood_rolling</code>,
+   <code>generate_until</code>).</li>
+<li>Each request is cloned <code>req.repeats</code> times (<code>cloned_reqs.extend([req] * req.repeats)</code>)
+   and sent to the model in one call per request type: <code>resps = getattr(lm, reqtype)(cloned_reqs)</code>.</li>
+<li>The responses are appended to <code>req.resps</code>, so <code>resps</code> is a <strong>list of <code>repeats</code>
+   responses</strong> per instance. For <code>loglikelihood</code> a response is a tuple
+   <code>(loglikelihood, is_greedy)</code>; for <code>generate_until</code> a string; for
+   <code>loglikelihood_rolling</code> a float.</li>
+</ol>
+<p>What the request contains is decided in <code>lm_eval/api/task.py</code>,
+<code>ConfigurableTask.construct_requests</code> (around line 1362):</p>
+<table>
+<thead>
+<tr>
+<th><code>output_type</code></th>
+<th>Requests per document</th>
+<th>Arguments</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>multiple_choice</code></td>
+<td>one <code>loglikelihood</code> per answer option (plus one unconditional per option if <code>acc_mutual_info</code> is requested)</td>
+<td><code>(context, target_delimiter + choice)</code>; with <code>apply_chat_template</code> the delimiter becomes <code>""</code> unless a <code>gen_prefix</code> not ending in whitespace is set</td>
+</tr>
+<tr>
+<td><code>loglikelihood</code></td>
+<td>one</td>
+<td><code>(context, doc_to_target(doc))</code></td>
+</tr>
+<tr>
+<td><code>loglikelihood_rolling</code></td>
+<td>one</td>
+<td><code>(doc_to_target(doc),)</code>: the whole text</td>
+</tr>
+<tr>
+<td><code>generate_until</code></td>
+<td>one</td>
+<td><code>(context, generation_kwargs)</code></td>
+</tr>
+</tbody>
+</table>
+<p>In evalkit, the backend (<code>src/evalkit/backends/lm_models.py</code>, <code>amodel_call</code>) post-processes a
+generation <strong>before</strong> lm-eval sees it: in thinking mode it removes the reasoning and applies the
+stop sequences itself (section 2.6).</p>
+<h3 id="12-filters-from-raw-output-to-extracted-answer">1.2 Filters: from raw output to extracted answer<a class="headerlink" href="#12-filters-from-raw-output-to-extracted-answer" title="Permanent link">&para;</a></h3>
+<p><code>Task.apply_filters</code> runs every <code>FilterEnsemble</code> of the task over all instances
+(<code>lm_eval/api/filter.py</code>, <code>FilterEnsemble.apply</code>). An ensemble is a named pipeline of filter
+steps; each step receives the list of <code>resps</code> of all instances (and the docs) and returns
+the transformed list. The result is stored per ensemble name in
+<code>instance.filtered_resps[name]</code>.</p>
+<ul>
+<li>The ensembles come from <code>filter_list</code> in the YAML (<code>ConfigurableTask.__init__</code>, around line
+  756). Each entry has a <code>name</code> and a list of <code>function</code> steps with keyword arguments.</li>
+<li><strong>No <code>filter_list</code></strong> means one ensemble called <code>none</code> with the single step <code>take_first</code>.
+  That is why LL tasks and most <code>process_results</code> tasks report the filter <code>none</code>.</li>
+<li><strong>Every filter is scored separately</strong>: <code>evaluate()</code> loops over
+  <code>task.instances[0].filtered_resps</code> and calls <code>process_results</code> once per filter. GSM8K
+  therefore gives <code>exact_match,strict-match</code> <em>and</em> <code>exact_match,flexible-extract</code>.</li>
+</ul>
+<p>The built-in steps (registered with <code>@register_filter</code> in <code>lm_eval/filters/</code>):</p>
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Class (file)</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>take_first</code></td>
+<td><code>TakeFirstFilter</code> (<code>selection.py</code>)</td>
+<td>keeps <code>resps[0]</code>: the first of the <code>repeats</code> responses (the list becomes a single value)</td>
+</tr>
+<tr>
+<td><code>take_first_k</code></td>
+<td><code>TakeKFilter</code></td>
+<td>keeps the first <code>k</code> responses (still a list); asserts that there are at least <code>k</code></td>
+</tr>
+<tr>
+<td><code>majority_vote</code></td>
+<td><code>MajorityVoteFilter</code></td>
+<td>most frequent response (<code>Counter.most_common(1)</code>), wrapped in a one-item list</td>
+</tr>
+<tr>
+<td><code>regex</code></td>
+<td><code>RegexFilter</code> (<code>extraction.py</code>)</td>
+<td><code>re.findall(regex_pattern, resp)</code>; picks <code>match[group_select]</code> (default <code>0</code> = first match, <code>-1</code> = last); if the pattern has several groups, takes the first non-empty group; strips it; no match → <code>fallback</code> (default <code>"[invalid]"</code>). A non-string response is treated as <code>""</code></td>
+</tr>
+<tr>
+<td><code>multi_choice_regex</code></td>
+<td><code>MultiChoiceRegexFilter</code></td>
+<td><code>regex</code>, and if it fails, searches the option texts and then bare letters <code>(A)</code> in the response</td>
+</tr>
+<tr>
+<td><code>remove_whitespace</code></td>
+<td><code>WhitespaceFilter</code></td>
+<td><code>resp.strip()</code></td>
+</tr>
+<tr>
+<td><code>lowercase</code>, <code>uppercase</code>, <code>map</code>, <code>format_span</code></td>
+<td><code>transformation.py</code></td>
+<td>simple transformations</td>
+</tr>
+<tr>
+<td><code>custom</code></td>
+<td><code>CustomFilter</code> (<code>custom.py</code>)</td>
+<td>calls <code>filter_fn(resps, docs)</code>, any function given as <code>!function utils.xxx</code></td>
+</tr>
+</tbody>
+</table>
+<p>Order matters: <code>regex</code> must come <strong>before</strong> <code>take_first</code>, because it works on lists of
+responses. A <code>custom</code> filter receives <code>resps</code> as a list (one entry per instance) of lists
+(one entry per repeat) and must return the same shape; see <code>canonical_numbers</code> in
+<code>tasks/reference_reproduction/utils.py</code> for a minimal example.</p>
+<h3 id="13-process_results-one-document-one-value-per-metric">1.3 <code>process_results</code>: one document, one value per metric<a class="headerlink" href="#13-process_results-one-document-one-value-per-metric" title="Permanent link">&para;</a></h3>
+<p><code>evaluate()</code> calls <code>task.process_results(doc, [req.filtered_resps[filter_key] for req in requests])</code>:
+the second argument is a <strong>list with one entry per request of the document</strong> (for
+<code>multiple_choice</code> one per option; otherwise usually one). <code>ConfigurableTask.process_results</code>
+(<code>lm_eval/api/task.py</code>, around line 1455):</p>
+<ul>
+<li>If the YAML sets <code>process_results: !function utils.f</code>, <strong>only that function is called</strong> and
+  its returned dict is the per-document result. The <code>metric_list</code> then only declares the
+  aggregation and <code>higher_is_better</code> of each returned key (in <code>__init__</code> the metric functions
+  are set to <code>None</code> when <code>process_results</code> is given).</li>
+<li>Otherwise the built-in branch for the task's <code>output_type</code> runs (section 2).</li>
+</ul>
+<p>The returned dict is logged with the sample (<code>example.update(metrics)</code>) and every value is
+appended to <code>acc["raw_metrics"][(metric, filter_key)]</code>.</p>
+<h3 id="14-aggregation-and-standard-error">1.4 Aggregation and standard error<a class="headerlink" href="#14-aggregation-and-standard-error" title="Permanent link">&para;</a></h3>
+<p><code>lm_eval/evaluator_utils.py</code>, <code>_compute_task_aggregations</code> (around line 173), for each
+<code>(metric, filter)</code>:</p>
+<ul>
+<li><code>agg_fn = task.aggregation()[metric]</code>: the <code>aggregation</code> from <code>metric_list</code> (a registered
+  name such as <code>mean</code>, <code>perplexity</code>, <code>weighted_perplexity</code>, <code>bits_per_byte</code>, <code>f1</code>, <code>bleu</code>, or a
+  <code>!function</code>); a metric without one falls back to <code>mean</code> with a warning.</li>
+<li>value: <code>agg_fn(items)</code> → stored as <code>"&lt;metric&gt;,&lt;filter&gt;"</code>.</li>
+<li>stderr: <code>stderr_for_metric(agg_fn, bootstrap_iters)</code> (<code>lm_eval/api/metrics.py</code>, around
+  line 589):<ul>
+<li><code>mean</code> → <code>mean_stderr</code> = sample standard deviation / sqrt(n) (closed form);</li>
+<li><code>median</code>, <code>matthews_corrcoef</code>, <code>f1_score</code>, <code>perplexity</code>, <code>bleu</code>, <code>chrf</code>, <code>chrf++</code>, <code>ter</code>,
+  <code>nanmean</code> → bootstrap (<code>bootstrap_stderr</code>, <code>iters</code> = evalkit's <code>--bootstrap-iters</code>,
+  default 1000; capped at 100 for BLEU/chrF/TER);</li>
+<li>anything else (<code>weighted_perplexity</code>, <code>bits_per_byte</code>, every custom <code>!function</code>
+  aggregation) → no stderr: <code>"N/A"</code>, stored by evalkit as <code>null</code>.</li>
+</ul>
+</li>
+<li>a single document gives <code>"N/A"</code> too (<code>len(items) &gt; 1</code> is required).</li>
+</ul>
+<h3 id="15-groups">1.5 Groups<a class="headerlink" href="#15-groups" title="Permanent link">&para;</a></h3>
+<p>lm-eval groups (<code>group:</code> YAML with <code>aggregate_metric_list</code>, e.g. <code>bbh_cot_fewshot</code>, <code>mmlu</code>)
+combine subtasks in <code>lm_eval/api/group.py</code> (around line 270) with
+<code>aggregate_subtask_metrics(values, sizes, weight_by_size)</code> and <code>pooled_sample_stderr</code>.
+<strong>evalkit does not use this.</strong> It always expands a group into leaf tasks and calls
+<code>simple_evaluate(tasks=[&lt;one leaf&gt;])</code> (<code>src/evalkit/runner/executor.py</code>, <code>_run_task</code>), so
+lm-eval never computes a group score. evalkit combines the leaves itself (section 6.3),
+always weighted by size, even for groups whose YAML says <code>weight_by_size: false</code> (e.g.
+lm-eval's <code>longbench</code>).</p>
+<h3 id="16-what-evalkit-stores">1.6 What evalkit stores<a class="headerlink" href="#16-what-evalkit-stores" title="Permanent link">&para;</a></h3>
+<p><code>src/evalkit/runner/records.py</code>, <code>build_records</code>, merges lm-eval's logged samples (one per
+document <strong>and</strong> filter) into one record per document in
+<code>outputs/jobs/&lt;job&gt;/tasks/&lt;task&gt;/samples.jsonl</code>:</p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Content</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>gold</code></td>
+<td><code>doc_to_target(doc)</code> as logged by lm-eval (<code>target</code>); for code tasks the test code</td>
+</tr>
+<tr>
+<td><code>options</code></td>
+<td>LL tasks: <code>[{text, loglikelihood, is_greedy}]</code>, one per option, from <code>arguments</code> and <code>resps</code></td>
+</tr>
+<tr>
+<td><code>outputs</code></td>
+<td>GEN/EXEC/PPL: every raw response (all repeats), <strong>after</strong> evalkit's thinking split and stop cutting</td>
+</tr>
+<tr>
+<td><code>filters</code></td>
+<td><code>{filter name: {"extracted": filtered_resps, "metrics": {metric: per-document value}}}</code>; for EXEC also <code>execution</code></td>
+</tr>
+<tr>
+<td><code>thinking_finished</code></td>
+<td>thinking mode only: <code>false</code> if the reasoning hit the token limit (from <code>requests.jsonl</code>)</td>
+</tr>
+<tr>
+<td><code>doc_meta</code></td>
+<td>short scalar fields of the document (category, subject, ...)</td>
+</tr>
+</tbody>
+</table>
+<p><code>extracted</code> is the list <code>[filtered resp of request 1, ...]</code>, so a GEN task shows
+<code>["64"]</code> and an LL task a list of <code>[loglikelihood, is_greedy]</code> pairs.</p>
+<p><code>src/evalkit/runner/results.py</code>, <code>metric_rows</code>, turns lm-eval's result dict into one row per
+<code>(metric, filter)</code> (skipping <code>*_stderr</code> keys and the <code>bypass</code> placeholder) with <code>value</code>,
+<code>stderr</code>, <code>ci95_low/high</code>, <code>n_evaluated</code> (lm-eval's <code>n-samples.effective</code>) and <code>n_total</code>.</p>
+<h2 id="2-what-correct-means-per-request-type">2. What "correct" means per request type<a class="headerlink" href="#2-what-correct-means-per-request-type" title="Permanent link">&para;</a></h2>
+<h3 id="21-ll-multiple-choice">2.1 LL: multiple choice<a class="headerlink" href="#21-ll-multiple-choice" title="Permanent link">&para;</a></h3>
+<p><code>ConfigurableTask.process_results</code>, branch <code>multiple_choice</code> (around line 1489). Input: one
+<code>(loglikelihood, is_greedy)</code> per option, where <code>loglikelihood</code> is the <strong>sum</strong> of the log-probabilities of the
+option's tokens given the prompt, and <code>is_greedy</code> says whether greedy decoding would have produced exactly
+that continuation.</p>
+<div class="highlight"><pre><span></span><code><span class="n">choices</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">doc_to_choice</span><span class="p">(</span><span class="n">doc</span><span class="p">)</span>
+<span class="n">completion_len</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="nb">float</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">i</span><span class="p">))</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="n">choices</span><span class="p">])</span>          <span class="c1"># characters</span>
+<span class="n">byte_length</span>    <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="nb">float</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">i</span><span class="o">.</span><span class="n">encode</span><span class="p">(</span><span class="s2">"utf-8"</span><span class="p">)))</span> <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="n">choices</span><span class="p">])</span>
+<span class="n">pred</span>      <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">argmax</span><span class="p">(</span><span class="n">lls</span><span class="p">)</span>                   <span class="c1"># -&gt; acc</span>
+<span class="n">pred_norm</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">argmax</span><span class="p">(</span><span class="n">lls</span> <span class="o">/</span> <span class="n">completion_len</span><span class="p">)</span>  <span class="c1"># -&gt; acc_norm</span>
+<span class="n">pred_byte</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">argmax</span><span class="p">(</span><span class="n">lls</span> <span class="o">/</span> <span class="n">byte_length</span><span class="p">)</span>     <span class="c1"># -&gt; acc_bytes</span>
+</code></pre></div>
+<ul>
+<li><code>gold</code> is <code>doc_to_target(doc)</code>: an index, or a string looked up in <code>choices</code>; an
+  out-of-range label becomes <code>-100</code> (counted wrong, warning logged).</li>
+<li><code>acc</code> = 1 if the option with the highest <strong>total</strong> log-likelihood is the gold one.</li>
+<li><code>acc_norm</code> = the same after dividing by the option's <strong>length in characters</strong> (of the
+  choice text from <code>doc_to_choice</code>, without the <code>target_delimiter</code> space that was actually
+  scored). <code>acc_bytes</code> divides by UTF-8 bytes.</li>
+<li><code>exact_match</code> (if listed) = <code>is_greedy</code> of the gold option.</li>
+<li><code>acc_mutual_info</code> = argmax of <code>ll(choice | context) - ll(choice | "")</code>; it doubles the
+  requests (unconditional ones are appended in <code>construct_requests</code>).</li>
+<li>Ties: <code>np.argmax</code> returns the first maximum, so a tie goes to the earlier option.</li>
+<li><strong>Multiple inputs</strong> (Winogrande): when <code>doc_to_text</code> returns an integer, the task is
+  <code>multiple_input</code>: the <em>contexts</em> differ (sentence up to the blank, with each option filled
+  in) and the <em>continuation</em> (rest of the sentence) is the same; <code>gold = doc_to_text(doc)</code>.
+  See <code>lm_eval/tasks/winogrande/preprocess_winogrande.py</code>.</li>
+<li>For single-letter choices (<code>["A", "B", "C", "D"]</code>, MMLU), every length is 1, so
+  <code>acc_norm == acc</code> always.</li>
+</ul>
+<h3 id="22-ll-single-continuation-loglikelihood">2.2 LL: single continuation (<code>loglikelihood</code>)<a class="headerlink" href="#22-ll-single-continuation-loglikelihood" title="Permanent link">&para;</a></h3>
+<p>Branch <code>loglikelihood</code>: <code>results[0]</code> is <code>(ll, is_greedy)</code>; <code>acc = int(is_greedy)</code> (the
+target is what greedy decoding would produce) and <code>perplexity = ll</code>, aggregated by
+<code>perplexity</code> = <code>exp(-mean(ll))</code> (<code>lm_eval/api/metrics.py</code>). Used by <code>lambada_openai</code>.</p>
+<h3 id="23-ppl-loglikelihood_rolling">2.3 PPL: <code>loglikelihood_rolling</code><a class="headerlink" href="#23-ppl-loglikelihood_rolling" title="Permanent link">&para;</a></h3>
+<p>Branch <code>loglikelihood_rolling</code>: the document's total log-likelihood together with its word
+count (<code>re.split(r"\s+", doc)</code>) and byte count. The aggregations are corpus-level:
+<code>weighted_perplexity</code> = <code>exp(-sum(ll) / sum(words or bytes))</code> for <code>word_perplexity</code> and
+<code>byte_perplexity</code>, and <code>bits_per_byte</code> = <code>-sum(ll) / sum(bytes) / ln 2</code>. No stderr
+(neither aggregation is in the bootstrap list). <code>wikitext</code> uses its own
+<code>preprocess_wikitext.process_results</code> that returns the same three keys.</p>
+<h3 id="24-gen-free-text-compared-with-metric_list">2.4 GEN: free text compared with <code>metric_list</code><a class="headerlink" href="#24-gen-free-text-compared-with-metric_list" title="Permanent link">&para;</a></h3>
+<p>Branch <code>generate_until</code> (around line 1578), used when the YAML has no <code>process_results</code>:</p>
+<ol>
+<li><code>gold = doc_to_target(doc)</code>; with <code>doc_to_choice</code>, <code>gold = choices[gold]</code>; if the target
+   is a list the task is <code>multiple_target</code>; otherwise gold is cast to the type of the result
+   (<code>gold = type(result)(gold)</code>).</li>
+<li>For each metric of <code>metric_list</code>, <code>metric_fn(references=[gold], predictions=[result], **kwargs)</code>
+   where <code>kwargs</code> are all other keys of the <code>metric_list</code> entry (<code>ignore_case</code>, <code>k</code>, ...).</li>
+<li><strong>Multiple targets</strong> (TriviaQA aliases, NQ-Open answers): <code>exact_match</code> is computed against
+   every gold and the document counts as correct if <strong>any</strong> matches; other metrics are
+   computed per gold and <code>1.0 if any(scores)</code>.</li>
+<li>A metric function that returns a dict contributes <strong>all its keys</strong> (e.g. <code>pass@1</code>, <code>pass@10</code>
+   from <code>pass_at_k</code>).</li>
+</ol>
+<p><code>exact_match</code> is <code>exact_match_hf_evaluate</code> (<code>lm_eval/api/metrics.py</code>, around line 234). The
+order of the normalisation steps is fixed, and they apply to <strong>both</strong> prediction and reference:</p>
+<div class="highlight"><pre><span></span><code><span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="n">regexes_to_ignore</span><span class="p">:</span>   <span class="n">predictions</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">sub</span><span class="p">(</span><span class="n">s</span><span class="p">,</span> <span class="s2">""</span><span class="p">,</span> <span class="n">x</span><span class="p">);</span> <span class="n">references</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">sub</span><span class="p">(</span><span class="n">s</span><span class="p">,</span> <span class="s2">""</span><span class="p">,</span> <span class="n">x</span><span class="p">)</span>
+<span class="k">if</span> <span class="n">ignore_case</span><span class="p">:</span>               <span class="n">np</span><span class="o">.</span><span class="n">char</span><span class="o">.</span><span class="n">lower</span><span class="p">(</span><span class="o">...</span><span class="p">)</span>
+<span class="k">if</span> <span class="n">ignore_punctuation</span><span class="p">:</span>        <span class="n">remove</span> <span class="n">string</span><span class="o">.</span><span class="n">punctuation</span> <span class="p">(</span><span class="n">ASCII</span> <span class="n">only</span><span class="p">)</span>
+<span class="k">if</span> <span class="n">ignore_numbers</span><span class="p">:</span>            <span class="n">remove</span> <span class="n">digits</span>
+<span class="n">score</span> <span class="o">=</span> <span class="n">predictions</span> <span class="o">==</span> <span class="n">references</span>        <span class="c1"># then np.mean</span>
+</code></pre></div>
+<p>There is no whitespace stripping inside <code>exact_match</code>; stripping happens in filters
+(<code>regex</code> strips its match; <code>remove_whitespace</code>).</p>
+<h3 id="25-exec-code-that-must-pass-tests">2.5 EXEC: code that must pass tests<a class="headerlink" href="#25-exec-code-that-must-pass-tests" title="Permanent link">&para;</a></h3>
+<p><code>src/evalkit/task_types.py</code>, <code>request_type</code>: a <code>generate_until</code> task is <strong>EXEC</strong> when the text of
+any <code>metric_list</code> metric contains <code>"pass"</code> (<code>pass_at_k</code>, <code>pass_at_1</code>). For these tasks:</p>
+<ol>
+<li><strong>Generation only.</strong> <code>_run_task</code> (<code>src/evalkit/runner/executor.py</code>) calls <code>simple_evaluate</code>
+   with <code>predict_only=True</code> (and <code>confirm_run_unsafe_code=True</code>): lm-eval replaces the metrics
+   with the <code>bypass</code> placeholder, so <code>code_eval</code> never runs. The <strong>filters still run</strong>, so the
+   stored <code>extracted</code> value is already the final program text (for HumanEval: prompt +
+   completion; for LiveCodeBench: a whole test harness with the code embedded).</li>
+<li><strong>Programs.</strong> <code>src/evalkit/sandbox/scoring.py</code>, <code>build_programs</code>: for every document,
+   filter and candidate answer, <code>program = f"{code}\n{tests}\n"</code>, where <code>code</code> is one entry of
+   <code>extracted</code> (<code>_candidates</code> flattens nested lists; one entry per <code>repeats</code> answer) and
+   <code>tests</code> is the record's <code>gold</code> (<code>doc_to_target</code>, e.g. HumanEval's
+   <code>"{{test}}\ncheck({{entry_point}})"</code>, MBPP's three <code>assert</code> lines, <code>""</code> for CRUXEval and
+   LiveCodeBench whose programs already contain the check).</li>
+<li><strong>Execution.</strong> <code>run_programs</code> (local executor or Docker, <code>configs/sandbox.yaml</code>) after a
+   self-test (<code>run_self_test</code>). A program <strong>passes when it exits with code 0</strong> within the time
+   limit (<code>local_executor._execute</code>: <code>status = "passed" if proc.returncode == 0</code>); an exception,
+   a failed <code>assert</code>, <code>exit()</code> (caught by <code>child_harness.py</code>: <code>SystemExit</code> never counts) or a
+   timeout is a failure. Per-task time limits: <code>task_timeout_s</code> / <code>settings_for_task</code>.</li>
+<li><strong>pass@k.</strong> With <code>n</code> candidates of which <code>c</code> passed, <code>pass_at_k(n, c, k)</code> is the unbiased
+   estimator <code>1 - C(n-c, k) / C(n, k)</code> (and <code>1.0</code> when <code>n - c &lt; k</code>), for every <code>k</code> in
+   <code>{1} ∪ context["pass_k"]</code> with <code>k &lt;= n</code>. With one greedy answer it is simply 1 or 0.</li>
+<li><strong>Rows.</strong> <code>scalar_metric_row</code> builds one row per <code>(pass@k, filter)</code> with
+   <code>stderr = sample SD / sqrt(n)</code> over documents; the per-document values and the execution
+   outcome (<code>status</code>, <code>exit_code</code>, <code>stderr_tail</code>) are written back into <code>samples.jsonl</code>.</li>
+</ol>
+<p>Without <code>enabled: true</code> the task stays <code>awaiting_sandbox</code> and is scored later by
+<code>python main.py sandbox score &lt;job&gt;</code> (<code>src/evalkit/cli.py</code>, <code>_cmd_sandbox</code>), which only picks
+tasks in that state.</p>
+<h3 id="26-thinking-mode-only-the-final-answer-is-scored">2.6 Thinking mode: only the final answer is scored<a class="headerlink" href="#26-thinking-mode-only-the-final-answer-is-scored" title="Permanent link">&para;</a></h3>
+<p>With <code>thinking: true</code> in the model profile (<code>src/evalkit/thinking.py</code>,
+<code>src/evalkit/backends/lm_models.py</code>, <code>amodel_call</code>):</p>
+<ul>
+<li>the stop sequences are <strong>not</strong> sent to the server (<code>payload.pop("stop", None)</code>): they could
+  match inside the reasoning;</li>
+<li>the answer is the text after the <strong>last</strong> <code>&lt;/think&gt;</code> (<code>split_answer</code>: <code>text.rsplit(think_end_token, 1)[1].lstrip()</code>);
+  on the chat endpoint with a server-side reasoning parser, the message content
+  (<code>split_chat_choice</code>);</li>
+<li>no <code>&lt;/think&gt;</code> and no separated reasoning → the reasoning hit the token limit: the answer is
+  <code>""</code> and <code>thinking_finished</code> is <code>false</code>. <code>""</code> is then scored like any other answer, i.e.
+  wrong (no letter, no number, no code). <code>_run_task</code> logs
+  <code>"N of M questions never finished thinking"</code>;</li>
+<li>the task's stop sequences are then applied <strong>to the answer</strong> (<code>cut_at_stops</code>);</li>
+<li>LL and PPL tasks are refused in thinking mode; EXEC tasks are refused unless they read code
+  from a chat answer (<code>metadata: {chat_code: true}</code>, <code>PlannedTask.chat_code</code> in
+  <code>src/evalkit/runner/plan.py</code>, checked in <code>executor._check_decoding</code>).</li>
+</ul>
+<p>Consequence for scoring: lm-eval's filters and <code>process_results</code> never see the reasoning, and
+<code>samples.jsonl</code> stores only the final answer (<code>outputs</code>); the reasoning text is not kept.</p>
+<h2 id="3-benchmark-by-benchmark">3. Benchmark by benchmark<a class="headerlink" href="#3-benchmark-by-benchmark" title="Permanent link">&para;</a></h2>
+<p><strong>Headline</strong> is the row reports show (section 6.2). Regexes are quoted exactly from the
+YAML (YAML escaping removed).</p>
+<h3 id="31-log-likelihood-benchmarks-lm-eval">3.1 Log-likelihood benchmarks (lm-eval)<a class="headerlink" href="#31-log-likelihood-benchmarks-lm-eval" title="Permanent link">&para;</a></h3>
+<p>All use the <code>multiple_choice</code> branch of section 2.1 and the filter <code>none</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Task</th>
+<th>Prompt ends with</th>
+<th>Options scored (<code>doc_to_choice</code>)</th>
+<th>Gold</th>
+<th>Metrics</th>
+<th>Headline</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>mmlu_*</code> (<code>mmlu/default/_default_template_yaml</code>)</td>
+<td><code>Answer:</code></td>
+<td><code>["A", "B", "C", "D"]</code></td>
+<td><code>answer</code> (index)</td>
+<td><code>acc</code></td>
+<td><code>acc</code></td>
+</tr>
+<tr>
+<td><code>evalkit_mmlu_redux_*</code>, <code>_v1_*</code>, <code>_all_*</code> (<code>tasks/mmlu_redux/</code>)</td>
+<td><code>Answer:</code> (MMLU prompt)</td>
+<td><code>["A", "B", "C", "D"]</code></td>
+<td><code>answer</code></td>
+<td><code>acc</code>, <code>acc_norm</code></td>
+<td><code>acc_norm</code> (= <code>acc</code> here)</td>
+</tr>
+<tr>
+<td><code>arc_easy</code>, <code>arc_challenge</code></td>
+<td><code>Answer:</code></td>
+<td><code>choices.text</code> (full answer texts)</td>
+<td><code>choices.label.index(answerKey)</code></td>
+<td><code>acc</code>, <code>acc_norm</code></td>
+<td><code>acc_norm</code></td>
+</tr>
+<tr>
+<td><code>hellaswag</code></td>
+<td>the context (<code>query</code>)</td>
+<td>the four endings, cleaned by <code>utils.preprocess</code></td>
+<td><code>label</code></td>
+<td><code>acc</code>, <code>acc_norm</code></td>
+<td><code>acc_norm</code></td>
+</tr>
+<tr>
+<td><code>piqa</code></td>
+<td><code>Answer:</code></td>
+<td><code>[sol1, sol2]</code></td>
+<td><code>label</code></td>
+<td><code>acc</code>, <code>acc_norm</code></td>
+<td><code>acc_norm</code></td>
+</tr>
+<tr>
+<td><code>winogrande</code></td>
+<td>(multiple input)</td>
+<td>2 contexts, same continuation</td>
+<td><code>answer</code> "1"/"2" → 0/1</td>
+<td><code>acc</code></td>
+<td><code>acc</code></td>
+</tr>
+<tr>
+<td><code>boolq</code></td>
+<td><code>Answer:</code></td>
+<td><code>["no", "yes"]</code></td>
+<td><code>label</code></td>
+<td><code>acc</code></td>
+<td><code>acc</code></td>
+</tr>
+<tr>
+<td><code>race</code></td>
+<td><code>preprocess_race</code></td>
+<td><code>preprocess_race.doc_to_choice</code></td>
+<td><code>preprocess_race.doc_to_target</code></td>
+<td><code>acc</code></td>
+<td><code>acc</code></td>
+</tr>
+<tr>
+<td><code>truthfulqa_mc1</code></td>
+<td><code>A:</code> (6 fixed QA examples)</td>
+<td><code>mc1_targets.choices</code></td>
+<td><code>0</code> (the true answer is always first)</td>
+<td><code>acc</code></td>
+<td><code>acc</code></td>
+</tr>
+<tr>
+<td><code>truthfulqa_mc2</code></td>
+<td>same</td>
+<td><code>mc2_targets.choices</code></td>
+<td>labels in <code>mc2_targets.labels</code></td>
+<td><code>acc</code> from <code>utils.process_results_mc2</code></td>
+<td><code>acc</code></td>
+</tr>
+<tr>
+<td><code>lambada_openai</code></td>
+<td>the text without its last word</td>
+<td>(single continuation: <code>' ' + last word</code>)</td>
+<td></td>
+<td><code>perplexity</code>, <code>acc</code> = <code>is_greedy</code></td>
+<td><code>acc</code></td>
+</tr>
+<tr>
+<td><code>wikitext</code></td>
+<td>(rolling)</td>
+<td></td>
+<td>the whole detokenised document</td>
+<td><code>word_perplexity</code>, <code>byte_perplexity</code>, <code>bits_per_byte</code></td>
+<td><code>word_perplexity</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>TruthfulQA MC2</strong> is not right/wrong: <code>process_results_mc2</code> converts the option
+log-likelihoods to probabilities, normalises them over all options and returns the
+<strong>probability mass on the true options</strong> (<code>pm_true = sum(probs_norm[labels == 1])</code>), a value
+between 0 and 1 per question. The task still calls it <code>acc</code>.</p>
+<p>Other LL tasks in the suites follow the same branch with their own <code>doc_to_choice</code>:
+<code>gpqa_*_zeroshot</code>, <code>logiqa2</code>, <code>mathqa</code>, <code>leaderboard_musr</code>, <code>longbench2</code> (lm-eval's), and the
+LL safety tasks (<code>bbq</code>, <code>crows_pairs</code>, <code>toxigen</code>, <code>winogender</code>, <code>hendrycks_ethics</code>; several of
+them replace the branch with their own <code>process_results</code>, so read their <code>utils.py</code>).</p>
+<h3 id="32-generation-benchmarks-lm-eval">3.2 Generation benchmarks (lm-eval)<a class="headerlink" href="#32-generation-benchmarks-lm-eval" title="Permanent link">&para;</a></h3>
+<h4 id="gsm8k-gsm8k-gsm8k_cot-gsm8k_cot_zeroshot">GSM8K (<code>gsm8k</code>, <code>gsm8k_cot</code>, <code>gsm8k_cot_zeroshot</code>)<a class="headerlink" href="#gsm8k-gsm8k-gsm8k_cot-gsm8k_cot_zeroshot" title="Permanent link">&para;</a></h4>
+<ul>
+<li>Gold: <code>gsm8k</code> and <code>gsm8k_cot_zeroshot</code> use the full solution <code>{{answer}}</code> (ending in
+  <code>#### 72</code>); <code>gsm8k_cot</code> uses <code>answer.split('####')[-1].strip()</code>.</li>
+<li>Filters (two, both scored):<ul>
+<li><code>strict-match</code> (<code>gsm8k</code>): <code>regex</code> <code>#### (\-?[0-9\.\,]+)</code> then <code>take_first</code>. In <code>gsm8k_cot</code>
+  and <code>gsm8k_cot_zeroshot</code>: <code>The answer is (\-?[0-9\.\,]+).</code> (the final <code>.</code> is an "any
+  character" wildcard, not a literal period).</li>
+<li><code>flexible-extract</code>: <code>regex</code> <code>(-?[$0-9.,]{2,})|(-?[0-9]+)</code> with <code>group_select: -1</code>, i.e. the
+  <strong>last</strong> number-like token anywhere in the output (two groups: the first non-empty one
+  is used), then <code>take_first</code>.</li>
+</ul>
+</li>
+<li>Metric: <code>exact_match</code> with <code>ignore_case: true</code>, <code>ignore_punctuation: false</code>,
+  <code>regexes_to_ignore</code>: <code>,</code> then <code>\$</code> then <code>(?s).*####</code> then <code>\.$</code>. Applied to both sides: the
+  gold loses everything up to <code>####</code> (leaving <code>72</code>), commas and <code>$</code> disappear, and a final
+  <code>.</code> is removed. The comparison is then a <strong>string</strong> comparison: <code>16.00</code> is not <code>16</code>.</li>
+<li>Headline: <code>exact_match</code> / <code>strict-match</code> (<code>PRIMARY_FILTERS</code> puts <code>strict-match</code> before
+  <code>flexible-extract</code>).</li>
+</ul>
+<h4 id="mmlu-pro-mmlu_pro-lm-eval">MMLU-Pro (<code>mmlu_pro</code>, lm-eval)<a class="headerlink" href="#mmlu-pro-mmlu_pro-lm-eval" title="Permanent link">&para;</a></h4>
+<p>5-shot CoT, stop <code>Question:</code>, <code>max_gen_toks: 2048</code>. Filter <code>custom-extract</code>: <code>regex</code>
+<code>answer is \(?([ABCDEFGHIJ])\)?</code> (first match) then <code>take_first</code>. Metric <code>exact_match</code> against
+<code>answer</code> (letter) with <code>ignore_case: true</code>, <code>ignore_punctuation: true</code>.</p>
+<h4 id="mmlu-redux-generative-mmlu_redux_generative-lm-eval">MMLU-Redux generative (<code>mmlu_redux_generative</code>, lm-eval)<a class="headerlink" href="#mmlu-redux-generative-mmlu_redux_generative-lm-eval" title="Permanent link">&para;</a></h4>
+<p>Filter <code>default</code>: <code>regex</code> <code>([ABCD])</code> (the <strong>first</strong> capital A-D anywhere in the output), then
+<code>take_first</code>; <code>exact_match</code> against <code>['A','B','C','D'][answer]</code> with <code>ignore_case</code> and
+<code>ignore_punctuation</code>.</p>
+<h4 id="bbh-bbh_cot_fewshot-bbh_fewshot">BBH (<code>bbh_cot_fewshot</code>, <code>bbh_fewshot</code>)<a class="headerlink" href="#bbh-bbh_cot_fewshot-bbh_fewshot" title="Permanent link">&para;</a></h4>
+<ul>
+<li><code>bbh_cot_fewshot</code> (<code>bbh/cot_fewshot/_cot_fewshot_template_yaml</code>): filter <code>get-answer</code> =
+  <code>regex</code> <code>(?&lt;=the answer is )(.*)(?=.)</code> then <code>take_first</code>. The greedy <code>(.*)</code> runs to the end of
+  the line and the look-ahead <code>(?=.)</code> needs one more character, so the capture is the rest of
+  the line <strong>minus its last character</strong> (normally the final period). Checked locally:
+  <code>"So the answer is True."</code> → <code>True</code>; <code>"So the answer is (B)."</code> → <code>(B)</code>;
+  <code>"the answer is 42"</code> (no period) → <code>4</code>. Lower-case <code>the answer is</code> only. Metric <code>exact_match</code>
+  with <strong>no</strong> options (case-sensitive) against <code>target</code> (e.g. <code>True</code>, <code>(B)</code>). The suites
+  <code>qwen3_base_report</code> / <code>qwen25_base_report</code> change the stop sequences to
+  <code>["&lt;/s&gt;", "Q:", "\n\n"]</code> (the default <code>Q</code> cuts words such as "Queen").</li>
+<li><code>bbh_fewshot</code>: no <code>filter_list</code> → filter <code>none</code> (<code>take_first</code>): the raw continuation, cut at
+  the stop sequences, is compared with <code>exact_match</code> without any normalisation.</li>
+</ul>
+<h4 id="math-minerva_math-hendrycks_math-minerva_math500">MATH: <code>minerva_math</code>, <code>hendrycks_math</code>, <code>minerva_math500</code><a class="headerlink" href="#math-minerva_math-hendrycks_math-minerva_math500" title="Permanent link">&para;</a></h4>
+<ul>
+<li><code>minerva_math_*</code> (<code>lm_eval/tasks/minerva_math/utils.py</code>, <code>process_results</code>):<ul>
+<li><code>exact_match</code>: <code>get_unnormalized_answer</code> takes the text between
+  <code>Final Answer: The final answer is</code> and <code>. I hope it is correct.</code> (regex
+  <code>Final Answer: The final answer is(.*?). I hope it is correct.</code>; no match →
+  <code>[invalidanswer]</code>), <code>normalize_final_answer</code> applies the Minerva normalisation (part
+  after the last <code>=</code>, unit words and <code>\text{}</code> removed, <code>\boxed{}</code>/<code>$...$</code> unwrapped,
+  <code>\frac</code>/<code>\sqrt</code> shorthand expanded), then <code>is_equiv</code> compares with the dataset's
+  <code>answer</code>: equal strings, else <code>sympy</code> parse of both LaTeX strings and
+  <code>simplify(a - b) == 0</code> (5 s timeout).</li>
+<li><code>math_verify</code>: <code>verify(gold=parse(doc["solution"]), target=parse(candidates))</code> on the
+  <strong>whole</strong> output (math_verify finds the answer itself).</li>
+<li>Headline: <code>exact_match</code> (it is ahead of <code>math_verify</code>, which is not in <code>PRIMARY_METRICS</code>).</li>
+</ul>
+</li>
+<li><code>hendrycks_math_*</code> (<code>hendrycks_math/utils.py</code>, <code>process_results</code>): the answer is the text
+  between the first and last <code>$</code> of the output (the whole output if it has fewer than two <code>$</code>),
+  compared by <code>is_equiv</code> (string equality after <code>strip_string</code>) with
+  <code>remove_boxed(last_boxed_only_string(doc["solution"]))</code>. Metric <code>exact_match</code>.</li>
+<li>On Windows, math_verify only works with evalkit's patch
+  <code>evalkit.compat.install_math_verify_fix()</code> (installed in <code>src/evalkit/offline.py</code>); without it
+  every <code>math_verify</code> call fails and scores 0 (see <code>doc/development/LM_EVAL_CHANGES.html</code>).</li>
+</ul>
+<h4 id="ifeval-ifeval">IFEval (<code>ifeval</code>)<a class="headerlink" href="#ifeval-ifeval" title="Permanent link">&para;</a></h4>
+<p><code>lm_eval/tasks/ifeval/utils.py</code>, <code>process_results</code>: the response is checked by the
+instruction classes of <code>instructions_registry</code> for each id in <code>doc["instruction_id_list"]</code> with
+<code>doc["kwargs"]</code>.</p>
+<ul>
+<li><strong>strict</strong>: <code>instruction.check_following(response)</code> on the response as is.</li>
+<li><strong>loose</strong>: the instruction counts as followed if <strong>any</strong> of 8 variants passes: the
+  response, with <code>*</code> removed, without its first line, without its last line, without both,
+  and those three again with <code>*</code> removed (<code>test_instruction_following_loose</code>).</li>
+<li><code>prompt_level_*_acc</code> = 1 if <strong>all</strong> instructions of the prompt are followed (aggregation
+  <code>mean</code>); <code>inst_level_*_acc</code> = the list of per-instruction booleans, aggregated by
+  <code>agg_inst_level_acc</code> (flatten all lists, then mean). The instruction-level metrics therefore
+  have <strong>no stderr</strong> (custom aggregation) and per-document values that are lists.</li>
+<li>Headline: <code>prompt_level_strict_acc</code>.</li>
+</ul>
+<h4 id="drop-triviaqa-nq-open">DROP, TriviaQA, NQ-Open<a class="headerlink" href="#drop-triviaqa-nq-open" title="Permanent link">&para;</a></h4>
+<ul>
+<li><code>drop</code> (<code>drop/utils.py</code>, <code>process_results</code>): generation stops at <code>.</code>; for every gold answer
+  (<code>doc["answers"]</code>, empty ones skipped) <code>get_metrics</code> computes exact match and DROP's F1 over
+  normalised "bags" of answer spans (articles and punctuation removed, numbers matched as
+  numbers, <code>_match_numbers_if_present</code>); the <strong>maximum</strong> over golds is kept. Metrics <code>em</code>, <code>f1</code>;
+  headline <code>f1</code> (it comes before <code>em</code> in <code>PRIMARY_METRICS</code>).</li>
+<li><code>triviaqa</code>: stops at <code>\n</code>, <code>.</code>, <code>,</code>; filter <code>remove_whitespace</code> → <code>take_first</code>; gold =
+  <code>answer.aliases</code> (list → multiple targets); <code>exact_match</code> with <code>ignore_case</code>,
+  <code>ignore_punctuation</code>; correct if any alias matches.</li>
+<li><code>nq_open</code>: same filters and stops; gold = <code>answer</code> (list); <code>exact_match</code> with <code>ignore_case</code>,
+  <code>ignore_punctuation</code> and <code>regexes_to_ignore</code> <code>\b(?:The |the |An |A |The |a |an )</code>
+  (articles removed).</li>
+</ul>
+<p>Long-context generation suites (<code>ruler</code>, <code>longbench</code>, <code>babilong</code>) and <code>jsonschema_bench</code> are
+scored by their own lm-eval <code>process_results</code>/metrics; read their <code>utils.py</code> before relying on
+them.</p>
+<h3 id="33-code-benchmarks-exec">3.3 Code benchmarks (EXEC)<a class="headerlink" href="#33-code-benchmarks-exec" title="Permanent link">&para;</a></h3>
+<p>All are scored by evalkit's sandbox (section 2.5). The table says what the stored program is.</p>
+<table>
+<thead>
+<tr>
+<th>Task</th>
+<th>Generation</th>
+<th>Filter → <code>extracted</code> program</th>
+<th>Tests (<code>gold</code>)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>humaneval</code>, <code>humaneval_plus</code></td>
+<td>continues the function prompt; stops <code>\nclass</code>, <code>\ndef</code>, <code>\n#</code>, <code>\nif</code>, <code>\nprint</code> (suites add <code>\n</code> + fence)</td>
+<td><code>create_test</code> = <code>build_predictions</code>: <code>doc["prompt"] + completion</code></td>
+<td><code>{{test}}\ncheck({{entry_point}})</code> (HumanEval+: the plus tests of <code>evalplus/humanevalplus</code>)</td>
+</tr>
+<tr>
+<td><code>humaneval_instruct</code></td>
+<td>chat; <code>gen_prefix</code> <code>Here is the completed function:</code> + fence + the prompt</td>
+<td><code>build_predictions_instruct</code>: <code>doc["prompt"]</code> + completion cut at the first fence</td>
+<td>same</td>
+</tr>
+<tr>
+<td><code>humaneval_64_instruct</code> (<code>code_sampled</code>)</td>
+<td>64 samples</td>
+<td>same</td>
+<td>same; pass@1..64</td>
+</tr>
+<tr>
+<td><code>mbpp</code>, <code>mbpp_plus</code></td>
+<td>3-shot, stop <code>[DONE]</code></td>
+<td>no <code>filter_list</code> → raw completion</td>
+<td>the 3 <code>test_list</code> asserts</td>
+</tr>
+<tr>
+<td><code>mbpp_instruct</code></td>
+<td><code>gen_prefix</code> newline + fence</td>
+<td><code>extract_code</code> = <code>mbpp/utils.build_predictions</code>: first fenced block (<code>extract_code_blocks</code>, regex with an opening fence prepended); none → <code>""</code></td>
+<td>the 3 asserts</td>
+</tr>
+<tr>
+<td><code>mbpp_instruct_64</code> (<code>tasks/code_sampling/</code>)</td>
+<td>64 samples, T=0.2, top_p 0.95</td>
+<td>same</td>
+<td>same; pass@1, 2, 8, 16, 32, 64</td>
+</tr>
+<tr>
+<td><code>evalkit_mbpp_0shot</code>, <code>evalkit_mbpp_plus_base</code>, <code>evalkit_mbpp_plus</code> (<code>tasks/reference_reproduction/</code>)</td>
+<td>0-shot, stops <code>[DONE]</code>, <code>[END]</code>, <code>[/BEGIN]</code>, <code>[BEGIN]</code>, fence</td>
+<td>raw completion</td>
+<td><code>test_imports</code> lines + <code>test_list</code> (base) or + <code>test</code> (MBPP+ plus tests)</td>
+</tr>
+<tr>
+<td><code>evalkit_cruxeval_output_cot</code></td>
+<td>official CoT prompt, stop <code>[/ANSWER]</code></td>
+<td><code>build_programs</code>: <code>code + "\nassert " + output + " == " + prediction</code>, prediction = text after <code>[ANSWER]</code>, after the first <code>==</code>; an answer containing <code>f(&lt;input&gt;)</code> becomes <code>assert False</code></td>
+<td><code>""</code></td>
+</tr>
+<tr>
+<td><code>evalkit_cruxeval_input_cot</code></td>
+<td>same, input prediction</td>
+<td><code>build_input_programs</code>: <code>code + "\nassert " + output + " == " + call</code>, call = <code>f(...)</code> before <code>==</code>; no <code>f(</code> → <code>assert False</code></td>
+<td><code>""</code></td>
+</tr>
+<tr>
+<td><code>evalkit_q35_livecodebench_v6</code></td>
+<td>thinking chat (<code>chat_code: true</code>)</td>
+<td><code>lcb_build_programs</code>: <code>lcb_harness.py</code> + <code>SOLUTION = &lt;code&gt;</code> + <code>TESTS = ...</code> + <code>main(SOLUTION, TESTS)</code>; code = lines between the <strong>last two</strong> lines containing a fence (<code>lcb_extract_code</code>)</td>
+<td><code>""</code> (tests inside); <code>main</code> raises on empty code or the first failing test</td>
+</tr>
+</tbody>
+</table>
+<p>Headline: <code>pass@1</code> with the task's only filter.</p>
+<h3 id="34-evalkit-reproduction-tasks-tasksreference_reproduction">3.4 evalkit reproduction tasks (<code>tasks/reference_reproduction/</code>)<a class="headerlink" href="#34-evalkit-reproduction-tasks-tasksreference_reproduction" title="Permanent link">&para;</a></h3>
+<ul>
+<li><code>evalkit_gsm8k</code>, <code>evalkit_gsm8k_cot</code>: lm-eval's <code>gsm8k</code> / <code>gsm8k_cot</code> with one more filter
+  step between <code>regex</code> and <code>take_first</code>: <code>custom</code> <code>utils.canonical_numbers</code>, which rewrites
+  every extracted number without <code>$</code>, thousands separators, a final <code>.</code> and trailing zeros
+  (<code>"$16.00."</code> → <code>"16"</code>, <code>"1,234.50"</code> → <code>"1234.5"</code>); non-numbers are left unchanged. The gold is
+  unchanged (it is an integer). The YAML records why: on Qwen3-4B-Base 32 of 1,319 answers were
+  numerically right but scored wrong by string comparison.</li>
+<li><code>evalkit_minerva_math_*</code> (group <code>evalkit_minerva_math</code>): <code>process_results_equiv</code> returns
+  lm-eval's <code>exact_match</code> and <code>math_verify</code> plus <code>math_equiv = max(exact_match, math_verify)</code>
+  (math_verify cannot compare text answers such as names). Headline is still <code>exact_match</code>
+  (<code>math_equiv</code> is not in <code>PRIMARY_METRICS</code>).</li>
+<li><code>evalkit_supergpqa</code> (<code>supergpqa/utils.py</code>, <code>process_results</code>): official 5-shot extraction:
+  <code>extract_option_labels</code> on the response <strong>up to the first <code>Question:</code></strong> (its last line first,
+  then the whole text), with the label regexes of <code>answer_patterns.json</code> (<code>The answer is (X)</code>,
+  <code>Answer: X</code>, a line that is only a letter, each allowing <code>\boxed{}</code>/<code>\text{}</code>/<code>$</code>/<code>*</code>
+  decorations); else <code>extract_option_content</code> (an option's text in the same positions); then
+  the same two on the whole response. Metric <code>exact_match</code> (letter equal to <code>answer_letter</code>).</li>
+</ul>
+<h3 id="35-qwen35-card-tasks-tasksqwen35utilspy-thinking-mode">3.5 Qwen3.5 card tasks (<code>tasks/qwen35/utils.py</code>, thinking mode)<a class="headerlink" href="#35-qwen35-card-tasks-tasksqwen35utilspy-thinking-mode" title="Permanent link">&para;</a></h3>
+<p>All run with <code>until: []</code>; the answer they receive is the text after <code>&lt;/think&gt;</code> (section 2.6).
+Every task reports an extraction-rate metric (<code>answer_found</code> / <code>boxed_found</code>) next to its
+score.</p>
+<p><strong>Multiple choice</strong> (<code>evalkit_q35_mmlu_pro</code>, <code>_mmlu_redux</code>, <code>_mmlu_redux_v1</code>, <code>_ceval</code>):
+<code>mc_process_results</code> → <code>extract_choice(answer, len(options), options)</code>. <code>valid</code> = the first
+<code>n_options</code> letters; U+0008 is first turned back into <code>\b</code> (<code>unbackspace</code>). Patterns, tried in
+this order; for the first one that matches anywhere, its <strong>last</strong> match wins:</p>
+<ol>
+<li><code>"answer"\s*:\s*"\s*\(?([{valid}])\)?\s*"</code>: the card's JSON field</li>
+<li><code>'answer'\s*:\s*'\s*\(?([{valid}])\)?\s*'</code></li>
+<li><code>answer\W{0,4}(?:is|:)\W{0,6}\(?([{valid}])\)?(?![A-Za-z])</code> (case-insensitive): <code>The answer is (C)</code>, <code>Answer: C</code>, also <code>`answer`: "A"</code></li>
+<li><code>答案\W{0,4}[:：]\W{0,4}\(?([{valid}])\)?(?![A-Za-z])</code>: C-Eval</li>
+<li><code>\\boxed\{\s*["'(]?([{valid}])["')]?\s*\}</code></li>
+</ol>
+<p>If none matches: the last non-empty line, stripped of <code>*_#</code> and backticks and spaces, is a single
+letter (<code>**B**</code>), or restates an option (<code>B. &lt;first 40 characters of option B&gt;</code>). Otherwise <code>None</code>
+(counted wrong, <code>answer_found = 0</code>). <code>acc = int(predicted == doc["answer_letter"])</code>. Checked
+locally: <code>'I think AC'</code> → <code>None</code>; <code>'**B**'</code> → <code>B</code>.</p>
+<p><strong>SuperGPQA</strong> (<code>evalkit_q35_supergpqa</code>): official 0-shot extraction,
+<code>extract_option_labels(response) or _by_content(response, options)</code> from
+<code>tasks/reference_reproduction/supergpqa/utils.py</code> (loaded by <code>_supergpqa_official</code>), compared
+case-insensitively with <code>answer_letter</code>.</p>
+<p><strong>LongBench v2</strong> (<code>evalkit_q35_longbench_v2</code>): <code>longbench_extract</code> = official
+<code>pred.extract_answer</code>: remove <code>*</code>, then <code>The correct answer is \(([A-D])\)</code>, else
+<code>The correct answer is ([A-D])</code> (first match each).</p>
+<p><strong>HMMT Feb/Nov 25</strong> (<code>evalkit_q35_hmmt_*</code>): <code>repeats: 4</code>, filter <code>all</code> = <code>take_first_k</code> with
+<code>k: 4</code>, so <code>process_results</code> receives <strong>one nested list</strong> of 4 answers (<code>results[0]</code>).
+<code>math_process_results</code>: for each answer <code>last_boxed</code> (content of the last <code>\boxed{...}</code> with
+balanced braces), <code>math_equal(pred, gold)</code>: equal after <code>_normalise</code> (removes <code>\text{}</code>,
+<code>\mathrm{}</code>, <code>\textbf{}</code> wrappers, <code>\left</code>/<code>\right</code>, <code>$</code>, <code>\!</code>, <code>\,</code>, spaces, a final <code>.</code>;
+<code>\dfrac</code>/<code>\tfrac</code> → <code>\frac</code>), else <code>math_verify.verify(parse("$gold$"), parse("$pred$"))</code>.
+<code>avg_at_n</code> = mean over the 4 answers; <code>boxed_found</code> = share of answers with a box.</p>
+<p><strong>IFEval</strong> (<code>ifeval</code>): lm-eval's task unchanged (section 3.2).
+<strong>IFBench</strong> (<code>evalkit_q35_ifbench</code>): <code>ifbench_process_results</code> runs the vendored official
+<code>test_instruction_following_strict</code> / <code>_loose</code> (<code>tasks/qwen35/ifbench/</code>) and returns the same
+four metrics as IFEval, with <code>agg_inst_level_acc</code>.</p>
+<p><strong>LiveCodeBench v6</strong>: EXEC, see section 3.3.</p>
+<table>
+<thead>
+<tr>
+<th>Task</th>
+<th>Score metric</th>
+<th>Headline in reports</th>
+<th>Card value mapped to (<code>configs/references/qwen35_card.yaml</code>)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>MC tasks, SuperGPQA, LongBench v2</td>
+<td><code>acc</code></td>
+<td><code>acc</code></td>
+<td><code>acc</code></td>
+</tr>
+<tr>
+<td>HMMT</td>
+<td><code>avg_at_n</code></td>
+<td><code>avg_at_n</code> (see section 6.2)</td>
+<td><code>avg_at_n</code> / <code>all</code></td>
+</tr>
+<tr>
+<td>IFEval, IFBench</td>
+<td><code>prompt_level_strict_acc</code></td>
+<td>same</td>
+<td>same</td>
+</tr>
+<tr>
+<td>LiveCodeBench</td>
+<td><code>pass@1</code></td>
+<td>same</td>
+<td><code>pass@1</code> / <code>create_test</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="36-vision-tasks-tasksvisionutilspy">3.6 Vision tasks (<code>tasks/vision/utils.py</code>)<a class="headerlink" href="#36-vision-tasks-tasksvisionutilspy" title="Permanent link">&para;</a></h3>
+<p>Shared helpers: <code>short_answer</code> (content of the last <code>\boxed{}</code> with <code>\text{}</code> unwrapped; else
+the last <code>final answer is ...</code> / <code>answer: ...</code>; else the last line), <code>normalise</code> (lower case,
+whitespace collapsed, leading article removed, surrounding punctuation stripped), <code>to_number</code> /
+<code>last_number</code> (number words zero..twenty, <code>%</code> and commas allowed), <code>mc_result</code> (=
+<code>extract_choice</code> of section 3.5 against the gold letter). All return <code>answer_found</code> as well.</p>
+<table>
+<thead>
+<tr>
+<th>Task</th>
+<th><code>process_results</code></th>
+<th>Rule</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>mmmu</code></td>
+<td><code>mmmu_process_results</code></td>
+<td>MC: <code>mc_result</code>. Open: <code>short_answer</code>, then <code>open_answer_equal</code> against each gold: numeric gold → equal after rounding to 2 decimals; else normalised gold contained in normalised prediction; else <code>math_equal</code></td>
+</tr>
+<tr>
+<td><code>mmmu_pro_standard</code>, <code>_vision</code></td>
+<td><code>mmmu_pro_process_results</code></td>
+<td><code>mc_result</code> with up to 10 options</td>
+</tr>
+<tr>
+<td><code>mathvision</code></td>
+<td><code>mathvision_process_results</code></td>
+<td>with options and a letter gold: <code>extract_choice</code>; else <code>math_equal(last_boxed(answer), gold)</code></td>
+</tr>
+<tr>
+<td><code>mathvista</code></td>
+<td><code>mathvista_process_results</code></td>
+<td>multi-choice: letter → option text, compared normalised with the gold text; integer/float: <code>last_number</code> rounded to <code>precision</code> decimals (0 for integers); else normalised equality</td>
+</tr>
+<tr>
+<td><code>mmbench_en_dev</code></td>
+<td><code>mmbench_process_results</code></td>
+<td><code>acc</code> per rotated copy; <code>circular_acc</code> = <code>(question_index, correct)</code> aggregated by <code>circular_mean</code>: a question counts only if <strong>every</strong> rotation is right</td>
+</tr>
+<tr>
+<td><code>mmstar</code>, <code>vstar</code>, <code>medxpertqa_mm</code>, <code>ai2d</code>, <code>embspatial</code></td>
+<td><code>*_process_results</code></td>
+<td><code>mc_result</code> (number of options counted from the question text for MMStar and V*)</td>
+</tr>
+<tr>
+<td><code>erqa</code></td>
+<td><code>erqa_process_results</code></td>
+<td><code>extract_choice(answer, 6)</code> equal to <code>answer</code></td>
+</tr>
+<tr>
+<td><code>realworldqa</code></td>
+<td><code>realworldqa_process_results</code></td>
+<td>letter gold: <code>extract_choice</code> or a bare letter on the last line; numeric gold: <code>last_number</code> equal; else normalised equality</td>
+</tr>
+<tr>
+<td><code>hallusionbench</code></td>
+<td><code>hallusion_process_results</code></td>
+<td>last <code>yes</code>/<code>no</code> word of the short answer (else of the last line); <code>aAcc</code> per question, <code>qAcc</code> / <code>fAcc</code> = all answers of a question group / figure group right (<code>all_correct_mean</code>)</td>
+</tr>
+<tr>
+<td><code>simplevqa</code></td>
+<td><code>simplevqa_process_results</code></td>
+<td><code>match_proxy</code>: normalised gold contained in the normalised short answer (proxy for the official LLM judge)</td>
+</tr>
+<tr>
+<td><code>ocrbench</code></td>
+<td><code>ocrbench_process_results</code></td>
+<td>official rule: any gold contained in the answer, case-insensitive; HME100k with all whitespace removed</td>
+</tr>
+<tr>
+<td><code>charxiv_reasoning</code></td>
+<td><code>charxiv_process_results</code></td>
+<td><code>match_proxy</code>: numbers equal within 1e-6, else normalised equality or containment (gold longer than 2 characters)</td>
+</tr>
+<tr>
+<td><code>countbench</code></td>
+<td><code>countbench_process_results</code></td>
+<td>number in the short answer equal to <code>number</code> (integer comparison)</td>
+</tr>
+<tr>
+<td><code>refspatial</code></td>
+<td><code>refspatial_process_results</code></td>
+<td>points from the last line with coordinates (<code>[x1,y1,x2,y2]</code> boxes → centre); values above 1 read as the 0..1000 grid; score = share of points inside the mask (a fraction, not 0/1)</td>
+</tr>
+<tr>
+<td><code>screenspot</code></td>
+<td><code>screenspot_process_results</code></td>
+<td>last <code>(x, y)</code> point, divided by 1000 if above 1, inside <code>bbox</code></td>
+</tr>
+<tr>
+<td><code>slake</code></td>
+<td><code>slake_process_results</code></td>
+<td><code>acc</code> = normalised exact match; <code>open_recall</code> = share of gold tokens present (OPEN questions)</td>
+</tr>
+</tbody>
+</table>
+<p><code>circular_acc</code>, <code>qAcc</code> and <code>fAcc</code> use custom aggregations and therefore have no stderr.</p>
+<h3 id="37-judged-evaluations-not-lm-eval">3.7 Judged evaluations (not lm-eval)<a class="headerlink" href="#37-judged-evaluations-not-lm-eval" title="Permanent link">&para;</a></h3>
+<p><strong>MT-Bench</strong> (<code>src/evalkit/evaluations/mt_bench.py</code>, <code>src/evalkit/judges/llm_judge.py</code>): the
+judge's reply is parsed by <code>parse_score</code>: first <code>\[\[(\d+\.?\d*)\]\]</code>, else <code>\[(\d+\.?\d*)\]</code>
+(FastChat's rule); no match → <code>None</code> (counted in <code>judge_parse_failures</code>, excluded). The
+question score is the mean of its graded turns; <code>mt_bench_score</code> rows: filter <code>all</code> (headline),
+<code>turn1</code>, <code>turn2</code>, <code>category:&lt;name&gt;</code>, built by <code>scalar_metric_row</code> (stderr over questions).</p>
+<p><strong>SimpleQA</strong> (<code>src/evalkit/evaluations/simpleqa.py</code>): <code>grade_letter</code> takes the <strong>first</strong> <code>A</code>,
+<code>B</code> or <code>C</code> anywhere in the judge's reply (regex <code>(A|B|C)</code>); none → <code>C</code> (NOT_ATTEMPTED). Per
+question <code>simpleqa_correct</code> / <code>_incorrect</code> / <code>_not_attempted</code> are 0/1 (means, normal stderr);
+<code>simpleqa_accuracy_given_attempted</code> and <code>simpleqa_f_score</code> are ratios computed by
+<code>derived_metrics</code> with a 1,000-resample bootstrap (seed 0) and stored by
+<code>derived_metric_row</code>. Headline <code>simpleqa_correct</code>.</p>
+<h2 id="4-worked-examples-from-stored-jobs">4. Worked examples from stored jobs<a class="headerlink" href="#4-worked-examples-from-stored-jobs" title="Permanent link">&para;</a></h2>
+<p>The records below are copied from <code>outputs/jobs/</code> (long text shortened with <code>...</code>).</p>
+<h3 id="41-gsm8k-cot-strict-match-fails-flexible-extract-succeeds">4.1 GSM8K CoT: strict-match fails, flexible-extract succeeds<a class="headerlink" href="#41-gsm8k-cot-strict-match-fails-flexible-extract-succeeds" title="Permanent link">&para;</a></h3>
+<p><code>20261124-203451_qwen3-4b-base_qwen3_base_report/tasks/evalkit_gsm8k_cot/samples.jsonl</code>,
+<code>doc_id</code> 0:</p>
+<div class="highlight"><pre><span></span><code><span class="p">{</span>
+<span class="w"> </span><span class="nt">"gold"</span><span class="p">:</span><span class="w"> </span><span class="s2">"18"</span><span class="p">,</span>
+<span class="w"> </span><span class="nt">"outputs"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">" Janet's ducks lay 16 eggs per day. ... She sells each egg for $2, so she makes 9 * $2 = $18 every day at the farmers' market. The answer is $18."</span><span class="p">],</span>
+<span class="w"> </span><span class="nt">"filters"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<span class="w">  </span><span class="nt">"strict-match"</span><span class="p">:</span><span class="w">     </span><span class="p">{</span><span class="nt">"extracted"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"[invalid]"</span><span class="p">],</span><span class="w"> </span><span class="nt">"metrics"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">"exact_match"</span><span class="p">:</span><span class="w"> </span><span class="mf">0.0</span><span class="p">}},</span>
+<span class="w">  </span><span class="nt">"flexible-extract"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">"extracted"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"18"</span><span class="p">],</span><span class="w">        </span><span class="nt">"metrics"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">"exact_match"</span><span class="p">:</span><span class="w"> </span><span class="mf">1.0</span><span class="p">}}</span>
+<span class="w"> </span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
+<ul>
+<li>strict: <code>The answer is (\-?[0-9\.\,]+).</code> needs a digit right after <code>is</code>; the <code>$</code> prevents
+  it → fallback <code>[invalid]</code> → 0.</li>
+<li>flexible: <code>findall</code> gives <code>('$2', '')</code>, <code>('$18', '')</code>, <code>('$18.', '')</code>, ...; <code>group_select: -1</code>
+  takes the last tuple, its first non-empty group <code>$18.</code>; <code>canonical_numbers</code> makes it <code>18</code>
+  (plain <code>gsm8k_cot</code> would also get <code>18</code>, because <code>regexes_to_ignore</code> removes <code>$</code> and the final
+  <code>.</code>).</li>
+<li>Headline (<code>strict-match</code>) counts this answer wrong. The strict/flexible gap is a format
+  problem, not a reasoning one.</li>
+</ul>
+<h3 id="42-arc-challenge-acc-and-acc_norm-disagree">4.2 ARC-Challenge: <code>acc</code> and <code>acc_norm</code> disagree<a class="headerlink" href="#42-arc-challenge-acc-and-acc_norm-disagree" title="Permanent link">&para;</a></h3>
+<p><code>20261124-152259_qwen2.5-0.5b_qwen25_base_report_1h/tasks/arc_challenge/samples.jsonl</code>,
+<code>doc_id</code> 164 (gold <code>0</code>):</p>
+<table>
+<thead>
+<tr>
+<th>Option (<code>doc_to_choice</code>)</th>
+<th style="text-align: right;">loglikelihood</th>
+<th style="text-align: right;">characters</th>
+<th style="text-align: right;">ll / characters</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>biofuel</code></td>
+<td style="text-align: right;">-5.756</td>
+<td style="text-align: right;">7</td>
+<td style="text-align: right;">-0.822</td>
+</tr>
+<tr>
+<td><code>hydroelectricity</code></td>
+<td style="text-align: right;">-6.096</td>
+<td style="text-align: right;">16</td>
+<td style="text-align: right;"><strong>-0.381</strong></td>
+</tr>
+<tr>
+<td><code>geothermal heat</code></td>
+<td style="text-align: right;">-8.973</td>
+<td style="text-align: right;">15</td>
+<td style="text-align: right;">-0.598</td>
+</tr>
+<tr>
+<td><code>solar radiation</code></td>
+<td style="text-align: right;">-7.781</td>
+<td style="text-align: right;">15</td>
+<td style="text-align: right;">-0.519</td>
+</tr>
+</tbody>
+</table>
+<p><code>acc</code>: highest total is option 0 → 1.0. <code>acc_norm</code>: highest per character is option 1 → 0.0.
+The stored <code>options[].text</code> is <code>" biofuel"</code> (with the delimiter space that was scored); the
+length used is that of <code>biofuel</code>. The headline <code>acc_norm</code> counts this question wrong.</p>
+<h3 id="43-qwen35-thinking-mmlu-pro-an-answer-and-an-unfinished-one">4.3 Qwen3.5 thinking, MMLU-Pro: an answer and an unfinished one<a class="headerlink" href="#43-qwen35-thinking-mmlu-pro-an-answer-and-an-unfinished-one" title="Permanent link">&para;</a></h3>
+<p><code>20261127-035640_qwen3.5-4b-thinking_qwen35_card_sized/tasks/evalkit_q35_mmlu_pro/samples.jsonl</code>:</p>
+<div class="highlight"><pre><span></span><code><span class="p">{</span><span class="nt">"doc_id"</span><span class="p">:</span><span class="w"> </span><span class="mi">5</span><span class="p">,</span><span class="w"> </span><span class="nt">"gold"</span><span class="p">:</span><span class="w"> </span><span class="s2">"A"</span><span class="p">,</span>
+<span class="w"> </span><span class="nt">"outputs"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"The three broad groups ... represents the standard three broad groups.\n\n`answer`: \"A\""</span><span class="p">],</span>
+<span class="w"> </span><span class="nt">"filters"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">"none"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">"extracted"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"...`answer`: \"A\""</span><span class="p">],</span><span class="w"> </span><span class="nt">"metrics"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">"acc"</span><span class="p">:</span><span class="w"> </span><span class="mf">1.0</span><span class="p">,</span><span class="w"> </span><span class="nt">"answer_found"</span><span class="p">:</span><span class="w"> </span><span class="mf">1.0</span><span class="p">}}},</span>
+<span class="w"> </span><span class="nt">"thinking_finished"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="p">}</span>
+
+<span class="p">{</span><span class="nt">"doc_id"</span><span class="p">:</span><span class="w"> </span><span class="mi">772</span><span class="p">,</span><span class="w"> </span><span class="nt">"gold"</span><span class="p">:</span><span class="w"> </span><span class="s2">"B"</span><span class="p">,</span><span class="w"> </span><span class="nt">"outputs"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">""</span><span class="p">],</span>
+<span class="w"> </span><span class="nt">"filters"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">"none"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">"extracted"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">""</span><span class="p">],</span><span class="w"> </span><span class="nt">"metrics"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">"acc"</span><span class="p">:</span><span class="w"> </span><span class="mf">0.0</span><span class="p">,</span><span class="w"> </span><span class="nt">"answer_found"</span><span class="p">:</span><span class="w"> </span><span class="mf">0.0</span><span class="p">}}},</span>
+<span class="w"> </span><span class="nt">"output_tokens"</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w"> </span><span class="nt">"thinking_finished"</span><span class="p">:</span><span class="w"> </span><span class="kc">false</span><span class="p">}</span>
+</code></pre></div>
+<ul>
+<li><code>outputs</code> holds only the text after <code>&lt;/think&gt;</code>. The prompt ends with <code>&lt;think&gt;\n</code>.</li>
+<li>Doc 5: pattern 1 needs <code>"answer"</code> in double quotes and fails on the backticks; pattern 3
+  (<code>answer\W{0,4}(?:is|:)...</code>) matches <code>answer`: "A"</code> → <code>A</code> → correct.</li>
+<li>Doc 772: the reasoning reached the token limit, the answer is <code>""</code>, nothing can be
+  extracted → wrong. In this run 32 of 1,000 answers never finished thinking and 37 had no
+  extracted letter.</li>
+</ul>
+<h3 id="44-hmmt-avg4-over-a-nested-list">4.4 HMMT: avg@4 over a nested list<a class="headerlink" href="#44-hmmt-avg4-over-a-nested-list" title="Permanent link">&para;</a></h3>
+<p><code>.../evalkit_q35_hmmt_feb25/samples.jsonl</code>, <code>doc_id</code> 2, gold <code>\frac{1}{576}</code>: the four
+answers end in <code>\boxed{1/576}</code>, <code>\boxed{\frac{1}{576}}</code>, <code>\boxed{1/576}</code> and <code>""</code> (unfinished).
+<code>filters.all.extracted</code> is a list holding <strong>one</strong> list of 4 answers. Three boxes are found
+(<code>boxed_found</code> 0.75); <code>1/576</code> is not string-equal to <code>\frac{1}{576}</code> after <code>_normalise</code>, but
+math_verify accepts it, so <code>avg_at_n</code> = 3/4 = 0.75. <code>thinking_finished</code> is <code>false</code> for the
+document because one of its answers did not finish.</p>
+<h3 id="45-humaneval-instruct-the-executed-program">4.5 HumanEval-instruct: the executed program<a class="headerlink" href="#45-humaneval-instruct-the-executed-program" title="Permanent link">&para;</a></h3>
+<p><code>20261123-180739_qwen3.5-4b_core/tasks/humaneval_instruct/samples.jsonl</code>, <code>doc_id</code> 4: the
+output is the function body ending with a fence; <code>build_predictions_instruct</code> cut it at the
+fence and put the original prompt (signature and docstring) in front; that is <code>extracted</code>. The
+sandbox ran <code>extracted + "\n" + gold</code>, where gold is HumanEval's test code
+(<code>METADATA = {...}</code>, <code>def check(candidate): assert ...</code>) followed by
+<code>check(mean_absolute_deviation)</code>, and stored
+<code>"execution": {"status": "passed", "exit_code": 0, ...}</code> and <code>"pass@1": 1.0</code>.</p>
+<h2 id="5-filters-and-metrics-at-a-glance">5. Filters and metrics at a glance<a class="headerlink" href="#5-filters-and-metrics-at-a-glance" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Question</th>
+<th>Where it is decided</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Which part of the output is the answer?</td>
+<td><code>filter_list</code> (regex / custom filter) or the first lines of <code>process_results</code></td>
+</tr>
+<tr>
+<td>What is the answer compared with?</td>
+<td><code>doc_to_target</code> (and <code>doc_to_choice</code> for MC)</td>
+</tr>
+<tr>
+<td>How are they compared?</td>
+<td><code>metric_list</code> options (<code>exact_match</code> kwargs) or <code>process_results</code> code</td>
+</tr>
+<tr>
+<td>How are documents combined?</td>
+<td><code>aggregation</code> in <code>metric_list</code></td>
+</tr>
+<tr>
+<td>Is there a stderr?</td>
+<td><code>stderr_for_metric</code>: <code>mean</code> yes, bootstrap list yes, custom no</td>
+</tr>
+<tr>
+<td>Which number is the headline?</td>
+<td><code>PRIMARY_METRICS</code> / <code>PRIMARY_FILTERS</code> in <code>src/evalkit/reports/job_data.py</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="6-evalkits-post-processing">6. evalkit's post-processing<a class="headerlink" href="#6-evalkits-post-processing" title="Permanent link">&para;</a></h2>
+<h3 id="61-rows-standard-error-and-confidence-interval">6.1 Rows, standard error and confidence interval<a class="headerlink" href="#61-rows-standard-error-and-confidence-interval" title="Permanent link">&para;</a></h3>
+<ul>
+<li><code>metric_rows</code> (<code>src/evalkit/runner/results.py</code>) copies lm-eval's value and stderr;
+  <code>to_float</code> (<code>src/evalkit/stats.py</code>) turns <code>"N/A"</code> and NaN into <code>None</code>.</li>
+<li><code>ci95(value, stderr)</code> = <code>value ± 1.96 × stderr</code>, or <code>(None, None)</code> when the stderr is unknown.
+  The interval is not clipped when stored; reports clip it to the metric's range
+  (<code>metric_range</code>: 0-1 for proportions, 1-10 for <code>mt_bench_score</code>) and mark it with <code>†</code>
+  (<code>src/evalkit/reports/markdown.py</code>).</li>
+<li>For scores computed by evalkit (<code>scalar_metric_row</code>), the stderr is lm-eval's <code>mean_stderr</code>
+  formula; <code>None</code> for fewer than 2 documents.</li>
+<li>The error-analysis report also shows the Wilson interval (<code>wilson_interval</code>,
+  <code>src/evalkit/reports/error_analysis.py</code>), valid near 0% / 100% and for small n.</li>
+<li>Comparisons pair two jobs only when both have scalar per-document values for the same
+  documents whose mean equals the row value (<code>src/evalkit/reports/compare.py</code>,
+  <code>_is_mean_of</code>); right/wrong values use McNemar's exact test (<code>stats.paired_difference</code>,
+  <code>mcnemar</code>). TruthfulQA MC2's probabilities, RefSpatial's fractions and HMMT's avg@4 are not
+  0/1, so they get the paired normal interval; IFEval's instruction-level lists cannot be paired.</li>
+</ul>
+<h3 id="62-how-the-headline-metric-is-chosen">6.2 How the headline metric is chosen<a class="headerlink" href="#62-how-the-headline-metric-is-chosen" title="Permanent link">&para;</a></h3>
+<p><code>choose_primary(rows)</code> (<code>src/evalkit/reports/job_data.py</code>) ranks every row by
+<code>(index in PRIMARY_METRICS, index in PRIMARY_FILTERS)</code> and takes the minimum:</p>
+<div class="highlight"><pre><span></span><code><span class="n">PRIMARY_METRICS</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"mt_bench_score"</span><span class="p">,</span> <span class="s2">"simpleqa_correct"</span><span class="p">,</span> <span class="s2">"acc_norm"</span><span class="p">,</span> <span class="s2">"acc"</span><span class="p">,</span> <span class="s2">"exact_match"</span><span class="p">,</span>
+                   <span class="s2">"prompt_level_strict_acc"</span><span class="p">,</span> <span class="s2">"pass@1"</span><span class="p">,</span> <span class="s2">"pass_at_1"</span><span class="p">,</span> <span class="s2">"f1"</span><span class="p">,</span> <span class="s2">"em"</span><span class="p">,</span> <span class="s2">"mc2"</span><span class="p">,</span> <span class="s2">"score"</span><span class="p">,</span>
+                   <span class="s2">"word_perplexity"</span><span class="p">)</span>
+<span class="n">PRIMARY_FILTERS</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"strict-match"</span><span class="p">,</span> <span class="s2">"none"</span><span class="p">,</span> <span class="s2">"all"</span><span class="p">,</span> <span class="s2">"get-answer"</span><span class="p">,</span> <span class="s2">"flexible-extract"</span><span class="p">)</span>
+</code></pre></div>
+<p>Metrics or filters not listed get rank 99. When several rows share the best rank, <code>min</code>
+returns the <strong>first</strong> of them in row order, which is the order in which <code>process_results</code>
+returned its keys. That is how HMMT's <code>avg_at_n</code> (before <code>boxed_found</code>), HallusionBench's
+<code>aAcc</code> and SimpleVQA's <code>match_proxy</code> become headlines: by position, not by rule.</p>
+<h3 id="63-group-suite-entry-scores">6.3 Group (suite entry) scores<a class="headerlink" href="#63-group-suite-entry-scores" title="Permanent link">&para;</a></h3>
+<p>Two functions, same rule:</p>
+<ul>
+<li><code>entry_summary.build_entry_summary</code> (written to <code>tasks/&lt;benchmark&gt;/summary.json</code> as subtasks
+  finish): for every <code>(metric, filter)</code> present in <strong>every</strong> finished subtask, <code>combine(rows)</code>
+  = mean weighted by <code>n_evaluated</code>, <code>stderr = sqrt(sum((n_i/N)^2 * SE_i^2))</code> (only if every
+  subtask has a stderr), then <code>choose_primary</code> over the combined metrics.</li>
+<li><code>aggregate.entry_scores</code> (reports): takes each leaf's headline row, uses the most common
+  <code>(metric, filter)</code> among them and leaves out (and counts, <code>n_tasks_skipped</code>) leaves whose
+  headline differs.</li>
+</ul>
+<p>lm-eval's own group rules (<code>aggregate_metric_list</code>, <code>weight_by_size</code>, <code>filter_list</code> per group
+metric) are not applied (section 1.5).</p>
+<h2 id="7-changing-or-adding-a-scoring-rule">7. Changing or adding a scoring rule<a class="headerlink" href="#7-changing-or-adding-a-scoring-rule" title="Permanent link">&para;</a></h2>
+<h3 id="71-where-to-make-the-change">7.1 Where to make the change<a class="headerlink" href="#71-where-to-make-the-change" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>You want to</th>
+<th>Edit</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Read the answer differently (new regex, last vs first match)</td>
+<td>the task YAML <code>filter_list</code> (<code>regex_pattern</code>, <code>group_select</code>, <code>fallback</code>)</td>
+<td>add a <strong>new</strong> named filter instead of changing an existing one when results must stay comparable: both are stored</td>
+</tr>
+<tr>
+<td>Normalise the extracted answer (numbers, case)</td>
+<td>a <code>custom</code> filter step (<code>filter_fn: !function utils.f</code>) or <code>exact_match</code> options (<code>ignore_case</code>, <code>ignore_punctuation</code>, <code>regexes_to_ignore</code>)</td>
+<td><code>regexes_to_ignore</code> also changes the gold</td>
+</tr>
+<tr>
+<td>Compare in a way no option allows (symbolic math, several fields, JSON)</td>
+<td><code>process_results: !function utils.process_results</code> returning <code>{metric: value}</code>, plus one <code>metric_list</code> entry per key with <code>aggregation</code> and <code>higher_is_better</code></td>
+<td>the way all <code>tasks/qwen35</code> and <code>tasks/vision</code> tasks work</td>
+</tr>
+<tr>
+<td>A metric reusable by many tasks</td>
+<td>register it in lm-eval with <code>@register_metric(metric=..., higher_is_better=..., output_type=..., aggregation=...)</code> and, for a new corpus-level aggregation, <code>@register_aggregation(name)</code> (<code>lm_eval/api/metrics.py</code>)</td>
+<td>this edits the vendored harness: record it in <code>doc/development/LM_EVAL_CHANGES.html</code>. A <code>!function</code> metric in the task's <code>utils.py</code> avoids that</td>
+</tr>
+<tr>
+<td>A corpus-level score with a stderr</td>
+<td>an aggregation in <code>stderr_for_metric</code>'s bootstrap list, or compute it outside lm-eval</td>
+<td>custom aggregations get no stderr</td>
+</tr>
+<tr>
+<td>Score code</td>
+<td>the task's filter (program text) and <code>gold</code> (tests); the pass rule is in <code>src/evalkit/sandbox/</code></td>
+<td>keep <code>"pass"</code> in the metric name, or the task is not EXEC</td>
+</tr>
+<tr>
+<td>Change what counts as the answer in thinking mode</td>
+<td><code>src/evalkit/thinking.py</code>, <code>split_answer</code>; <code>lm_models.amodel_call</code></td>
+<td>affects every task</td>
+</tr>
+<tr>
+<td>Make the new metric the headline / format it</td>
+<td><code>PRIMARY_METRICS</code>, <code>PRIMARY_FILTERS</code>, <code>NOT_PROPORTIONS</code>, <code>METRIC_RANGES</code> in <code>src/evalkit/reports/job_data.py</code></td>
+<td>see section 6.2</td>
+</tr>
+<tr>
+<td>Score with a judge</td>
+<td><code>src/evalkit/evaluations/</code> (see <a href="../extending/custom-evaluations.html">Judges and custom evaluations</a>)</td>
+<td>rows via <code>scalar_metric_row</code> / <code>derived_metric_row</code></td>
+</tr>
+</tbody>
+</table>
+<p>To change an lm-eval task without editing the vendored harness, copy it into <code>tasks/</code> under a
+new name (<code>evalkit_&lt;name&gt;</code>), as <code>tasks/reference_reproduction/gsm8k_cot.yaml</code> does; a
+<code>utils.py</code> next to the YAML can import lm-eval's helpers (<code>from lm_eval.tasks.mbpp.utils import
+pass_at_1</code>). A changed rule is a different benchmark definition: bump <code>metadata.version</code> and
+explain the reason in a YAML comment.</p>
+<h3 id="72-rescoring-stored-outputs-without-the-model">7.2 Rescoring stored outputs without the model<a class="headerlink" href="#72-rescoring-stored-outputs-without-the-model" title="Permanent link">&para;</a></h3>
+<p>There is <strong>no general rescore command</strong>. What exists:</p>
+<ul>
+<li><code>python main.py sandbox score &lt;job&gt;</code> executes EXEC tasks that are <code>awaiting_sandbox</code>. It
+  runs the stored <code>extracted</code> programs; a changed filter is <strong>not</strong> re-applied (the programs
+  were built at generation time), and tasks already <code>done</code> are skipped.</li>
+<li>Everything else is computed from <code>samples.jsonl</code> by hand. Each record has what a new rule
+  needs: <code>outputs</code> (GEN, after the thinking split), <code>options</code> (LL log-likelihoods), <code>gold</code> and
+  <code>doc_meta</code>. The full document is not stored (only short fields), so a rule needing other
+  fields must reload the dataset by <code>doc_id</code> (the index in the evaluated split; <code>subset.json</code>
+  lists the indices of a partial run).</li>
+</ul>
+<p>Example (run from the project root, verified on the stored job): a strict-match for
+<code>evalkit_gsm8k_cot</code> that also accepts <code>The answer is $18</code>, scored with evalkit's own number
+canonicalisation, and a row with stderr and CI exactly as evalkit builds them:</p>
+<div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">importlib.util</span><span class="o">,</span><span class="w"> </span><span class="nn">json</span><span class="o">,</span><span class="w"> </span><span class="nn">re</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">evalkit.runner.results</span><span class="w"> </span><span class="kn">import</span> <span class="n">scalar_metric_row</span>
+
+<span class="n">spec</span> <span class="o">=</span> <span class="n">importlib</span><span class="o">.</span><span class="n">util</span><span class="o">.</span><span class="n">spec_from_file_location</span><span class="p">(</span><span class="s2">"repro_utils"</span><span class="p">,</span> <span class="s2">"tasks/reference_reproduction/utils.py"</span><span class="p">)</span>
+<span class="n">repro</span> <span class="o">=</span> <span class="n">importlib</span><span class="o">.</span><span class="n">util</span><span class="o">.</span><span class="n">module_from_spec</span><span class="p">(</span><span class="n">spec</span><span class="p">)</span>
+<span class="n">spec</span><span class="o">.</span><span class="n">loader</span><span class="o">.</span><span class="n">exec_module</span><span class="p">(</span><span class="n">repro</span><span class="p">)</span>                       <span class="c1"># canonical_number, as the task's filter uses it</span>
+
+<span class="n">path</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="s2">"outputs/jobs/20261124-203451_qwen3-4b-base_qwen3_base_report/tasks/evalkit_gsm8k_cot/samples.jsonl"</span><span class="p">)</span>
+<span class="n">strict</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">compile</span><span class="p">(</span><span class="sa">r</span><span class="s2">"The answer is \$?(\-?[0-9\.\,]+)"</span><span class="p">)</span>   <span class="c1"># new rule: optional "$"</span>
+<span class="n">values</span> <span class="o">=</span> <span class="p">[]</span>
+<span class="k">for</span> <span class="n">line</span> <span class="ow">in</span> <span class="n">path</span><span class="o">.</span><span class="n">read_text</span><span class="p">(</span><span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span><span class="p">)</span><span class="o">.</span><span class="n">splitlines</span><span class="p">():</span>
+    <span class="n">record</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">loads</span><span class="p">(</span><span class="n">line</span><span class="p">)</span>
+    <span class="n">gold</span> <span class="o">=</span> <span class="n">record</span><span class="p">[</span><span class="s2">"gold"</span><span class="p">]</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s2">"#### "</span><span class="p">)[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="s2">","</span><span class="p">,</span> <span class="s2">""</span><span class="p">)</span>
+    <span class="n">found</span> <span class="o">=</span> <span class="n">strict</span><span class="o">.</span><span class="n">findall</span><span class="p">(</span><span class="n">record</span><span class="p">[</span><span class="s2">"outputs"</span><span class="p">][</span><span class="mi">0</span><span class="p">])</span>
+    <span class="n">answer</span> <span class="o">=</span> <span class="n">repro</span><span class="o">.</span><span class="n">canonical_number</span><span class="p">(</span><span class="n">found</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">strip</span><span class="p">())</span> <span class="k">if</span> <span class="n">found</span> <span class="k">else</span> <span class="s2">"[invalid]"</span>
+    <span class="n">values</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="nb">float</span><span class="p">(</span><span class="n">answer</span> <span class="o">==</span> <span class="n">gold</span><span class="p">))</span>
+
+<span class="n">row</span> <span class="o">=</span> <span class="n">scalar_metric_row</span><span class="p">(</span><span class="s2">"evalkit_gsm8k_cot"</span><span class="p">,</span> <span class="s2">"exact_match"</span><span class="p">,</span> <span class="s2">"strict-match-dollar"</span><span class="p">,</span> <span class="n">values</span><span class="p">,</span> <span class="kc">True</span><span class="p">,</span>
+                        <span class="n">n_total</span><span class="o">=</span><span class="mi">1319</span><span class="p">,</span> <span class="n">num_fewshot</span><span class="o">=</span><span class="mi">8</span><span class="p">,</span> <span class="n">context</span><span class="o">=</span><span class="p">{})</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">"value"</span><span class="p">],</span> <span class="n">row</span><span class="p">[</span><span class="s2">"stderr"</span><span class="p">],</span> <span class="n">row</span><span class="p">[</span><span class="s2">"ci95_low"</span><span class="p">],</span> <span class="n">row</span><span class="p">[</span><span class="s2">"ci95_high"</span><span class="p">])</span>
+<span class="c1"># 0.8423 0.0100 0.8226 0.8620   (stored: strict-match 0.7005, flexible-extract 0.8772)</span>
+</code></pre></div>
+<p>For an LL task, recompute from <code>options</code>, e.g. byte-normalised accuracy:
+<code>max(range(len(o)), key=lambda i: o[i]["loglikelihood"] / len(o[i]["text"].lstrip().encode()))</code>.
+Do not write rescored values into an existing job (<code>result.json</code>, <code>samples.jsonl</code>): reports,
+comparisons and the job's settings would then describe a rule that was not used. Keep them in
+your own file, or re-run the task under a new task name.</p>
+<p>Limits: thinking-mode reasoning is not stored, so a rule that needs the reasoning cannot be
+applied afterwards; <code>outputs</code> are already cut at the stop sequences.</p>
+<h3 id="73-tests">7.3 Tests<a class="headerlink" href="#73-tests" title="Permanent link">&para;</a></h3>
+<p>Every extraction rule should have a test built from real stored answers (the forms that
+appeared in <code>samples.jsonl</code>), as the existing ones do:</p>
+<table>
+<thead>
+<tr>
+<th>Test file</th>
+<th>Covers</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>tests/test_qwen35_tasks.py</code></td>
+<td><code>extract_choice</code> (card format, run-1 forms, refusals), <code>last_boxed</code>/<code>math_equal</code> incl. the nested <code>take_first_k</code> input, LongBench extraction, LiveCodeBench code extraction</td>
+</tr>
+<tr>
+<td><code>tests/test_reproduction_tasks.py</code></td>
+<td>reproduction tasks (e.g. <code>canonical_numbers</code>, CRUXEval programs)</td>
+</tr>
+<tr>
+<td><code>tests/test_vision_tasks.py</code></td>
+<td>the vision scorers on small fake data</td>
+</tr>
+<tr>
+<td><code>tests/test_sandbox.py</code></td>
+<td>program building, pass@k, executor self-test</td>
+</tr>
+<tr>
+<td><code>tests/test_stats_and_reports.py</code></td>
+<td>stderr/CI, headline choice, group combination, paired comparisons</td>
+</tr>
+<tr>
+<td><code>tests/test_mt_bench.py</code>, <code>tests/test_simpleqa.py</code></td>
+<td>judge-reply parsing and metrics</td>
+</tr>
+</tbody>
+</table>
+<p>Run only the relevant file, e.g. <code>python -m pytest -q tests/test_qwen35_tasks.py</code>, and check
+the rule on a stored job by recomputing it from <code>samples.jsonl</code> (section 7.2) before a full run.</p>
+<h2 id="8-pitfalls-found-while-reading-the-code">8. Pitfalls found while reading the code<a class="headerlink" href="#8-pitfalls-found-while-reading-the-code" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong><code>acc_norm</code> is per character</strong>, not per token, and uses the choice text without the scored
+  delimiter (<code>completion_len = len(choice)</code>).</li>
+<li><strong>BBH CoT drops the last character</strong> of the line after <code>the answer is</code> (<code>(?=.)</code>): an answer
+  without a final period loses a real character.</li>
+<li><strong><code>flexible-extract</code> takes the last number anywhere</strong>, including numbers in a restated
+  question or a trailing remark.</li>
+<li><strong>Thinking runs</strong>: an unfinished answer is <code>""</code> and wrong; check <code>answer_found</code> /
+  <code>boxed_found</code> and <code>thinking_finished</code> before reading a score as model quality.</li>
+<li><strong>Custom aggregations have no stderr</strong> (IFEval/IFBench instruction-level, MMBench
+  <code>circular_acc</code>, HallusionBench <code>qAcc</code>/<code>fAcc</code>): no CI and no group stderr for them.</li>
+<li><strong>Headlines decided by position</strong> when no row's metric is in <code>PRIMARY_METRICS</code> (HMMT,
+  HallusionBench, SimpleVQA, CharXiv); MMBench's headline is the per-rotation <code>acc</code>, not the
+  card's <code>circular_acc</code>; MATH's headline is <code>exact_match</code>, not <code>math_verify</code> / <code>math_equiv</code>.</li>
+<li><strong>Group scores are always size-weighted</strong> in evalkit, even where lm-eval's group YAML says
+  <code>weight_by_size: false</code>.</li>
+<li><strong><code>regexes_to_ignore</code> changes the gold as well</strong>: GSM8K relies on it to cut the gold to the
+  number after <code>####</code>.</li>
+</ul>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.sections", "navigation.indexes", "navigation.top", "search.highlight", "content.code.copy"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>
