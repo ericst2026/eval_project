@@ -2517,8 +2517,8 @@ takes about a minute for ~2.4 GB.</p>
 </tbody>
 </table>
 <p>Not included: <code>.venv/</code>, <code>outputs/</code> (machine-specific),
-<code>__pycache__</code>, build metadata, and git history (by decision of the project
-owner). Not included either: the container images themselves. They travel as one separate file made by
+<code>__pycache__</code>, build metadata, and git history (<code>.git</code>). Since 2026-12-15 the history lives on GitHub; to take
+it offline, copy <code>.git</code> as well (see <a href="conventions.html#on-a-new-machine">Version control: on a new machine</a>). Not included either: the container images themselves. They travel as one separate file made by
 <code>scripts/docker/save-images.*</code> (<code>outputs/docker/evalkit-images.tar</code>, with a checksum), loaded on the offline machine with
 <code>scripts/docker/load-images.*</code>. The default code executor needs no Docker.</p>
 <p>The exact rules are in <code>src/evalkit/bundle/contents.py</code>.</p>
