@@ -1,2 +1,19 @@
 /client/node_modules/
 /server/node_modules/
+
+# --- evalkit (2026-12-15) ---------------------------------------------------
+# Large or machine-specific folders, never under version control. They travel with the
+# offline bundle (python main.py bundle build), not with git.
+/data/
+/wheels/
+/outputs/
+/.venv/
+
+# Python build and tool leftovers: they change on every run or install.
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.ipynb_checkpoints/
