@@ -50,8 +50,8 @@ def new_job_id(model: str, suite: str) -> str:
     """Readable, unique-enough id: ``<model>_<suite>_<YYYYMMDD-HHMMSS>``, e.g. ``mock_core_20261120-153000``.
 
     Model first (since 2026-12-21), so a folder listing groups each model's jobs; within a
-    model and suite, names still sort by time. Jobs created before that keep the old
-    ``<time>_<model>_<suite>`` names. Listings sort by the manifest's ``created_at``, not by name.
+    model and suite, names still sort by time. Older jobs had ``<time>_<model>_<suite>``
+    names (renamed on 2026-12-21, see outputs/jobs_renamed_2026-12-21.json); both forms work. Listings sort by the manifest's ``created_at``, not by name.
     """
     stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
     safe = re.sub(r"[^A-Za-z0-9._-]+", "-", f"{model}_{suite}")

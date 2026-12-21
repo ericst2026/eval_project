@@ -2355,8 +2355,11 @@ plain JSON, readable in any editor.</p>
 </code></pre></div>
 <p>A job id is <code>&lt;model profile&gt;_&lt;suite&gt;_&lt;YYYYMMDD-HHMMSS&gt;</code> (local start time), e.g.
 <code>qwen3.5-4b_core_20261221-143000</code>, so <code>outputs/jobs/</code> lists each model's jobs together.
-Jobs created before 2026-12-21 keep their old ids, which start with the time
-(<code>20261123-180739_qwen3.5-4b_core</code>); both work everywhere (<code>--resume</code>, reports).
+Jobs created before 2026-12-21 were named with the time first (<code>20261123-180739_qwen3.5-4b_core</code>);
+the jobs in <code>outputs/jobs/</code> were renamed to the new form that day (folder, <code>job.json</code>, every stored
+reference and the reports in <code>outputs/reports/</code>; the old -&gt; new list is in
+<code>outputs/jobs_renamed_2026-12-21.json</code>). Older ids still appear in earlier reports and on some pages of this
+documentation; evalkit accepts both forms (<code>--resume</code>, reports).
 <code>python main.py jobs</code> lists all jobs newest first.</p>
 <h2 id="benchmarks-with-subtasks">Benchmarks with subtasks<a class="headerlink" href="#benchmarks-with-subtasks" title="Permanent link">&para;</a></h2>
 <p>A suite entry such as <code>mmlu</code> (57 subjects), <code>bbh_cot_fewshot</code> (27) or
