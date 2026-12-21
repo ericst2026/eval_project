@@ -203,6 +203,11 @@ class _ReplicaMixin:
 
     async def amodel_call(self, session, sem, messages, *, generate=True, cache_keys=None,
                           ctxlens=None, gen_kwargs=None, **kwargs) -> list:
+        # Step 5 of evalkit.generation: gen_kwargs here are final (task YAML + evalkit's
+        # override + any answer-budget cap). lm-eval's _create_payload maps them to the
+        # request: max_tokens (max_tokens key > max_gen_toks > profile max_gen_toks),
+        # temperature (default 0), stop (until + end-of-text), the seed below, and every
+        # other key unchanged; do_sample is dropped. Unsent keys use the server's defaults.
         all_stops: list[str] = []
         if generate:
             until = copy.deepcopy((gen_kwargs or {}).get("until"))

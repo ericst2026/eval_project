@@ -595,6 +595,71 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Where the parameters come from">
+      <ul class="md-nav__list">
+          <li class="md-nav__item">
+  <a href="#the-four-places" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The four places
+      
+    </span>
+  </a>
+  
+</li>
+          <li class="md-nav__item">
+  <a href="#the-order-step-by-step" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The order, step by step
+      
+    </span>
+  </a>
+  
+</li>
+          <li class="md-nav__item">
+  <a href="#worked-example-humaneval_64_instruct" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Worked example: humaneval_64_instruct
+      
+    </span>
+  </a>
+  
+</li>
+          <li class="md-nav__item">
+  <a href="#rules-that-are-easy-to-miss" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Rules that are easy to miss
+      
+    </span>
+  </a>
+  
+</li>
+          <li class="md-nav__item">
+  <a href="#which-level-for-which-parameter" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Which level for which parameter
+      
+    </span>
+  </a>
+  
+</li>
+          <li class="md-nav__item">
+  <a href="#seeing-the-final-values" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Seeing the final values
+      
+    </span>
+  </a>
+  
+</li>
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -2353,6 +2418,71 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Where the parameters come from">
+      <ul class="md-nav__list">
+          <li class="md-nav__item">
+  <a href="#the-four-places" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The four places
+      
+    </span>
+  </a>
+  
+</li>
+          <li class="md-nav__item">
+  <a href="#the-order-step-by-step" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The order, step by step
+      
+    </span>
+  </a>
+  
+</li>
+          <li class="md-nav__item">
+  <a href="#worked-example-humaneval_64_instruct" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Worked example: humaneval_64_instruct
+      
+    </span>
+  </a>
+  
+</li>
+          <li class="md-nav__item">
+  <a href="#rules-that-are-easy-to-miss" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Rules that are easy to miss
+      
+    </span>
+  </a>
+  
+</li>
+          <li class="md-nav__item">
+  <a href="#which-level-for-which-parameter" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Which level for which parameter
+      
+    </span>
+  </a>
+  
+</li>
+          <li class="md-nav__item">
+  <a href="#seeing-the-final-values" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Seeing the final values
+      
+    </span>
+  </a>
+  
+</li>
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -2491,33 +2621,239 @@ before the job starts:</p>
 runs every task of <code>all</code>. No judge model is configured, so <code>chat</code> and
 <code>simpleqa</code> are not run.</p>
 <h2 id="where-the-parameters-come-from">Where the parameters come from<a class="headerlink" href="#where-the-parameters-come-from" title="Permanent link">&para;</a></h2>
-<p>For every <strong>generation</strong> task, these layers decide what is sent (later wins):</p>
-<ol>
-<li><strong>lm-eval's defaults</strong> for a task without <code>generation_kwargs</code>:
-   <code>temperature 0</code>, greedy, <code>max_gen_toks 256</code>, stop at the few-shot delimiter.</li>
-<li><strong>The task's YAML</strong> <code>generation_kwargs</code>: stop sequences (<code>until</code>), token
-   limit (<code>max_gen_toks</code>), sometimes its own sampling (<code>do_sample: true</code>).</li>
-<li><strong>The profile's <code>gen_kwargs</code></strong>: the model's default decoding. They
-   <strong>override</strong> the same keys in every <em>greedy</em> task. A task <strong>designed to
-   sample</strong> (YAML <code>do_sample: true</code>, e.g. pass@k with n samples) keeps its own
-   temperature / top_p / top_k / min_p and every key it sets.</li>
-<li><strong>The suite entry's <code>gen_kwargs</code></strong>: the benchmark's <em>protocol</em> in that
-   suite, the same for every model (e.g. <code>code_sampled</code>).</li>
-<li><strong>The profile's <code>task_gen_kwargs</code></strong>: <em>model-specific</em> rules for tasks whose
-   name or suite entry matches a glob. Recorded with every result.</li>
-</ol>
-<p>If the result has <code>temperature &gt; 0</code>, evalkit adds <code>do_sample: true</code> so every
-backend really samples. Stop sequences and token limits stay the task's own
-unless one of the layers sets them. The implementation is one function,
-<code>evalkit.generation.task_overrides</code>, used by runs, by <code>params</code> and by resume checks.</p>
-<p>The profile's <code>max_gen_toks</code> is used only by generation tasks that end up
-without any limit. <strong>Log-likelihood and perplexity tasks</strong> generate nothing:
-each request scores given text with <code>temperature 0, max_tokens 1, logprobs 1,
-echo true</code>, so sampling parameters do not apply. Every request carries
-<code>seed 1234</code>.</p>
-<p>Parameters that are <strong>not sent</strong> fall back to the server's defaults, which
-depend on how vLLM was started (<code>--generation-config</code>). Profiles should
-therefore send every sampling parameter explicitly, as <code>qwen3.5-4b</code> does.</p>
+<p>Generation parameters can be set in four places: the <strong>task</strong> YAML, the <strong>model</strong> profile, the <strong>suite</strong> entry, and evalkit's own <strong>evaluations</strong>. This section traces how the code combines them into the request that reaches the server. The order is implemented in one function, <code>evalkit.generation.task_overrides</code>. Runs, <code>params</code>, the decoding checks and the resume check all use it. The module docstring of <code>src/evalkit/generation.py</code> lists the same steps.</p>
+<h3 id="the-four-places">The four places<a class="headerlink" href="#the-four-places" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Place</th>
+<th>Key</th>
+<th>Meaning</th>
+<th>Read by</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>task YAML (lm-eval or <code>tasks/</code>)</td>
+<td><code>generation_kwargs</code></td>
+<td>how the benchmark is asked: stop sequences, answer budget, sampling for pass@k tasks</td>
+<td>lm-eval when it builds the task</td>
+</tr>
+<tr>
+<td>model profile <code>configs/models/*.yaml</code></td>
+<td><code>gen_kwargs</code>, <code>task_gen_kwargs</code>, <code>max_gen_toks</code></td>
+<td>the model's default decoding; model-specific rules per task; the fallback answer budget</td>
+<td><code>task_overrides</code>; the backend</td>
+</tr>
+<tr>
+<td>suite entry <code>configs/suites/*.yaml</code></td>
+<td><code>gen_kwargs</code> on an entry or in <code>defaults</code></td>
+<td>the benchmark protocol in that suite, the same for every model</td>
+<td><code>task_overrides</code></td>
+</tr>
+<tr>
+<td>evalkit evaluation (<code>src/evalkit/evaluations/</code>)</td>
+<td>constants such as <code>ANSWER_TEMPERATURE</code></td>
+<td>MT-Bench and SimpleQA decoding, fixed by their reference implementations</td>
+<td><code>evalkit.chat_client</code> only</td>
+</tr>
+</tbody>
+</table>
+<p>The first three combine for lm-eval <strong>generation</strong> tasks (<code>output_type: generate_until</code>). The fourth is a separate path: MT-Bench, SimpleQA and the judges never read the other three (<a href="#judged-evaluations-fixed-by-their-reference-implementations">below</a>).</p>
+<h3 id="the-order-step-by-step">The order, step by step<a class="headerlink" href="#the-order-step-by-step" title="Permanent link">&para;</a></h3>
+<p>Each step overwrites the <em>same key</em> of the steps before it. Keys it does not name stay as they were. The merge is a plain <code>dict.update</code>, so a list such as <code>until</code> is replaced, never merged.</p>
+<table>
+<thead>
+<tr>
+<th>Step</th>
+<th>Source</th>
+<th>What it does</th>
+<th>Code</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>lm-eval defaults</td>
+<td>A task without <code>generation_kwargs</code> gets <code>temperature 0.0, do_sample false, max_gen_toks 256, until [&lt;few-shot delimiter&gt;]</code>. A task with <code>generation_kwargs</code> but no <code>until</code> gets <code>until [&lt;few-shot delimiter&gt;]</code>.</td>
+<td><code>lm_eval/config/task.py</code> <code>__post_init__</code>, <code>lm_eval/defaults.py</code></td>
+</tr>
+<tr>
+<td>2</td>
+<td>task YAML <code>generation_kwargs</code></td>
+<td>The benchmark's own stop sequences, token limit and, for tasks designed to sample (<code>do_sample: true</code>), their sampling.</td>
+<td>read by evalkit in <code>runner/plan.py</code> <code>_plan_one</code></td>
+</tr>
+<tr>
+<td>3a</td>
+<td>profile <code>gen_kwargs</code></td>
+<td>The model's default decoding. For a <strong>greedy</strong> task it overrides the task's keys. For a task that <strong>samples by design</strong>, the profile's temperature, top_p, top_k, min_p and do_sample are dropped, and so is every key the task sets itself. Other keys, such as penalties, still apply.</td>
+<td><code>generation.task_overrides</code></td>
+</tr>
+<tr>
+<td>3b</td>
+<td>suite entry <code>gen_kwargs</code></td>
+<td>The benchmark protocol for that entry. It wins over the model default.</td>
+<td><code>config/suites.py</code>, <code>generation.task_overrides</code></td>
+</tr>
+<tr>
+<td>3c</td>
+<td>profile <code>task_gen_kwargs</code></td>
+<td>Model-specific rules. Every glob that matches the leaf task <em>or</em> its suite entry applies, in file order, so a later match wins. These rules come last, so they beat the protocol.</td>
+<td><code>generation.task_overrides</code></td>
+</tr>
+<tr>
+<td>3d</td>
+<td>evalkit</td>
+<td><code>do_sample</code> is set to agree with the temperature: <code>true</code> if it is <code>&gt; 0</code>, <code>false</code> if it is 0. Without a temperature in 3a to 3c, nothing is added.</td>
+<td><code>generation.task_overrides</code></td>
+</tr>
+<tr>
+<td>&rarr;</td>
+<td>lm-eval</td>
+<td>The executor passes the result of 3a to 3d as <code>simple_evaluate(gen_kwargs=...)</code>. lm-eval applies it with <code>generation_kwargs.update(...)</code> on <code>generate_until</code> tasks only.</td>
+<td><code>runner/executor.py</code> <code>_run_task</code>, <code>lm_eval/evaluator.py</code></td>
+</tr>
+<tr>
+<td>4</td>
+<td>answer budget</td>
+<td>If <code>max_gen_toks</code> plus the longest prompt exceeds the profile's <code>max_length</code>, the task runs again with the largest budget that fits. The change is recorded as <code>answer_budget_capped</code>.</td>
+<td><code>backends/lm_models.py</code> <code>_check_answer_budget</code>, <code>executor._run_task</code></td>
+</tr>
+<tr>
+<td>5</td>
+<td>backend request</td>
+<td><code>max_tokens</code> comes from the <code>max_tokens</code> key, then <code>max_gen_toks</code>, then the <em>profile's</em> <code>max_gen_toks</code>. <code>temperature</code> defaults to 0. <code>stop</code> is <code>until</code> plus the end-of-text token. <code>do_sample</code> is not sent. The seed is <code>--sampling-seed</code> (default 1234), plus k for the k-th sampled repeat of a prompt. Every other key is sent unchanged. Keys that are not sent fall back to the <strong>server's</strong> defaults.</td>
+<td>lm-eval <code>openai_completions.py</code> <code>_create_payload</code>, <code>lm_models.amodel_call</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Log-likelihood and perplexity tasks</strong> (multiple choice, perplexity) generate nothing, so steps 1 to 5 do not apply. Every request scores given text with <code>temperature 0, max_tokens 1, logprobs 1, echo true</code>.</p>
+<p>On the <code>hf</code> backend, step 5 is lm-eval's <code>normalize_gen_kwargs</code>. It prefers <code>max_gen_toks</code> over <code>max_tokens</code> (the reverse of the API backends) and chooses greedy or sampling from <code>do_sample</code>. evalkit replaces the model folder's <code>generation_config.json</code> with a neutral one, so only steps 1 to 4 decide the decoding.</p>
+<h3 id="worked-example-humaneval_64_instruct">Worked example: humaneval_64_instruct<a class="headerlink" href="#worked-example-humaneval_64_instruct" title="Permanent link">&para;</a></h3>
+<p>This example is the <code>qwen3.5-4b</code> profile on the <code>code_sampled</code> suite. These are the values <code>python main.py params --model qwen3.5-4b --suite code_sampled</code> printed on 2026-12-21.</p>
+<table>
+<thead>
+<tr>
+<th>Step</th>
+<th>Contributes</th>
+<th>Running result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2 task YAML (<code>humaneval_64.yaml</code>)</td>
+<td><code>until [\nclass, \ndef, \n#, \nif, \nprint], max_gen_toks 1024, do_sample true, temperature 0.2, top_p 0.95</code></td>
+<td>the task's own settings</td>
+</tr>
+<tr>
+<td>3a profile <code>gen_kwargs</code></td>
+<td>the task samples, so <code>temperature 0.0, top_p 1.0, top_k -1, min_p 0.0</code> are dropped; <code>repetition_penalty 1.0, presence_penalty 0.0, frequency_penalty 0.0</code> are kept</td>
+<td><code>{repetition_penalty 1.0, presence_penalty 0.0, frequency_penalty 0.0}</code></td>
+</tr>
+<tr>
+<td>3b suite entry</td>
+<td><code>temperature 0.2, top_p 0.95, top_k -1, min_p 0.0</code></td>
+<td>+ these four</td>
+</tr>
+<tr>
+<td>3c <code>task_gen_kwargs</code></td>
+<td><code>{}</code> (nothing matches)</td>
+<td>unchanged</td>
+</tr>
+<tr>
+<td>3d</td>
+<td>temperature 0.2 &gt; 0, so <code>do_sample true</code></td>
+<td>+ <code>do_sample true</code></td>
+</tr>
+<tr>
+<td>lm-eval update</td>
+<td>the override applied over the YAML</td>
+<td>until and max_gen_toks 1024 from the task, everything else as above</td>
+</tr>
+<tr>
+<td>4 answer budget</td>
+<td>1,024 plus the longest prompt fits in 65,536</td>
+<td>unchanged</td>
+</tr>
+<tr>
+<td>5 request</td>
+<td></td>
+<td><code>max_tokens 1024, temperature 0.2, top_p 0.95, top_k -1, min_p 0.0</code>, the three penalties, <code>stop</code> = the five strings plus end-of-text, seed 1234 + k for answers k = 0 to 63</td>
+</tr>
+</tbody>
+</table>
+<h3 id="rules-that-are-easy-to-miss">Rules that are easy to miss<a class="headerlink" href="#rules-that-are-easy-to-miss" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>A profile key overrides every greedy task.</strong> A <code>max_gen_toks</code> or <code>until</code> in the profile's <code>gen_kwargs</code> replaces every greedy task's own limit or stop sequences. Keep both out of <code>gen_kwargs</code>.</li>
+<li><strong>Sampling tasks lose the profile's sampling keys, even ones they do not set.</strong> If such a task sets no <code>top_p</code>, none is sent and the server's default applies. Set the full protocol on the suite entry, as <code>code_sampled</code> does.</li>
+<li><strong>An entry's <code>gen_kwargs</code> replace the suite's <code>defaults.gen_kwargs</code> as a whole.</strong> They are not merged, so repeat any shared keys in the entry.</li>
+<li><strong>The first suite entry wins.</strong> A leaf task reached by two entries, such as a group and one of its tasks, runs once, with the first entry's settings.</li>
+<li><strong><code>until</code> is replaced, not extended.</strong> To add one stop string, give the whole list.</li>
+<li><strong>Set a temperature, not just <code>do_sample</code>.</strong> On the API backends, <code>do_sample</code> is never sent: a <code>do_sample: true</code> with no temperature &gt; 0 decodes greedily. In a task YAML that samples, set both: the <code>hf</code> backend decodes greedily without <code>do_sample</code>.</li>
+<li><strong>Name the limit <code>max_gen_toks</code>.</strong> <code>max_tokens</code> wins on the API backends, and <code>max_gen_toks</code> wins on <code>hf</code>, so mixing the two gives backend-dependent limits.</li>
+<li><strong>The profile's <code>max_gen_toks</code> is only a fallback.</strong> It applies to tasks whose <code>generation_kwargs</code> lack a limit. A task without any <code>generation_kwargs</code> gets lm-eval's 256.</li>
+<li><strong>Settings for MT-Bench and SimpleQA are ignored.</strong> This applies to suite <code>gen_kwargs</code> and profile <code>task_gen_kwargs</code>. The job logs a warning when they are set. Only <code>chat_extra_body</code> reaches those requests, and it is added last.</li>
+</ul>
+<h3 id="which-level-for-which-parameter">Which level for which parameter<a class="headerlink" href="#which-level-for-which-parameter" title="Permanent link">&para;</a></h3>
+<p>Rule of thumb: <strong>the task says how the benchmark is asked</strong>, <strong>the suite fixes a protocol</strong> that every model shares, and <strong>the profile says how the model decodes</strong>. Model tuning goes in a separate profile, because it makes scores incomparable.</p>
+<table>
+<thead>
+<tr>
+<th>Parameter</th>
+<th>Define it in</th>
+<th>Not in</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>until</code> (stop sequences)</td>
+<td>the task YAML: they belong to the prompt format. Use a suite entry only for a protocol variant, e.g. the base-model report suites' code stops.</td>
+<td>profile <code>gen_kwargs</code>: it would hit every greedy task</td>
+</tr>
+<tr>
+<td><code>max_gen_toks</code> (answer budget)</td>
+<td>the task YAML. Use a suite entry for a protocol or time-budget variant (<code>qwen25_base_report_1h</code>), and profile <code>task_gen_kwargs</code> for a model that needs more (a reasoning model on <code>aime*</code>). The profile's <code>max_gen_toks</code> is only the fallback.</td>
+<td>profile <code>gen_kwargs</code>; the <code>max_tokens</code> key</td>
+</tr>
+<tr>
+<td><code>temperature</code>, <code>top_p</code>, <code>top_k</code>, <code>min_p</code> for greedy evaluation</td>
+<td>profile <code>gen_kwargs</code>, every key sent explicitly (as <code>qwen3.5-4b</code>), so the server's defaults never matter</td>
+<td>the task YAML (lm-eval's tasks stay unchanged)</td>
+</tr>
+<tr>
+<td>sampling protocol (pass@k, several answers)</td>
+<td>the task YAML (<code>do_sample: true</code>, <code>temperature</code>, <code>repeats</code>) or a suite entry's <code>gen_kwargs</code> (<code>code_sampled</code>)</td>
+<td>the profile: dropped for sampling tasks anyway</td>
+</tr>
+<tr>
+<td><code>repetition_penalty</code>, <code>presence_penalty</code>, <code>frequency_penalty</code></td>
+<td>profile <code>gen_kwargs</code> with neutral values; tuned values in <code>task_gen_kwargs</code> of a separate profile</td>
+<td>the suite (they are model tuning, not protocol)</td>
+</tr>
+<tr>
+<td><code>do_sample</code></td>
+<td>only together with a temperature in a task YAML; evalkit derives it everywhere else</td>
+<td>alone, anywhere</td>
+</tr>
+<tr>
+<td>seed</td>
+<td><code>--sampling-seed</code> on the command line</td>
+<td>configs (none read it)</td>
+</tr>
+<tr>
+<td>MT-Bench / SimpleQA decoding</td>
+<td>nowhere: fixed by protocol (a new evaluation class for a different protocol)</td>
+<td>suite <code>gen_kwargs</code>, <code>task_gen_kwargs</code>, <code>chat_extra_body</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="seeing-the-final-values">Seeing the final values<a class="headerlink" href="#seeing-the-final-values" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Before a run:</strong> <code>python main.py params --model &lt;profile&gt; --suite &lt;suite&gt; [--out FILE]</code> prints the request parameters of every leaf task without calling the model (step 4 needs the prompts, so it shows only in a run). The default output is <code>outputs/catalog/GENERATION_PARAMETERS.md</code>, which each run of the command overwrites.</li>
+<li><strong>After a run:</strong> each task's <code>result.json</code> stores <code>context.generation</code> (what was sent) and, if step 4 changed the budget, <code>context.answer_budget_capped</code>. <code>job.json</code> stores each task's <code>gen_overrides</code> (step 3).</li>
+<li><strong>Resume:</strong> <code>--resume</code> refuses a job whose profile settings or per-task overrides changed, so one job never mixes settings.</li>
+</ul>
 <h2 id="the-qwen35-4b-profile">The <code>qwen3.5-4b</code> profile<a class="headerlink" href="#the-qwen35-4b-profile" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
@@ -2817,8 +3153,7 @@ benchmark definition:</p>
 </tr>
 </tbody>
 </table>
-<p>The profile's <code>chat_template_args</code> (e.g. non-thinking mode) also apply to
-these chat requests.</p>
+<p>The profile's <code>chat_template_args</code> (e.g. non-thinking mode) and <code>system_instruction</code> also apply to these chat requests. The profile's <code>gen_kwargs</code> and <code>task_gen_kwargs</code> do not, and neither does a suite entry's <code>gen_kwargs</code>. The job logs a warning when the last two name these evaluations. The profile's <code>chat_extra_body</code> is added to every such request <strong>last</strong>, so a <code>temperature</code> or <code>max_tokens</code> in it would override the protocol. Use it only for server-specific extra fields.</p>
 <h2 id="changing-parameters">Changing parameters<a class="headerlink" href="#changing-parameters" title="Permanent link">&para;</a></h2>
 <ul>
 <li>Model default: <code>gen_kwargs</code> in the profile. Model-specific per task:

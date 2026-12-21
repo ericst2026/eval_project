@@ -87,8 +87,11 @@ def plan_tasks(suite: Suite, managers: TaskManagers, only: list[str] | None = No
     """
     planned: dict[str, PlannedTask] = {}
     exclude = [*suite.exclude, *(exclude or [])]  # the suite's own exclusions + --exclude
+    # A leaf task reached by several suite entries runs once, with the FIRST entry's
+    # num_fewshot, gen_kwargs and limit (leaf_tasks keeps the first pair).
     for leaf, entry in leaf_tasks(suite, managers, only, exclude):
         planned[leaf] = _plan_one(leaf, entry.name, entry.num_fewshot, managers.for_task(leaf))
+        # step 3b of evalkit.generation: combined with the profile by task_overrides at run time
         planned[leaf].entry_gen_kwargs = entry.gen_kwargs
         planned[leaf].limit = entry.limit
     if not planned:
@@ -121,6 +124,9 @@ def _plan_one(name: str, entry: str, num_fewshot: int | None, task_manager: Task
         ) from exc
     cfg = task.config
     dataset = (cfg.dataset_path or "(generated)") + (f" / {cfg.dataset_name}" if cfg.dataset_name else "")
+    # Steps 1-2 of evalkit.generation: the task YAML's generation_kwargs, with lm-eval's
+    # defaults already filled in. Recorded so task_overrides knows whether the task samples
+    # by design and which keys it sets itself.
     gen = cfg.generation_kwargs or {}
     pass_k: list[int] = []
     for metric in cfg.metric_list or []:

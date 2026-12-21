@@ -3068,6 +3068,7 @@ lm-eval (<code>lm_eval/evaluator.py</code>, the "Apply config overrides" loop) m
 into <code>generation_kwargs</code> with <code>set_config(..., update=True)</code> for
 <code>generate_until</code> tasks only, so it overrides layers 0-1 key by key. If no
 token limit results, the model class uses the profile's <code>max_gen_toks</code>.</p>
+<p>The full trace (answer-budget cap, request building per backend, MT-Bench and SimpleQA) and which level each parameter belongs to: <a href="../../user-guide/generation-parameters.html#where-the-parameters-come-from">Where the parameters come from</a> in the user guide.</p>
 <p>Example from a real job (<code>outputs/jobs/20261126-142838_qwen3.5-4b-thinking_qwen35_card_sized/job.json</code>,
 task <code>evalkit_q35_mmlu_pro</code>): the profile <code>qwen3.5-4b-thinking</code> has card
 sampling in <code>gen_kwargs</code> and <code>task_gen_kwargs: {"*": {max_gen_toks: 32768}, "evalkit_q35_hmmt*": {max_gen_toks: 81920}, ...}</code>:</p>

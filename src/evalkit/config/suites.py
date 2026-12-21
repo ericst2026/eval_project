@@ -95,6 +95,9 @@ def _parse_entry(item: object, defaults: dict, where: str) -> SuiteEntry:
     if not isinstance(item, dict) or "name" not in item:
         raise ConfigError(f"{where}: bad task entry {item!r}; use a name or {{name: ..., num_fewshot: ...}}")
     reject_unknown_keys(item, TASK_KEYS, f"{where} task '{item.get('name')}'")
+    # Key by key, the entry wins over the suite's `defaults`. This is not a deep merge:
+    # an entry's gen_kwargs REPLACES defaults.gen_kwargs as a whole (repeat shared keys).
+    # How gen_kwargs then combine with the profile and the task: evalkit.generation.
     entry = SuiteEntry(**{**defaults, **item})
     if entry.limit is not None and (isinstance(entry.limit, bool) or not isinstance(entry.limit, (int, float))
                                     or entry.limit <= 0):

@@ -28,7 +28,7 @@ from evalkit.catalog.dataset_registry import load_registry
 from evalkit.config import ModelProfile, Suite, load_model_profile, load_suite
 from evalkit.errors import CapabilityError, ConfigError, RunError
 from evalkit.evaluations import get_evaluation
-from evalkit.generation import check_repeats_sample, effective_generation, is_greedy, task_overrides
+from evalkit.generation import check_repeats_sample, effective_generation, ignored_settings, is_greedy, task_overrides
 from evalkit.lm_eval_bridge import TaskManagers
 from evalkit.long_context import is_ruler_task, ruler_lengths, ruler_metadata
 from evalkit.runner import progress
@@ -109,7 +109,11 @@ GENERATION_SETTINGS = ("served_model_name", "model_path", "endpoint", "gen_kwarg
 
 
 def profile_gen_kwargs_for(task: PlannedTask, profile: ModelProfile) -> dict[str, Any]:
-    """Generation settings passed to lm-eval for one task (see evalkit.generation.task_overrides)."""
+    """Generation settings passed to lm-eval for one task (see evalkit.generation.task_overrides).
+
+    Profile gen_kwargs < suite entry gen_kwargs < profile task_gen_kwargs; lm-eval then
+    applies the result over the task YAML's generation_kwargs (step 3 of evalkit.generation).
+    The same function feeds runs, `params`, the decoding checks and the resume check."""
     return task_overrides(task.name, task.suite_entry, task.sampling, task.task_gen_keys, task.entry_gen_kwargs,
                           profile.gen_kwargs, profile.task_gen_kwargs)
 
@@ -150,6 +154,10 @@ def _check_decoding(plan: list[PlannedTask], profile: ModelProfile) -> None:
     if single_sampled:
         log.warning("%d task(s) take ONE sampled answer per problem (e.g. %s): their scores vary from run to run; "
                     "compare such results over repeated runs", len(single_sampled), ", ".join(single_sampled[:3]))
+    for task in plan:
+        if get_evaluation(task.name) and (note := ignored_settings(task.name, task.suite_entry, task.entry_gen_kwargs,
+                                                                   profile.task_gen_kwargs)):
+            log.warning(note)
 
 
 def _check_judge(request: RunRequest, plan: list[PlannedTask]) -> None:
@@ -256,6 +264,8 @@ def _run_task(task: PlannedTask, job: dict, request: RunRequest, profile: ModelP
     started = now_iso()
     set_task_status(storage, job, task.name, "running", n_docs=subset["n_selected"])
     log.info("running %s (%d of %d docs)", task.name, subset["n_selected"], task.n_total)
+    # Step 3 of evalkit.generation: evalkit's override for this task. lm-eval applies it with
+    # generation_kwargs.update(...) on generate_until tasks only (scored tasks ignore it).
     gen_kwargs = profile_gen_kwargs_for(task, profile)
     answer_budget = None
 
@@ -284,7 +294,8 @@ def _run_task(task: PlannedTask, job: dict, request: RunRequest, profile: ModelP
             too_large = _answer_budget_error(exc)
             if too_large is None or too_large.fitting < 1:
                 raise
-            # Nothing was sent yet: run again with the largest answer budget that fits.
+            # Step 4 of evalkit.generation. Nothing was sent yet: run again with the largest
+            # answer budget that fits (it overrides every earlier max_gen_toks / max_tokens).
             answer_budget = {"task_limit": too_large.requested, "used": too_large.fitting,
                              "longest_prompt_tokens": too_large.longest_prompt,
                              "max_length": profile.max_length}
