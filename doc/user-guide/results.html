@@ -800,6 +800,16 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#job-names" class="md-nav__link">
+    <span class="md-ellipsis">
+
+        Job names
+
+    </span>
+  </a>
+
+</li>
+<li class="md-nav__item">
   <a href="#benchmarks-with-subtasks" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2273,6 +2283,16 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#job-names" class="md-nav__link">
+    <span class="md-ellipsis">
+
+        Job names
+
+    </span>
+  </a>
+
+</li>
+<li class="md-nav__item">
   <a href="#benchmarks-with-subtasks" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2353,14 +2373,49 @@ plain JSON, readable in any editor.</p>
     ├── requests.jsonl            one line per request: latency, replica, error
     └── sandbox/                  scratch space for code execution
 </code></pre></div>
-<p>A job id is <code>&lt;model profile&gt;_&lt;suite&gt;_&lt;YYYYMMDD-HHMMSS&gt;</code> (local start time), e.g.
-<code>qwen3.5-4b_core_20261221-143000</code>, so <code>outputs/jobs/</code> lists each model's jobs together.
-Jobs created before 2026-12-21 were named with the time first (<code>20261123-180739_qwen3.5-4b_core</code>);
-the jobs in <code>outputs/jobs/</code> were renamed to the new form that day (folder, <code>job.json</code>, every stored
-reference and the reports in <code>outputs/reports/</code>; the old -&gt; new list is in
-<code>outputs/jobs_renamed_2026-12-21.json</code>). Older ids still appear in earlier reports and on some pages of this
-documentation; evalkit accepts both forms (<code>--resume</code>, reports).
-<code>python main.py jobs</code> lists all jobs newest first.</p>
+<p><code>&lt;job_id&gt;</code> is <code>&lt;model profile&gt;_&lt;suite&gt;_&lt;start time&gt;</code>, e.g.
+<code>qwen3.5-4b_core_20261221-143000</code>: see <a href="#job-names">Job names</a>.</p>
+<h2 id="job-names">Job names<a class="headerlink" href="#job-names" title="Permanent link">&para;</a></h2>
+<p>Every job gets an id when it starts; it is the name of its folder in <code>outputs/jobs/</code> and what
+<code>--resume</code>, <code>report</code> and <code>python main.py jobs</code> take and show:</p>
+<div class="highlight"><pre><span></span><code>&lt;model profile&gt;_&lt;suite&gt;_&lt;YYYYMMDD-HHMMSS&gt;
+qwen3.5-4b_core_20261221-143000            profile qwen3.5-4b, suite core, started 2026-12-21 14:30:00
+</code></pre></div>
+<ul>
+<li><strong>Model first</strong> (since 2026-12-21): a folder listing groups each model's jobs, and within one profile and suite
+  they sort by start time. Find one model's jobs with <code>dir outputs\jobs\qwen3.5-4b_*</code> (Windows) or
+  <code>ls outputs/jobs/qwen3.5-4b_*</code>; <code>python main.py jobs</code> lists all jobs newest first.</li>
+<li>The time is the machine's <strong>local</strong> start time (in Docker the container's <code>TZ</code>, see
+  <a href="docker.html">Docker</a>); <code>job.json</code> also stores <code>created_at</code> in UTC, which listings sort by.</li>
+<li>Characters other than letters, digits, <code>.</code>, <code>_</code> and <code>-</code> in the profile or suite name become <code>-</code>.</li>
+</ul>
+<h3 id="older-job-names">Older job names<a class="headerlink" href="#older-job-names" title="Permanent link">&para;</a></h3>
+<p>Until 2026-12-20 the time came first: <code>&lt;YYYYMMDD-HHMMSS&gt;_&lt;model profile&gt;_&lt;suite&gt;</code>. On 2026-12-21 the jobs
+in <code>outputs/jobs/</code> were renamed (folder, <code>job.json</code>, every stored reference, and the reports in
+<code>outputs/reports/</code> that name them):</p>
+<table>
+<thead>
+<tr>
+<th>Old id</th>
+<th>New id</th>
+</tr>
+</thead>
+<tbody>
+<tr><td><code>20261123-180739_qwen3.5-4b_core</code></td><td><code>qwen3.5-4b_core_20261123-180739</code></td></tr>
+<tr><td><code>20261124-203451_qwen3-4b-base_qwen3_base_report</code></td><td><code>qwen3-4b-base_qwen3_base_report_20261124-203451</code></td></tr>
+<tr><td><code>20261127-210438_qwen3.5-4b-thinking_qwen35_card_sized</code></td><td><code>qwen3.5-4b-thinking_qwen35_card_sized_20261127-210438</code></td></tr>
+</tbody>
+</table>
+<p>The same list, machine-readable: <code>outputs/jobs_renamed_2026-12-21.json</code>.</p>
+<ul>
+<li><strong>Both forms keep working</strong> everywhere (<code>--resume</code>, every report, the history report's column labels): nothing
+  in evalkit depends on the order of the parts.</li>
+<li>Ids of jobs that no longer exist (deleted earlier) still appear in older reports and in examples on some pages of this
+  documentation, in the old form.</li>
+<li><strong>Copies on other machines</strong> (for example <code>outputs/</code> copied to a second computer before 2026-12-21) still
+  have the old names. They work as they are; for the same names on both machines, copy <code>outputs/jobs/</code> and
+  <code>outputs/reports/</code> from here again. Scripts or tools outside evalkit that open jobs by name need the new names.</li>
+</ul>
 <h2 id="benchmarks-with-subtasks">Benchmarks with subtasks<a class="headerlink" href="#benchmarks-with-subtasks" title="Permanent link">&para;</a></h2>
 <p>A suite entry such as <code>mmlu</code> (57 subjects), <code>bbh_cot_fewshot</code> (27) or
 <code>minerva_math</code> (7) is one folder; its subtasks are folders inside it. Whenever a
