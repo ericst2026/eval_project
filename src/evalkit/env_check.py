@@ -200,10 +200,18 @@ def check_sandbox() -> list[Finding]:
                     + "; run `python main.py sandbox check` for the full self-test")]
 
 
+def in_container() -> bool:
+    """True inside a Docker container (Docker creates /.dockerenv)."""
+    return Path("/.dockerenv").exists()
+
+
 def check_folders() -> list[Finding]:
     found = []
     for name, why in (("data", "datasets, tokenizers and models (not in git: copy it from the old machine)"),
                       ("wheels", "the offline package bundle (not in git: copy it to install offline)")):
+        if name == "wheels" and in_container():
+            found.append(Finding("ok", "folders", "wheels/ not needed in the container (the packages are in the image)"))
+            continue
         folder = paths.PROJECT_ROOT / name
         has_content = folder.is_dir() and any(folder.iterdir())
         found.append(Finding("ok" if has_content else "warn", "folders",

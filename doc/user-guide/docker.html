@@ -720,6 +720,73 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#recheck-2026-12-21" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Recheck (2026-12-21)
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Recheck (2026-12-21)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#recheck-images" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Images
+      
+    </span>
+  </a>
+  
+</li>        
+          <li class="md-nav__item">
+  <a href="#recheck-results" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Results
+      
+    </span>
+  </a>
+  
+</li>        
+          <li class="md-nav__item">
+  <a href="#recheck-containers-did-not-start" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Containers did not start
+      
+    </span>
+  </a>
+  
+</li>        
+          <li class="md-nav__item">
+  <a href="#checking-an-image-without-starting-a-container" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Checking an image without starting a container
+      
+    </span>
+  </a>
+  
+</li>        
+          <li class="md-nav__item">
+  <a href="#recheck-changes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Changes made
+      
+    </span>
+  </a>
+  
+</li>        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#what-was-tested" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2942,6 +3009,73 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#recheck-2026-12-21" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Recheck (2026-12-21)
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Recheck (2026-12-21)">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#recheck-images" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Images
+      
+    </span>
+  </a>
+  
+</li>        
+          <li class="md-nav__item">
+  <a href="#recheck-results" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Results
+      
+    </span>
+  </a>
+  
+</li>        
+          <li class="md-nav__item">
+  <a href="#recheck-containers-did-not-start" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Containers did not start
+      
+    </span>
+  </a>
+  
+</li>        
+          <li class="md-nav__item">
+  <a href="#checking-an-image-without-starting-a-container" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Checking an image without starting a container
+      
+    </span>
+  </a>
+  
+</li>        
+          <li class="md-nav__item">
+  <a href="#recheck-changes" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Changes made
+      
+    </span>
+  </a>
+  
+</li>        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#what-was-tested" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3939,6 +4073,81 @@ docker compose run --rm --entrypoint python evalkit -m pytest -q -m "not docker"
 </tr>
 </tbody>
 </table>
+<h2 id="recheck-2026-12-21">Recheck (2026-12-21)<a class="headerlink" href="#recheck-2026-12-21" title="Permanent link">&para;</a></h2>
+<p>The images were rebuilt and checked again on 2026-12-21. Since the last test they include the new job names (<code>&lt;model&gt;_&lt;suite&gt;_&lt;time&gt;</code>), the <code>jobs --rename</code> command and the new-machine fixes. The machine is the one in the <a href="#test-environment">2026-12-01 test environment</a>. Docker engine 29.7.2 with the containerd image store.</p>
+<h3 id="recheck-images">Images<a class="headerlink" href="#recheck-images" title="Permanent link">&para;</a></h3>
+<table>
+<thead><tr><th>Image</th><th>Id</th><th>Size</th><th>Build</th></tr></thead>
+<tbody>
+<tr><td><code>evalkit:0.1.0</code></td><td><code>76d1fc9d1dea</code></td><td>2.18 GB</td><td>offline; 14 s; only the project code changed, the dependency layer was <code>CACHED</code></td></tr>
+<tr><td><code>evalkit:0.1.0-hf</code></td><td><code>01a8ac10ea6d</code></td><td>3.2 GB</td><td>offline, on the new base; 52 s</td></tr>
+<tr><td><code>evalkit-sandbox:1</code></td><td><code>64c182ac0d39</code></td><td>283 MB</td><td>unchanged (2026-12-01)</td></tr>
+<tr><td>transfer file <code>outputs/docker/evalkit-images.tar</code></td><td>sha256 <code>9fa0e854&hellip;</code></td><td>0.66 GB</td><td>regenerated with <code>save-images.ps1</code>: 15 s, all four images</td></tr>
+</tbody>
+</table>
+<h3 id="recheck-results">Results<a class="headerlink" href="#recheck-results" title="Permanent link">&para;</a></h3>
+<p>These checks ran inside the images as build steps, because containers would not start (see the next section). The data came from a copy of the needed parts of <code>data/</code>.</p>
+<table>
+<thead><tr><th>Check</th><th>Command</th><th>Result</th></tr></thead>
+<tbody>
+<tr><td>Python and lm_eval</td><td><code>python -c "import evalkit, lm_eval; ..."</code></td><td>passed: Python 3.12.16; lm_eval 0.4.13 loaded from <code>/app/lm-evaluation-harness</code> (the vendored copy)</td></tr>
+<tr><td>environment</td><td><code>python main.py check-env</code></td><td>passed: 0 errors. All 173 pinned packages match <code>requirements/base.txt</code>; typing_extensions 4.16.0 supports <code>extra_items</code>; numpy, pyarrow, pandas, datasets, scipy, sklearn, transformers and tokenizers import without warnings; the sandbox runs <code>/usr/local/bin/python</code>. 1 warning: <code>wheels/</code> missing. It is expected in a build step; see <a href="#checking-an-image-without-starting-a-container">below</a>.</td></tr>
+<tr><td>code sandbox</td><td><code>python main.py sandbox check</code></td><td>passed (pass/fail, network, writes, processes, exit, timeout)</td></tr>
+<tr><td>evaluation</td><td><code>python main.py run --model mock --suite examples --start-mock --limit 3</code></td><td>passed: job <code>mock_examples_20261221-065917</code>, new name format, 10 of 10 tasks finished. The time is UTC because a build step has no <code>TZ</code>; Compose sets it.</td></tr>
+<tr><td>job renaming</td><td><code>python main.py jobs --rename</code> (dry run)</td><td>passed: "no job to rename"</td></tr>
+<tr><td>tests, base image</td><td><code>python -m pytest -q -m "not docker" tests/test_new_machine.py tests/test_rename_jobs.py tests/test_sandbox.py tests/test_example_tasks.py tests/test_storage_layout.py</code></td><td>32 passed, 1 skipped, 1 deselected (needs Docker); 42 s</td></tr>
+<tr><td>hf variant: torch</td><td><code>python -c "import torch"</code></td><td>passed: torch 2.10.0+cpu</td></tr>
+<tr><td>hf variant: environment</td><td><code>python main.py check-env</code></td><td>passed: 0 errors, the same 1 warning</td></tr>
+<tr><td>hf variant: tests that need torch</td><td><code>python -m pytest -q tests/test_hf_backend.py tests/test_suite_limits.py</code></td><td>passed: 7 of 7</td></tr>
+</tbody>
+</table>
+<h3 id="recheck-containers-did-not-start">Containers did not start<a class="headerlink" href="#recheck-containers-did-not-start" title="Permanent link">&para;</a></h3>
+<p>During this check Docker Desktop could build images but could not run containers:</p>
+<ul>
+<li><code>docker compose run --rm evalkit sandbox check</code> is the last step of <code>build.ps1</code>. It hung for more than 10 minutes and was stopped.</li>
+<li><code>docker ps</code> did not answer within 30 to 150 s.</li>
+<li><code>docker info</code>, <code>docker images</code>, <code>docker build</code> and <code>docker save</code> worked normally.</li>
+</ul>
+<p>This is the same problem as on 2026-12-01 (see <a href="#docker-desktop-stability-during-the-tests">Docker Desktop stability</a>), this time with 6.8 GB free on <code>C:</code>. Docker Desktop was not restarted during the check because other projects' containers run on it. A restart of Docker Desktop fixed the problem last time.</p>
+<p>Not rechecked this time, because they need a running container:</p>
+<ul>
+<li>the read-only <code>data/</code> mount and results written to the host's <code>outputs/</code>;</li>
+<li>the run wrappers;</li>
+<li>the time zone;</li>
+<li>the <code>wheels/</code> row of <code>check-env</code> in a real container.</li>
+</ul>
+<p>After a restart, run the commands in <a href="#rerunning-the-tests">Rerunning the tests</a>.</p>
+<h3 id="checking-an-image-without-starting-a-container">Checking an image without starting a container<a class="headerlink" href="#checking-an-image-without-starting-a-container" title="Permanent link">&para;</a></h3>
+<p>When Docker builds images but containers hang, you can still check an image. BuildKit runs <code>RUN</code> steps without the container service. Put this <code>Dockerfile</code> in an empty folder:</p>
+<div class="highlight"><pre><span></span><code>FROM evalkit:0.1.0
+COPY --chown=evalkit:evalkit data/ /app/data/
+RUN python main.py check-env
+RUN python main.py sandbox check
+RUN python main.py run --model mock --suite examples --start-mock --limit 3
+RUN python main.py jobs --rename
+RUN python -m pytest -q -p no:cacheprovider -m "not docker" tests/test_new_machine.py tests/test_sandbox.py
+</code></pre></div>
+<p>Next to it, put a <code>data/</code> folder with the parts the checks read:</p>
+<ul>
+<li><code>data/custom/</code> and <code>data/tokenizers/qwen2.5-0.5b-instruct/</code> for the examples suite;</li>
+<li>for the hf tests (<code>FROM evalkit:0.1.0-hf</code>), also <code>data/tokenizers/Qwen/Qwen3-0.6B/</code>, <code>data/hf/allenai/ai2_arc/</code>, <code>data/hf/EleutherAI/wikitext_document_level/</code> and <code>data/raw/simpleqa/</code>.</li>
+</ul>
+<p>Then run, in that folder:</p>
+<div class="highlight"><pre><span></span><code>docker build --no-cache --progress=plain --output type=cacheonly .
+</code></pre></div>
+<p>How this works:</p>
+<ul>
+<li><code>--no-cache</code> makes every check run again.</li>
+<li><code>--output type=cacheonly</code> keeps no image.</li>
+<li>The results are in the build log. A failing step stops the build.</li>
+<li>Nothing is written to the host's <code>outputs/</code>, so there is no test job to delete.</li>
+<li>In a build step, <code>check-env</code> warns that <code>wheels/</code> is missing. It cannot tell a build step from the host, because Docker creates <code>/.dockerenv</code> only in containers. In a container it reports the folder as not needed.</li>
+</ul>
+<h3 id="recheck-changes">Changes made<a class="headerlink" href="#recheck-changes" title="Permanent link">&para;</a></h3>
+<ul>
+<li><code>check-env</code> reports <code>wheels/</code> as not needed inside a container, where it used to warn that the folder was missing. The image installs the packages at build time.</li>
+<li>Two untagged evalkit images left over from the 2026-12-01 Compose builds were deleted (<code>a5cadd4afb04</code>, <code>da38c05b7d86</code>, 5.4 GB together). Earlier builds of the current tags no longer appear in <code>docker images</code>.</li>
+</ul>
 <h2 id="what-was-tested">Test results (2026-12-01)<a class="headerlink" href="#what-was-tested" title="Permanent link">&para;</a></h2>
 <p>Everything on this page was tested on 2026-12-01 on the development machine. This section records each check with the exact
 command and its result, the problems the tests found and how they were fixed, and what is still untested.</p>

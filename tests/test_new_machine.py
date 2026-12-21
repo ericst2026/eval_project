@@ -135,3 +135,9 @@ def test_quick_checks_run():
     findings = env_check.check_python() + env_check.check_typing_extensions() + env_check.check_lm_eval()
     assert {f.topic for f in findings} >= {"python", "typing_extensions", "lm_eval"}
     assert all(f.level != "error" for f in findings if f.topic == "lm_eval")
+
+
+def test_wheels_folder_is_not_needed_inside_a_container(monkeypatch):
+    monkeypatch.setattr(env_check, "in_container", lambda: True)
+    wheels = [f for f in env_check.check_folders() if "wheels/" in f.message]
+    assert len(wheels) == 1 and wheels[0].level == "ok" and "not needed" in wheels[0].message
