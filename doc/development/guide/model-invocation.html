@@ -2822,9 +2822,14 @@ splits the token list into disjoint windows of <code>max_length - 1</code> token
 and scores each window as a log-likelihood request with cache key <code>None</code>; the
 sum is cached once for the whole document.</p>
 <p><strong>Generation on <code>/v1/completions</code>.</strong> <code>EvalkitCompletions.generate_until()</code>
-(<code>lm_models.py, ~line 237</code>) first refuses two configurations: a task designed to
-sample (<code>do_sample: true</code>) forced to temperature 0, and a token limit
-<code>&gt;= max_length</code>. <code>TemplateAPI.generate_until()</code> then tokenizes every prompt,
+first refuses a task designed to sample (<code>do_sample: true</code>) forced to temperature 0,
+then checks the answer budget (<code>_ReplicaMixin._check_answer_budget()</code>, both endpoints, since
+2026-12-21): when a task's token limit plus its longest prompt exceeds <code>max_length</code> and the
+limit is the larger part (AIME: 32,768 new tokens), it raises <code>AnswerBudgetTooLarge</code> before
+any request is sent; <code>_run_task()</code> then runs the task again with
+<code>max_gen_toks = max_length - longest prompt</code>. Prompts are measured with the tokenizer on
+<code>/v1/completions</code> and bounded by UTF-8 bytes + 64 on <code>/v1/chat/completions</code> (the server
+renders those). <code>TemplateAPI.generate_until()</code> then tokenizes every prompt,
 groups requests by identical generation kwargs (<code>Collator(group_by="gen_kwargs")</code>),
 left-truncates each prompt to <code>max_length - max_gen_toks</code> tokens (warning only),
 and sends the token ids:</p>
@@ -3189,9 +3194,15 @@ always posts to <code>&lt;base_url&gt;/chat/completions</code>, whatever the pro
 <td><code>CapabilityError</code> before the job</td>
 </tr>
 <tr>
-<td>Token limit &gt;= <code>max_length</code>; sampled task forced greedy</td>
+<td>Sampled task forced greedy</td>
 <td><code>EvalkitCompletions.generate_until()</code></td>
 <td><code>ValueError</code> -&gt; task <code>failed</code> (completions endpoint only)</td>
+</tr>
+<tr>
+<td>Token limit + longest prompt &gt; <code>max_length</code>, limit the larger part</td>
+<td><code>_check_answer_budget()</code> (both endpoints)</td>
+<td><code>AnswerBudgetTooLarge</code> -&gt; <code>_run_task()</code> retries with the limit that fits, records
+<code>answer_budget_capped</code>; a prompt alone longer than <code>max_length</code>: <code>ValueError</code></td>
 </tr>
 <tr>
 <td>Prompt longer than <code>max_length - max_gen_toks</code></td>

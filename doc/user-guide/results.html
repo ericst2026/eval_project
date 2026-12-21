@@ -800,6 +800,16 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#job-names" class="md-nav__link">
+    <span class="md-ellipsis">
+
+        Job names
+
+    </span>
+  </a>
+
+</li>
+<li class="md-nav__item">
   <a href="#benchmarks-with-subtasks" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2273,6 +2283,16 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#job-names" class="md-nav__link">
+    <span class="md-ellipsis">
+
+        Job names
+
+    </span>
+  </a>
+
+</li>
+<li class="md-nav__item">
   <a href="#benchmarks-with-subtasks" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2353,6 +2373,82 @@ plain JSON, readable in any editor.</p>
     ├── requests.jsonl            one line per request: latency, replica, error
     └── sandbox/                  scratch space for code execution
 </code></pre></div>
+<p><code>&lt;job_id&gt;</code> is <code>&lt;model profile&gt;_&lt;suite&gt;_&lt;start time&gt;</code>, e.g.
+<code>qwen3.5-4b_core_20261221-143000</code>: see <a href="#job-names">Job names</a>.</p>
+<h2 id="job-names">Job names<a class="headerlink" href="#job-names" title="Permanent link">&para;</a></h2>
+<p>Every job gets an id when it starts; it is the name of its folder in <code>outputs/jobs/</code> and what
+<code>--resume</code>, <code>report</code> and <code>python main.py jobs</code> take and show:</p>
+<div class="highlight"><pre><span></span><code>&lt;model profile&gt;_&lt;suite&gt;_&lt;YYYYMMDD-HHMMSS&gt;
+qwen3.5-4b_core_20261221-143000            profile qwen3.5-4b, suite core, started 2026-12-21 14:30:00
+</code></pre></div>
+<ul>
+<li><strong>Model first</strong> (since 2026-12-21): a folder listing groups each model's jobs, and within one profile and suite
+  they sort by start time. Find one model's jobs with <code>dir outputs\jobs\qwen3.5-4b_*</code> (Windows) or
+  <code>ls outputs/jobs/qwen3.5-4b_*</code>; <code>python main.py jobs</code> lists all jobs newest first.</li>
+<li>The time is the machine's <strong>local</strong> start time (in Docker the container's <code>TZ</code>, see
+  <a href="docker.html">Docker</a>); <code>job.json</code> also stores <code>created_at</code> in UTC, which listings sort by.</li>
+<li>Characters other than letters, digits, <code>.</code>, <code>_</code> and <code>-</code> in the profile or suite name become <code>-</code>.</li>
+</ul>
+<h3 id="older-job-names">Older job names<a class="headerlink" href="#older-job-names" title="Permanent link">&para;</a></h3>
+<p>Until 2026-12-20 the time came first: <code>&lt;YYYYMMDD-HHMMSS&gt;_&lt;model profile&gt;_&lt;suite&gt;</code>. On 2026-12-21 the jobs
+in <code>outputs/jobs/</code> were renamed (folder, <code>job.json</code>, every stored reference, and the reports in
+<code>outputs/reports/</code> that name them):</p>
+<table>
+<thead>
+<tr>
+<th>Old id</th>
+<th>New id</th>
+</tr>
+</thead>
+<tbody>
+<tr><td><code>20261123-180739_qwen3.5-4b_core</code></td><td><code>qwen3.5-4b_core_20261123-180739</code></td></tr>
+<tr><td><code>20261124-203451_qwen3-4b-base_qwen3_base_report</code></td><td><code>qwen3-4b-base_qwen3_base_report_20261124-203451</code></td></tr>
+<tr><td><code>20261127-210438_qwen3.5-4b-thinking_qwen35_card_sized</code></td><td><code>qwen3.5-4b-thinking_qwen35_card_sized_20261127-210438</code></td></tr>
+</tbody>
+</table>
+<p>The same list, machine-readable: <code>outputs/jobs_renamed_2026-12-21.json</code>.</p>
+<ul>
+<li><strong>Both forms keep working</strong> everywhere (<code>--resume</code>, every report, the history report's column labels): nothing
+  in evalkit depends on the order of the parts.</li>
+<li>Ids of jobs that no longer exist (deleted earlier) still appear in older reports and in examples on some pages of this
+  documentation, in the old form.</li>
+<li><strong>Copies on other machines</strong> (for example <code>outputs/</code> copied to a second computer before 2026-12-21) still
+  have the old names. They work as they are; to rename them there too, run <code>python main.py jobs --rename</code>
+  on that machine (<a href="#renaming-old-jobs">Renaming old jobs</a>). Scripts or tools outside evalkit that open jobs by name
+  need the new names.</li>
+</ul>
+<h3 id="renaming-old-jobs">Renaming old jobs<a class="headerlink" href="#renaming-old-jobs" title="Permanent link">&para;</a></h3>
+<p>Any copy of <code>outputs/</code> (another computer, the offline environment, a backup) can be brought to the new names
+with evalkit itself, offline. First see what would change, then rename:</p>
+<div class="highlight"><pre><span></span><code>python main.py jobs --rename                  # dry run: lists old -&gt; new and the references found
+python main.py jobs --rename --apply          # rename every job that still has an old id
+python main.py jobs --rename 20261123-180739_qwen3.5-4b_core --apply   # only the jobs named
+</code></pre></div>
+<p>Example (dry run):</p>
+<div class="highlight"><pre><span></span><code>20261123-180739_qwen3.5-4b_core  -&gt;  qwen3.5-4b_core_20261123-180739
+381 reference(s) in 139 text file(s) (jobs and D:\cosmos\eval_project\outputs\reports); 1 report file(s) renamed
+dry run: nothing changed. Run again with --apply to rename.
+</code></pre></div>
+<p>What <code>--apply</code> does, per job:</p>
+<ol>
+<li>replaces the old id in every text file of the job (<code>job.json</code>, <code>result.json</code>, summaries,
+  <code>samples.jsonl</code>, the request log) and of <code>outputs/reports/</code>, byte for byte otherwise (line endings stay);</li>
+<li>renames report files whose names contain the old id (e.g. <code>run_&lt;old id&gt;.md</code>);</li>
+<li>renames the job folder, <strong>last</strong>: if something stops the command half-way, run it again; it finds the same
+  jobs and finishes them.</li>
+</ol>
+<p>The old -&gt; new list is added to <code>outputs/jobs_renamed_&lt;date&gt;.json</code>. Binary files (the request cache
+<code>work/request_cache_rank0.db</code>) contain no job ids and are not touched; reports that mention jobs which no longer
+exist are left as they are. Skipped, with the reason printed:</p>
+<ul>
+<li>jobs with status <code>running</code>: an evaluation may still be writing to them. Finish or stop it first; a job that was
+  killed and will not be resumed can be renamed with <code>--include-running</code>;</li>
+<li>a job whose new name already exists, or whose <code>job.json</code> names another id;</li>
+<li>jobs that already have the new form (running the command twice is harmless).</li>
+</ul>
+<p>On Windows a folder cannot be renamed while a program has one of its files open (an editor, a dashboard reading
+<code>outputs/jobs/</code>): the command reports it; close the program and run it again. Code: <code>src/evalkit/storage/rename.py</code>;
+test: <code>tests/test_rename_jobs.py</code>.</p>
 <h2 id="benchmarks-with-subtasks">Benchmarks with subtasks<a class="headerlink" href="#benchmarks-with-subtasks" title="Permanent link">&para;</a></h2>
 <p>A suite entry such as <code>mmlu</code> (57 subjects), <code>bbh_cot_fewshot</code> (27) or
 <code>minerva_math</code> (7) is one folder; its subtasks are folders inside it. Whenever a
@@ -2491,7 +2587,7 @@ the reports is computed from these, without re-running the model.</p>
 <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">evalkit.storage</span><span class="w"> </span><span class="kn">import</span> <span class="n">get_storage</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">evalkit.reports</span><span class="w"> </span><span class="kn">import</span> <span class="n">JobData</span>
 
-<span class="n">job</span> <span class="o">=</span> <span class="n">JobData</span><span class="p">(</span><span class="n">get_storage</span><span class="p">(),</span> <span class="s2">"20261120-163223_mock_smoke"</span><span class="p">)</span>
+<span class="n">job</span> <span class="o">=</span> <span class="n">JobData</span><span class="p">(</span><span class="n">get_storage</span><span class="p">(),</span> <span class="s2">"mock_smoke_20261120-163223"</span><span class="p">)</span>
 <span class="k">for</span> <span class="n">task</span> <span class="ow">in</span> <span class="n">job</span><span class="o">.</span><span class="n">tasks</span><span class="p">:</span>
     <span class="n">row</span> <span class="o">=</span> <span class="n">job</span><span class="o">.</span><span class="n">primary_row</span><span class="p">(</span><span class="n">task</span><span class="p">)</span>
     <span class="nb">print</span><span class="p">(</span><span class="n">task</span><span class="p">,</span> <span class="n">row</span><span class="p">[</span><span class="s2">"metric"</span><span class="p">],</span> <span class="n">row</span><span class="p">[</span><span class="s2">"value"</span><span class="p">],</span> <span class="n">row</span><span class="p">[</span><span class="s2">"ci95_low"</span><span class="p">],</span> <span class="n">row</span><span class="p">[</span><span class="s2">"ci95_high"</span><span class="p">])</span>

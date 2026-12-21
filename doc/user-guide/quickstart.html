@@ -2345,7 +2345,8 @@ deterministic but meaningless answers. It exercises the whole pipeline.</p>
 <li><code>--limit 20 --sample random --seed 1</code>: 20 random documents per task</li>
 <li><code>--start-mock</code>: start the fake server for this run</li>
 </ul>
-<p>The last line prints the job id, e.g. <code>job finished: 20261120-163223_mock_smoke</code>.</p>
+<p>The last line prints the job id, e.g. <code>job finished: mock_smoke_20261120-163223</code>
+(<code>&lt;model&gt;_&lt;suite&gt;_&lt;start time&gt;</code>).</p>
 <h2 id="2-list-jobs">2. List jobs<a class="headerlink" href="#2-list-jobs" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code>python<span class="w"> </span>main.py<span class="w"> </span><span class="nb">jobs</span>
 </code></pre></div>

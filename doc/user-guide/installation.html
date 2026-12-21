@@ -558,6 +558,17 @@
     </li>
       
         <li class="md-nav__item">
+  <a href="#moving-to-a-new-machine" class="md-nav__link">
+    <span class="md-ellipsis">
+
+        Moving to a new machine
+
+    </span>
+  </a>
+
+</li>
+
+        <li class="md-nav__item">
   <a href="#where-things-are-written" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2484,6 +2495,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#moving-to-a-new-machine" class="md-nav__link">
+    <span class="md-ellipsis">
+
+        Moving to a new machine
+
+    </span>
+  </a>
+
+</li>
+
+        <li class="md-nav__item">
   <a href="#where-things-are-written" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2559,14 +2581,46 @@ python -m pip install --no-index --find-links wheels/common --find-links wheels/
 </code></pre></div>
 <p>Both lm-eval and evalkit are installed <strong>editable</strong> (<code>-e</code>), so changes you
 make to their source take effect immediately.</p>
+<p><strong>This step is optional since 2026-12-21.</strong> <code>python main.py</code> and the tests also run with only the dependencies
+installed: evalkit puts <code>src/</code> and the project's <code>lm-evaluation-harness/</code> folder first on Python's search path, so the
+local copies are always the ones used, installed or not. Install them editable if you want the <code>evalkit</code> and <code>lm-eval</code>
+commands, or want to <code>import evalkit</code> from your own scripts without adding <code>src/</code> to the path.</p>
 <h2 id="3-check-the-installation">3. Check the installation<a class="headerlink" href="#3-check-the-installation" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code>python<span class="w"> </span>main.py<span class="w"> </span>--help<span class="w">            </span><span class="c1"># all commands</span>
 python<span class="w"> </span>main.py<span class="w"> </span>bundle<span class="w"> </span>verify<span class="w">     </span><span class="c1"># every file matches the bundle manifest</span>
+python<span class="w"> </span>main.py<span class="w"> </span>check-env<span class="w">         </span><span class="c1"># packages vs. the tested versions (~20 s)</span>
 python<span class="w"> </span>main.py<span class="w"> </span>check-data<span class="w">        </span><span class="c1"># are the datasets complete? (~1 min)</span>
 python<span class="w"> </span>main.py<span class="w"> </span>sandbox<span class="w"> </span>check<span class="w">     </span><span class="c1"># code execution self-test (~15 s)</span>
 python<span class="w"> </span>-m<span class="w"> </span>pytest<span class="w"> </span>-q<span class="w"> </span>-m<span class="w"> </span><span class="s2">"not docker"</span><span class="w">   </span><span class="c1"># full test suite (~2 min)</span>
 </code></pre></div>
 <p><code>check-data</code> should report about 1,189 runnable tasks (lm-eval tasks with local data plus our own in <code>tasks/</code>) and no problems.</p>
+<h3 id="checking-the-environment">Checking the environment<a class="headerlink" href="#checking-the-environment" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code>python<span class="w"> </span>main.py<span class="w"> </span>check-env<span class="w">         </span><span class="c1"># this Python vs. the tested versions (~20 s)</span>
+</code></pre></div>
+<p>Run it first on a <strong>new machine or a new Python environment</strong>. Most problems there come from packages that
+were not installed from <code>wheels/</code> with <code>requirements/base.txt</code> (a pre-filled Anaconda environment, a Python that
+already had packages, <code>pip install</code> from the internet without the pins). They show up far from their cause: a
+<code>TypeError</code> about <code>extra_items</code>, NumPy warnings while datasets load, task-building errors. <code>check-env</code> reports
+(exit code 1 if anything is an error):</p>
+<ul>
+<li><strong>python</strong>: version (wheels are built for 3.12), and whether it is a venv, conda or the Microsoft Store Python
+  (the last two are not recommended: conda's numeric builds clash with the wheels; the Store Python redirects file writes,
+  which upsets the code sandbox).</li>
+<li><strong>packages</strong>: every package missing or with another version than <code>requirements/base.txt</code> (and
+  <code>requirements/hf-local.txt</code> as warnings when torch is installed); compiled extras that pandas loads when present
+  (<code>numexpr</code>, <code>bottleneck</code>, ...).</li>
+<li><strong>typing_extensions</strong>: PEP 728 support (see <a href="../development/LM_EVAL_CHANGES.html#4-lm_eval-imports-with-typing_extensions-older-than-413">local change 4</a>).</li>
+<li><strong>imports</strong>: numpy, pyarrow, pandas, datasets, scipy, scikit-learn, transformers and tokenizers are imported in a
+  fresh process; any warning is shown. "A module that was compiled using NumPy 1.x cannot be run in NumPy 2.x" names a
+  package built for another numpy.</li>
+<li><strong>lm_eval</strong>: the vendored copy is the one imported (not another installed <code>lm_eval</code>).</li>
+<li><strong>sandbox</strong>: the interpreter that runs model code, and whether it can import numpy (HumanEval+ / MBPP+).</li>
+<li><strong>folders</strong>: <code>data/</code> and <code>wheels/</code> are present. They are <strong>not in git</strong>; a clone from GitHub has
+  neither: copy them from the old machine.</li>
+</ul>
+<p>When packages differ, it prints the fix (the install command of step 2):
+<code>python -m pip install --no-index --find-links wheels/win_amd64 --find-links wheels/common -r requirements/base.txt</code>.
+Install into a <strong>fresh venv</strong> rather than repairing a conda environment.</p>
 <h2 id="4-read-the-documentation-offline">4. Read the documentation offline<a class="headerlink" href="#4-read-the-documentation-offline" title="Permanent link">&para;</a></h2>
 <p>Open <code>doc/index.html</code> in a browser. No web server is needed. The documentation is
 static HTML: to change a page, edit its <code>.html</code> file (the Markdown sources were removed on
@@ -2718,6 +2772,77 @@ python<span class="w"> </span>-m<span class="w"> </span>pytest<span class="w"> <
 <li><code>OPENBLAS_NUM_THREADS</code> and <code>MKL_NUM_THREADS</code> are set to 1, and the Docker error message gives the Linux
   commands.</li>
 </ul>
+<h2 id="moving-to-a-new-machine">Moving to a new machine<a class="headerlink" href="#moving-to-a-new-machine" title="Permanent link">&para;</a></h2>
+<p>The GitHub repository holds the code, configuration and documentation only. <strong>Not in git</strong> (too large, or
+machine-specific): <code>data/</code> (datasets, tokenizers, models), <code>wheels/</code> (the package bundle) and <code>outputs/</code> (jobs,
+reports, Docker image file). A fresh clone therefore cannot run anything until they are copied over, and a Python
+environment set up "by hand" usually ends up with other package versions than the tested ones. Steps:</p>
+<ol>
+<li><strong>Code.</strong> Clone the repository and switch to the work branch
+  (<a href="../development/conventions.html#on-a-new-machine">Version control: on a new machine</a>), or copy the offline bundle.</li>
+<li><strong>Folders not in git.</strong> Copy from the old machine: <code>data/</code> and <code>wheels/</code> (required), <code>outputs/jobs/</code>
+  and <code>outputs/reports/</code> (earlier results, for comparisons and <code>--resume</code>; copies made before 2026-12-21
+  have the old job names: <code>python main.py jobs --rename --apply</code> renames them, see
+  <a href="results.html#renaming-old-jobs">Renaming old jobs</a>), <code>outputs/docker/evalkit-images.tar</code>
+  (only for Docker).</li>
+<li><strong>Python.</strong> Python 3.12 from python.org (the wheels are built for 3.12). Not the Microsoft Store Python and not a
+  conda environment (see the table below).</li>
+<li><strong>A fresh venv, packages only from <code>wheels/</code>.</strong> Step <a href="#2-create-the-virtual-environment-and-install">2</a>
+  above: <code>pip install --no-index ... -r requirements/base.txt</code>. Never <code>pip install</code> packages one by one from the
+  internet: pip then picks other versions (or keeps old ones already installed).</li>
+<li><strong>Check.</strong>
+<div class="highlight"><pre><span></span><code>python main.py check-env        # packages, numpy, lm_eval, sandbox interpreter, data/ + wheels/
+python main.py sandbox check    # code execution self-test
+python main.py check-data       # datasets complete?
+python -m pytest -q -m "not docker"
+</code></pre></div>
+
+  <code>check-env</code> must end with <code>0 error(s)</code>; it prints the install command to repair differences
+  (<a href="#checking-the-environment">Checking the environment</a>).</li>
+</ol>
+<h3 id="problems-seen-after-a-move-2026-12-21">Problems seen after a move (2026-12-21)<a class="headerlink" href="#problems-seen-after-a-move-2026-12-21" title="Permanent link">&para;</a></h3>
+<p>Reported after the project was moved to another computer with a newly set-up Python. All but the RULER error were
+reproduced and fixed on 2026-12-21 (commit <code>d002ebd8</code>); details in
+<a href="troubleshooting.html">Troubleshooting</a>.</p>
+<table>
+<thead>
+<tr>
+<th>Symptom</th>
+<th>Cause</th>
+<th>What evalkit does now</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>extra_items</code> not recognised in <code>lm_eval/result_schema.py</code> (<code>_TaskMetrics</code>)</td>
+<td><code>typing_extensions</code> older than 4.13 (no PEP 728)</td>
+<td>lm_eval imports anyway (<a href="../development/LM_EVAL_CHANGES.html#4-lm_eval-imports-with-typing_extensions-older-than-413">local change 4</a>); lm-eval requires <code>&gt;= 4.13</code>; <code>check-env</code> warns. <a href="troubleshooting.html#extra_items">More</a></td>
+</tr>
+<tr>
+<td>NumPy warning while datasets load (the run continues)</td>
+<td>a compiled package built for another numpy (mixed installs, conda)</td>
+<td>not seen with the pinned versions; <code>check-env</code> imports the numeric stack and names the package. <a href="troubleshooting.html#numpy-warning">More</a></td>
+</tr>
+<tr>
+<td><code>cannot build task 'ruler_vt': IndexError: list index out of range</code></td>
+<td>not reproduced with the tested versions (likely a <code>datasets</code> version difference)</td>
+<td>the error names the file and line; <code>-v</code> prints the traceback. <a href="troubleshooting.html#ruler">More</a></td>
+</tr>
+<tr>
+<td>AIME: <code>task asks for up to 32768 new tokens, but ... max_length</code></td>
+<td>a 32K window cannot hold a 32,768-token answer budget plus the prompt</td>
+<td>generates with <code>max_length</code> minus the longest prompt, recorded and shown under Limitations. <a href="troubleshooting.html#answer-budget-larger-than-max_length">More</a></td>
+</tr>
+<tr>
+<td>sandbox self-test fails or times out; <code>PermissionError</code> creating or deleting program files</td>
+<td>antivirus holding new files / slowing process starts; venv packages not visible to programs; conda or Store Python</td>
+<td>deletes retried, venv packages passed to programs, start probe, every failing check shows time and stderr. <a href="code-execution.html#on-a-new-machine-venv-antivirus-timeouts">More</a></td>
+</tr>
+</tbody>
+</table>
+<p><strong>What to send when something still fails on the new machine:</strong> the output of <code>python main.py check-env</code>
+and <code>python main.py sandbox check</code>, and the failing command run with <code>-v</code>
+(<code>python main.py -v run ...</code>, prints the full traceback).</p>
 <h2 id="where-things-are-written">Where things are written<a class="headerlink" href="#where-things-are-written" title="Permanent link">&para;</a></h2>
 <p>evalkit reads datasets <strong>directly from <code>data/</code></strong> and keeps no cache: each
 dataset is converted in memory when a task is built (the <code>datasets</code> library's

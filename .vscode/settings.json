@@ -17,5 +17,15 @@
     // Test Explorer: run the project's pytest suite.
     "python.testing.pytestEnabled": true,
     "python.testing.unittestEnabled": false,
-    "python.testing.pytestArgs": ["tests", "-m", "not docker"]
+    "python.testing.pytestArgs": ["tests", "-m", "not docker"],
+
+    // Source Control: show only eval_project. lm-evaluation-harness/ keeps the .git of its
+    // upstream clone (EleutherAI v0.4.13) as the baseline of our local changes
+    // (`git -C lm-evaluation-harness diff`); its files are versioned in eval_project.
+    // See doc/development/conventions.html#the-nested-lm-evaluation-harness-repository.
+    "git.ignoredRepositories": [
+        "lm-evaluation-harness",
+        "D:\\cosmos\\eval_project\\lm-evaluation-harness"
+    ],
+    "git.repositoryScanIgnoredFolders": ["node_modules", "lm-evaluation-harness"]
 }

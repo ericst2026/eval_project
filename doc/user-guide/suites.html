@@ -2310,7 +2310,7 @@
 <li><code>num_fewshot: null</code> keeps the task's own default from its YAML.</li>
 <li><code>gen_kwargs</code> on an entry (optional) sets that benchmark's decoding protocol,
   e.g. <code>{name: humaneval_64_instruct, gen_kwargs: {temperature: 0.2, top_p: 0.95}}</code>;
-  it applies to every model (<a href="generation-parameters.html#per-task-settings-protocol-first-then-the-model">details</a>).</li>
+  it applies to every model (<a href="generation-parameters.html#per-task-settings-protocol-first-then-the-model">details</a>). It wins over the profile's <code>gen_kwargs</code> and loses to the profile's <code>task_gen_kwargs</code> (<a href="generation-parameters.html#where-the-parameters-come-from">the full order</a>). Three rules: an entry's <code>gen_kwargs</code> <strong>replace</strong> <code>defaults.gen_kwargs</code> as a whole (not merged); a leaf task reached by two entries runs once with the <strong>first</strong> entry's settings; on <code>mt_bench</code> and <code>simpleqa</code> they are ignored (fixed protocol; the job logs a warning).</li>
 <li><code>exclude: ["*gpqa*"]</code> (optional) leaves out leaf tasks whose name matches
   (globs), e.g. tasks whose data is not available offline. <code>leaderboard_v2</code>,
   <code>hard_knowledge</code> and <code>all</code> exclude GPQA this way (gated data, not downloaded);

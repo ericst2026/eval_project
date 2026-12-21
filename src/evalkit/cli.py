@@ -3,8 +3,10 @@
 Commands:
     run --model M --suite S    run (or --resume) an evaluation job
     jobs                       list jobs
+    jobs --rename [--apply]    rename old <time>_<model>_<suite> jobs to <model>_<suite>_<time>
     mock-server                fake vLLM server for tests
     check-data [--load]        audit local data against every lm-eval task
+    check-env                  compare installed packages with requirements/base.txt
     catalog [--suite NAME]     build outputs/catalog/BENCHMARK_CATALOG.md
     params --model M [--suite S]  per-task decoding parameters -> outputs/catalog/GENERATION_PARAMETERS.md
     dev registry               regenerate configs/datasets.yaml (needs internet)
@@ -27,6 +29,20 @@ from evalkit import paths
 from evalkit.errors import EvalkitError
 
 log = logging.getLogger("evalkit")
+
+
+def _cmd_check_env(args: argparse.Namespace) -> int:
+    from evalkit import env_check
+
+    findings = env_check.run_checks()
+    marks = {"ok": "ok   ", "warn": "WARN ", "error": "ERROR"}
+    for f in findings:
+        print(f"{marks[f.level]} {f.topic:18s} {f.message}")
+    errors = [f for f in findings if f.level == "error"]
+    if any(f.topic in ("packages", "typing_extensions", "imports") and f.level != "ok" for f in findings):
+        print("\nInstall the tested versions (from the project folder):\n  " + env_check.fix_command())
+    print(f"\n{len(errors)} error(s), {sum(f.level == 'warn' for f in findings)} warning(s)")
+    return 1 if errors else 0
 
 
 def _cmd_check_data(args: argparse.Namespace) -> int:
@@ -159,6 +175,8 @@ def _cmd_jobs(args: argparse.Namespace) -> int:
     from evalkit.storage import get_storage
 
     storage = get_storage(args.storage)
+    if args.rename is not None:
+        return _rename_jobs(args, storage)
     if args.regroup:
         if not hasattr(storage, "regroup"):
             raise SystemExit(f"storage '{args.storage}' has no folder layout to regroup")
@@ -175,6 +193,36 @@ def _cmd_jobs(args: argparse.Namespace) -> int:
         part = describe_subset(job["subset"])
         print(f"{job['job_id']:50s} {job['status']:9s} tasks {done}/{len(states)}  subset: {part}")
     return 0
+
+
+def _rename_jobs(args: argparse.Namespace, storage) -> int:
+    """``jobs --rename [JOB ...] [--apply]``: old <time>_<model>_<suite> ids -> <model>_<suite>_<time>."""
+    from evalkit.storage import rename
+
+    root = getattr(storage, "root", None)
+    if root is None:
+        raise SystemExit(f"storage '{args.storage}' has no job folders to rename")
+    reports_dir = paths.OUTPUT_DIR / "reports"
+    plan = rename.plan_rename(root, reports_dir, args.rename or None, args.include_running)
+    for old, new in plan.mapping.items():
+        print(f"{old}  ->  {new}")
+    for job_id, reason in plan.skipped:
+        print(f"skipped {job_id}: {reason}")
+    if not plan.mapping:
+        print("nothing to rename" if plan.skipped else
+              "no job to rename (every job already has the <model>_<suite>_<time> form)")
+        return 1 if plan.skipped and args.rename else 0
+    print(f"{plan.occurrences} reference(s) in {len(plan.files)} text file(s) (jobs and {reports_dir}); "
+          f"{len(plan.report_renames)} report file(s) renamed")
+    if not args.apply:
+        print("dry run: nothing changed. Run again with --apply to rename.")
+        return 0
+    mapping_file = rename.mapping_path(paths.OUTPUT_DIR)
+    renamed, problems = rename.apply_rename(plan, root, mapping_file)
+    for problem in problems:
+        print(f"problem: {problem}")
+    print(f"renamed {renamed} of {len(plan.mapping)} job(s); old -> new list: {mapping_file}")
+    return 1 if problems else 0
 
 
 def _cmd_report(args: argparse.Namespace) -> int:
@@ -221,7 +269,9 @@ def _cmd_sandbox(args: argparse.Namespace) -> int:
             print(f"image {settings.docker.image:17s}: {docker_sandbox.image_exists(settings.docker.image)}")
         # The self-test runs only our own trusted test programs, so it is
         # allowed even while execution of MODEL code is disabled.
-        with tempfile.TemporaryDirectory(prefix="evalkit-sandbox-") as scratch:
+        print(f"interpreter            : {scoring.interpreter_note(settings)}")
+        # ignore_cleanup_errors: a virus scanner may still hold a just-written file (WinError 32)
+        with tempfile.TemporaryDirectory(prefix="evalkit-sandbox-", ignore_cleanup_errors=True) as scratch:
             scoring.run_self_test(settings, Path(scratch))
         print("self-test              : passed (pass/fail, network, writes, processes, exit, timeout)")
     else:
@@ -282,6 +332,9 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--out", type=Path, default=paths.OUTPUT_DIR / "data_check.json")
     p.set_defaults(func=_cmd_check_data)
 
+    p = sub.add_parser("check-env", help="compare this Python environment with requirements/base.txt")
+    p.set_defaults(func=_cmd_check_env)
+
     p = sub.add_parser("run", help="run (or resume) an evaluation job")
     p.add_argument("--model", required=True, help="model profile name (configs/models/<name>.yaml)")
     p.add_argument("--suite", required=True, help="suite name (configs/suites/<name>.yaml)")
@@ -311,6 +364,12 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--regroup", nargs="+", metavar="JOB",
                    help="move the subtasks of jobs stored in the old flat layout into their benchmark folders "
                         "and write each benchmark's summary ('all' = every job)")
+    p.add_argument("--rename", nargs="*", metavar="JOB",
+                   help="rename jobs with old ids (<time>_<model>_<suite>) to <model>_<suite>_<time>, with every "
+                        "reference in the jobs and outputs/reports/; no JOB = all such jobs. Dry run unless --apply")
+    p.add_argument("--apply", action="store_true", help="with --rename: really rename (default: only show what would change)")
+    p.add_argument("--include-running", action="store_true",
+                   help="with --rename: also jobs whose status is 'running' (only if no evaluation is using them)")
     p.set_defaults(func=_cmd_jobs)
 
     report = sub.add_parser("report", help="analysis reports (Markdown + HTML in outputs/reports/)")
@@ -425,7 +484,11 @@ def main(argv: list[str] | None = None) -> int:
     try:
         return args.func(args)
     except EvalkitError as exc:
-        # Expected problems: show the actionable message, not a traceback.
+        # Expected problems: show the actionable message; the traceback only with -v.
+        if args.verbose:
+            import traceback
+
+            traceback.print_exc()
         print(f"error: {exc}", file=sys.stderr)
         return 1
 

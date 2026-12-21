@@ -1,6 +1,6 @@
 """Runs ONE untrusted program inside its own Python process (local executor).
 
-Started as ``python -I child_harness.py program.py`` in a fresh, empty working
+Started as ``python -I child_harness.py program.py [site_dir...]`` in a fresh, empty working
 folder. Standard library only (evalkit is not importable here on purpose).
 
 Before the program runs, it installs a guard modelled on the
@@ -142,6 +142,25 @@ def _preload_trusted_libraries(program):
             pass  # the program's own import then fails with a clear error
 
 
+def _use_site_dirs(site_dirs):
+    """Venv on Windows: see the venv's packages, not the base installation's.
+
+    The parent starts this harness with the BASE interpreter (a venv's python.exe is a
+    launcher that would start a second process) and passes the venv's site-packages
+    folders. They replace the base site-packages, as in the venv itself. Trusted paths
+    from evalkit, applied before the guard.
+    """
+    if not site_dirs:
+        return
+    import site
+
+    base = {os.path.normcase(os.path.realpath(p)) for p in site.getsitepackages()
+            if os.path.basename(p).lower() == "site-packages"}
+    sys.path[:] = [p for p in sys.path if os.path.normcase(os.path.realpath(p or ".")) not in base]
+    for path in site_dirs:
+        site.addsitedir(path)  # also reads the venv's .pth files
+
+
 def _die_with_parent():
     """Linux: get SIGKILL when the parent (evalkit) dies, so no program outlives a killed
     or interrupted evaluation (Windows: the Job Object's kill-on-close does this).
@@ -167,8 +186,10 @@ def main():
         _real_exit(2)
     sys.stdin = io.StringIO("")  # the program gets an empty stdin
     program = os.path.realpath(sys.argv[1])
+    site_dirs = sys.argv[2:]  # the venv's site-packages (see _use_site_dirs)
     sys.stderr = _CappedStream(sys.stderr, STDERR_LIMIT)
     sys.argv = [program]
+    _use_site_dirs(site_dirs)
     _preload_trusted_libraries(program)
     _install_guard()
     try:

@@ -2480,7 +2480,8 @@ so use the <code>all_generation</code> suite; check the server once with <code>c
 <li>The suite is expanded into leaf tasks; each is built once from local data.</li>
 <li>The <a href="backends.html#capability-matrix">capability matrix</a> is checked: a chat
    profile cannot start a suite with log-likelihood tasks, for example.</li>
-<li>A job is created (<code>outputs/jobs/&lt;job_id&gt;/job.json</code>) and the model server
+<li>A job is created (<code>outputs/jobs/&lt;job_id&gt;/job.json</code>, id
+   <code>&lt;model&gt;_&lt;suite&gt;_&lt;start time&gt;</code>, see <a href="results.html#job-names">Job names</a>) and the model server
    is checked (<code>GET /models</code> on every replica).</li>
 <li>Each leaf task runs on its subset through <code>lm_eval.simple_evaluate</code> with
    fixed seeds. After each task, the per-sample records and then the metric

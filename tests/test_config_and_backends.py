@@ -190,8 +190,13 @@ def test_output_limit_must_fit_context_window():
 
     lm = build_lm(profile, Path(tempfile.mkdtemp()))
     request = Instance("generate_until", {}, ("prompt", {"until": ["\n"], "max_gen_toks": 200}), 0)
-    with pytest.raises(ValueError, match="Raise max_length"):
+    # Since 2026-12-21: refused BEFORE anything is sent, with the budget that fits (the runner
+    # then retries with it, see test_runner_e2e); max_length 100 -> lm-eval keeps 99 tokens.
+    from evalkit.backends.lm_models import AnswerBudgetTooLarge
+
+    with pytest.raises(AnswerBudgetTooLarge) as info:
         lm.generate_until([request])
+    assert info.value.requested == 200 and info.value.fitting == 99 - info.value.longest_prompt > 0
 
 
 def test_sampling_task_with_forced_greedy_profile_is_refused():
@@ -255,6 +260,35 @@ def test_per_task_settings_precedence():
         **profile, "do_sample": False}
 
 
+
+def test_task_gen_kwargs_beat_the_suite_and_later_rules_win():
+    from evalkit.generation import task_overrides
+
+    profile = {"temperature": 0.0, "top_p": 1.0}
+    rules = {"aime*": {"top_p": 0.9, "max_gen_toks": 32768}, "aime24": {"top_p": 0.8}}
+    result = task_overrides("aime24", "aime", False, (), {"temperature": 0.6, "top_p": 0.95}, profile, rules)
+    # profile < suite entry < task_gen_kwargs; two matching rules apply in file order
+    assert result == {"temperature": 0.6, "top_p": 0.8, "max_gen_toks": 32768, "do_sample": True}
+    # a rule can match the suite entry (group) instead of the leaf task
+    assert task_overrides("aime24", "aime", False, (), None, profile, {"aim?": {"top_p": 0.5}})["top_p"] == 0.5
+
+
+def test_suite_entry_gen_kwargs_replace_the_suite_defaults(tmp_path):
+    suite = tmp_path / "s.yaml"
+    suite.write_text("name: s\ndefaults: {gen_kwargs: {temperature: 0.0, top_p: 1.0}}\n"
+                     "tasks:\n  - gsm8k\n  - {name: aime24, gen_kwargs: {max_gen_toks: 512}}\n", encoding="utf-8")
+    entries = {e.name: e for e in load_suite(str(suite)).entries}
+    assert entries["gsm8k"].gen_kwargs == {"temperature": 0.0, "top_p": 1.0}
+    assert entries["aime24"].gen_kwargs == {"max_gen_toks": 512}  # replaced as a whole, not merged
+
+
+def test_settings_for_evalkit_evaluations_are_reported_as_ignored():
+    from evalkit.generation import ignored_settings
+
+    note = ignored_settings("mt_bench", "mt_bench", {"temperature": 0.0}, {"mt_*": {"max_gen_toks": 10}})
+    assert "suite gen_kwargs" in note and "task_gen_kwargs 'mt_*'" in note and "ignored" in note
+    assert ignored_settings("mt_bench", "mt_bench", None, {"aime*": {}}) is None
+
 def test_several_answers_per_problem_require_sampling():
     from evalkit.generation import check_repeats_sample, is_greedy
 
@@ -283,3 +317,14 @@ def test_check_sampling_against_the_mock_server():
     finally:
         server.stop()
     assert [r.ok for r in results] == [True, True, True, True], [(r.name, r.distinct) for r in results]
+
+
+def test_job_warns_when_gen_kwargs_name_an_evalkit_evaluation(caplog):
+    from evalkit.runner.executor import _check_decoding
+    from evalkit.runner.plan import PlannedTask
+
+    profile = load_model_profile("mock")
+    task = PlannedTask("simpleqa", "simpleqa", None, "GEN", 10, "d", entry_gen_kwargs={"temperature": 0.0})
+    with caplog.at_level("WARNING"):
+        _check_decoding([task], profile)
+    assert any("simpleqa: suite gen_kwargs" in r.getMessage() and "ignored" in r.getMessage() for r in caplog.records)

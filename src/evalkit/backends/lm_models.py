@@ -102,12 +102,65 @@ def cut_at_stops(text: str, stops: list[str]) -> str:
     return text[:min(positions)] if positions else text
 
 
+CHAT_TEMPLATE_OVERHEAD = 64  # tokens a chat template adds around the messages (upper bound, chat endpoint)
+
+
+class AnswerBudgetTooLarge(ValueError):
+    """A task's answer budget (max_gen_toks) does not fit next to its prompts in max_length.
+
+    Raised before any request is sent. The runner then runs the task again with the
+    budget that fits (``fitting``), see evalkit.runner.executor; nothing is truncated
+    silently and the change is recorded with the task's results.
+    """
+
+    def __init__(self, task: str, requested: int, longest_prompt: int, max_length: int, key: str) -> None:
+        self.task, self.requested, self.longest_prompt, self.max_length, self.key = (
+            task, requested, longest_prompt, max_length, key)
+        self.fitting = max_length - longest_prompt
+        super().__init__(f"{task}: the task asks for up to {requested} new tokens, but its longest prompt has "
+                         f"{longest_prompt} tokens and max_length leaves {max_length} for prompt + answer")
+
+
 class _ReplicaMixin:
     """Shared replica + request-log behaviour for both endpoint types."""
 
     _chat_template_args: dict[str, Any] = {}  # noqa: RUF012 - replaced per instance
     _thinking: bool = False
     _think_end_token: str = "</think>"
+
+    def _prompt_tokens(self, context: Any) -> int:
+        """Number of tokens of one prompt (an upper bound where no tokenizer is available)."""
+        text = prompt_text(context)
+        return len(text.encode("utf-8")) + CHAT_TEMPLATE_OVERHEAD  # byte-level BPE: <= 1 token per byte
+
+    def _check_answer_budget(self, requests: list) -> None:
+        """Before anything is sent: does every answer budget fit next to its prompt?
+
+        lm-eval keeps only the last ``max_length - max_gen_toks`` prompt tokens. When the
+        budget is the larger part (AIME asks for 32,768 new tokens; a 32K server cannot
+        hold that plus any prompt), shortening the PROMPT would garble it, and a limit
+        >= max_length even makes lm-eval keep the wrong end of it. Such a task gets
+        :class:`AnswerBudgetTooLarge`, and the runner retries it with the budget that fits.
+        A long prompt with a small budget keeps lm-eval's behaviour (prompt left-truncated,
+        logged by lm-eval).
+        """
+        worst: tuple[int, int, str, str] | None = None  # (longest prompt, limit, key, task)
+        for request in requests:
+            gen_kwargs = request.args[1] if len(request.args) > 1 else {}
+            key = "max_tokens" if gen_kwargs.get("max_tokens") else "max_gen_toks"
+            limit = int(gen_kwargs.get(key) or self._max_gen_toks)
+            if limit + len(prompt_text(request.args[0]).encode("utf-8")) + CHAT_TEMPLATE_OVERHEAD <= self.max_length:
+                continue  # fits for sure (cheap upper bound), no tokenizing needed
+            tokens = self._prompt_tokens(request.args[0])
+            if limit + tokens > self.max_length and limit >= tokens and (worst is None or tokens > worst[0]):
+                worst = (tokens, limit, key, getattr(request, "task_name", None) or "this task")
+        if worst is None:
+            return
+        tokens, limit, key, task = worst
+        if tokens >= self.max_length:
+            raise ValueError(f"{task}: a prompt has {tokens} tokens, more than the profile's max_length "
+                             f"({self.max_length}) holds; raise max_length (up to the server's max_model_len)")
+        raise AnswerBudgetTooLarge(task, limit, tokens, self.max_length, key)
 
     def _require_open_thinking(self, messages: Any) -> None:
         """Thinking mode: every prompt evalkit renders must end inside an open thinking block.
@@ -150,6 +203,11 @@ class _ReplicaMixin:
 
     async def amodel_call(self, session, sem, messages, *, generate=True, cache_keys=None,
                           ctxlens=None, gen_kwargs=None, **kwargs) -> list:
+        # Step 5 of evalkit.generation: gen_kwargs here are final (task YAML + evalkit's
+        # override + any answer-budget cap). lm-eval's _create_payload maps them to the
+        # request: max_tokens (max_tokens key > max_gen_toks > profile max_gen_toks),
+        # temperature (default 0), stop (until + end-of-text), the seed below, and every
+        # other key unchanged; do_sample is dropped. Unsent keys use the server's defaults.
         all_stops: list[str] = []
         if generate:
             until = copy.deepcopy((gen_kwargs or {}).get("until"))
@@ -235,11 +293,8 @@ class EvalkitCompletions(_ReplicaMixin, LocalCompletionsAPI):
         super().__init__(base_url=base_url, num_concurrent=concurrent, **kwargs)
 
     def generate_until(self, requests: list, disable_tqdm: bool = False) -> list[str]:
-        """lm-eval's generation, after checking every output limit fits the context window.
-
-        lm-eval keeps the last ``max_length - max_gen_toks`` prompt tokens. If a task's
-        limit is >= max_length that number is <= 0 and Python slicing silently keeps the
-        wrong part of the prompt (``x[-(-1):]`` drops the FIRST token), so stop instead.
+        """lm-eval's generation, after checking every answer budget fits the context window
+        (see ``_check_answer_budget``).
 
         Also refuses a task that is DESIGNED to sample (``do_sample: true``, e.g.
         humaneval_64 / self-consistency: several answers per problem) when the profile
@@ -253,14 +308,14 @@ class EvalkitCompletions(_ReplicaMixin, LocalCompletionsAPI):
                     "temperature 0, so all answers would be identical. Use a profile whose gen_kwargs do not "
                     "set temperature/top_p/top_k for this task (the task's own sampling settings then apply)."
                 )
-            limit = gen_kwargs.get("max_tokens") or gen_kwargs.get("max_gen_toks") or self._max_gen_toks
-            if limit >= self.max_length:
-                raise ValueError(
-                    f"task asks for up to {limit} new tokens, but the profile's max_length leaves only "
-                    f"{self.max_length} tokens for prompt + answer. Raise max_length in the model profile "
-                    f"above {limit} plus the prompt length (the server's max_model_len allows how much)."
-                )
+        self._check_answer_budget(requests)
         return super().generate_until(requests, disable_tqdm=disable_tqdm)
+
+    def _prompt_tokens(self, context: Any) -> int:
+        """Exact: the completions endpoint gets the rendered prompt as token ids from this tokenizer."""
+        if isinstance(context, str) and self.tokenizer_backend == "huggingface":
+            return len(self.tok_encode(context))
+        return super()._prompt_tokens(context)
 
     def apply_chat_template(self, chat_history: list[dict[str, str]], add_generation_prompt: bool = True) -> Any:
         """lm-eval's rendering plus the profile's chat_template_args (e.g. enable_thinking=False)."""
@@ -284,3 +339,9 @@ class EvalkitChat(_ReplicaMixin, LocalChatCompletion):
         self._chat_template_args = dict(chat_template_args or {})
         self._thinking, self._think_end_token = thinking, think_end_token
         super().__init__(base_url=base_url, num_concurrent=concurrent, **kwargs)
+
+    def generate_until(self, requests: list, disable_tqdm: bool = False) -> list[str]:
+        """lm-eval's generation, after checking every answer budget fits (upper-bound prompt sizes:
+        the server renders and tokenizes chat prompts)."""
+        self._check_answer_budget(requests)
+        return super().generate_until(requests, disable_tqdm=disable_tqdm)

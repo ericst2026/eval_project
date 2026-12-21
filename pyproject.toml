@@ -18,6 +18,8 @@ where = ["src"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+# evalkit and the vendored lm-eval run from source: no `pip install` of either is needed for the tests
+pythonpath = ["src", "lm-evaluation-harness"]
 markers = ["docker: needs a responding Docker engine (skipped otherwise); deselect with -m \"not docker\""]
 
 [tool.ruff]

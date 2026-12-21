@@ -2,7 +2,6 @@ import logging
 import os
 import re
 import subprocess
-from importlib.metadata import version
 from pathlib import Path
 from typing import Any
 
@@ -112,7 +111,8 @@ def add_env_info(storage: dict[str, Any]):
         pretty_env_info = "N/A (torch not installed)"
 
     try:
-        lm_eval_version = version("lm_eval")
+        # evalkit: the package's own __version__, which also works without `pip install`
+        from lm_eval import __version__ as lm_eval_version
     except Exception as err:
         lm_eval_version = str(err)
 

@@ -2430,6 +2430,25 @@ loop must be killed.</p>
 <p>Verified on this machine: all 164 HumanEval reference solutions pass, and 497/500
 MBPP reference solutions pass (the 3 failures are known MBPP data problems:
 two Python 2 solutions and one float-precision assert).</p>
+<h3 id="on-a-new-machine-venv-antivirus-timeouts">On a new machine: venv, antivirus, timeouts<a class="headerlink" href="#on-a-new-machine-venv-antivirus-timeouts" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Interpreter.</strong> On Windows programs run with the <em>base</em> interpreter of a venv (the venv's
+  <code>python.exe</code> is a launcher that starts a second process, which the Job Object forbids). Since 2026-12-21 evalkit passes
+  the venv's <code>site-packages</code> to the program (and nothing of the base installation, as in the venv itself; with
+  <code>--system-site-packages</code> both, venv first). Before, a program saw the base installation's packages: test code that
+  imports numpy failed when only the venv had numpy. <code>sandbox check</code> prints which interpreter and folders are used.</li>
+<li><strong>Deleting program folders.</strong> Right after a program ends, antivirus scanners (Microsoft Defender) often still
+  hold the new <code>program.py</code> open, and Windows refuses the delete (<code>PermissionError: [WinError 32]</code>). evalkit retries
+  for a few seconds, again when scoring ends, and <code>sandbox check</code> no longer fails on its own clean-up.</li>
+<li><strong>Timeouts.</strong> The self-test first runs one empty program alone. If even that fails, the error shows its
+  stderr (the interpreter cannot start under the limits); if it takes more than half of <code>timeout_s</code>, a warning says
+  so. Slow starts come from antivirus scanning every new process and file, or from a busy CPU. Fixes: add the project folder
+  and the Python folder to the scanner's exclusions; lower <code>workers</code> or raise <code>timeout_s</code> in
+  <code>configs/sandbox.yaml</code>. Every failed self-test check now shows its status, time and last stderr line.</li>
+<li><strong>Expected <code>PermissionError</code>s.</strong> <code>PermissionError: os.remove is disabled in the evalkit code sandbox</code>
+  (or <code>writing outside the sandbox folder is disabled</code>) in a program's stderr is the guard working: model code may not
+  delete, rename or write files outside its folder, or start processes. It is not a fault of the machine.</li>
+</ul>
 <h2 id="what-risk-remains-local-executor">What risk remains (local executor)<a class="headerlink" href="#what-risk-remains-local-executor" title="Permanent link">&para;</a></h2>
 <p>The Python guard runs <strong>inside</strong> the program's own process. It reliably
 stops <em>accidental</em> damage, which is what buggy model code does. It is

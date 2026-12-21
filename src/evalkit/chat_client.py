@@ -63,11 +63,14 @@ class ChatClient:
         """
         if self.profile.system_instruction and messages[0]["role"] != "system":
             messages = [{"role": "system", "content": self.profile.system_instruction}, *messages]
+        # Decoding of custom evaluations and judges: temperature and max_tokens come from the
+        # evaluation's protocol (its caller), NOT from the profile's gen_kwargs, task_gen_kwargs
+        # or the suite's gen_kwargs. Other sampling keys are not sent (server defaults).
         payload = {"model": self.profile.served_model_name, "messages": messages,
                    "temperature": temperature, "max_tokens": max_tokens}
         if self.profile.chat_template_args:
             payload["chat_template_kwargs"] = dict(self.profile.chat_template_args)
-        payload.update(self.profile.chat_extra_body)
+        payload.update(self.profile.chat_extra_body)  # last: it can override anything above
         last_error = ""
         for attempt in range(1, self.profile.retry.max_retries + 1):
             with self._lock:

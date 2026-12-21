@@ -4192,7 +4192,7 @@ question <code>simpleqa_correct</code> / <code>_incorrect</code> / <code>_not_at
 <h2 id="4-worked-examples-from-stored-jobs">4. Worked examples from stored jobs<a class="headerlink" href="#4-worked-examples-from-stored-jobs" title="Permanent link">&para;</a></h2>
 <p>The records below are copied from <code>outputs/jobs/</code> (long text shortened with <code>...</code>).</p>
 <h3 id="41-gsm8k-cot-strict-match-fails-flexible-extract-succeeds">4.1 GSM8K CoT: strict-match fails, flexible-extract succeeds<a class="headerlink" href="#41-gsm8k-cot-strict-match-fails-flexible-extract-succeeds" title="Permanent link">&para;</a></h3>
-<p><code>20261124-203451_qwen3-4b-base_qwen3_base_report/tasks/evalkit_gsm8k_cot/samples.jsonl</code>,
+<p><code>qwen3-4b-base_qwen3_base_report_20261124-203451/tasks/evalkit_gsm8k_cot/samples.jsonl</code>,
 <code>doc_id</code> 0:</p>
 <div class="highlight"><pre><span></span><code><span class="p">{</span>
 <span class="w"> </span><span class="nt">"gold"</span><span class="p">:</span><span class="w"> </span><span class="s2">"18"</span><span class="p">,</span>
@@ -4282,7 +4282,7 @@ answers end in <code>\boxed{1/576}</code>, <code>\boxed{\frac{1}{576}}</code>, <
 math_verify accepts it, so <code>avg_at_n</code> = 3/4 = 0.75. <code>thinking_finished</code> is <code>false</code> for the
 document because one of its answers did not finish.</p>
 <h3 id="45-humaneval-instruct-the-executed-program">4.5 HumanEval-instruct: the executed program<a class="headerlink" href="#45-humaneval-instruct-the-executed-program" title="Permanent link">&para;</a></h3>
-<p><code>20261123-180739_qwen3.5-4b_core/tasks/humaneval_instruct/samples.jsonl</code>, <code>doc_id</code> 4: the
+<p><code>qwen3.5-4b_core_20261123-180739/tasks/humaneval_instruct/samples.jsonl</code>, <code>doc_id</code> 4: the
 output is the function body ending with a fence; <code>build_predictions_instruct</code> cut it at the
 fence and put the original prompt (signature and docstring) in front; that is <code>extracted</code>. The
 sandbox ran <code>extracted + "\n" + gold</code>, where gold is HumanEval's test code
@@ -4454,7 +4454,7 @@ canonicalisation, and a row with stderr and CI exactly as evalkit builds them:</
 <span class="n">repro</span> <span class="o">=</span> <span class="n">importlib</span><span class="o">.</span><span class="n">util</span><span class="o">.</span><span class="n">module_from_spec</span><span class="p">(</span><span class="n">spec</span><span class="p">)</span>
 <span class="n">spec</span><span class="o">.</span><span class="n">loader</span><span class="o">.</span><span class="n">exec_module</span><span class="p">(</span><span class="n">repro</span><span class="p">)</span>                       <span class="c1"># canonical_number, as the task's filter uses it</span>
 
-<span class="n">path</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="s2">"outputs/jobs/20261124-203451_qwen3-4b-base_qwen3_base_report/tasks/evalkit_gsm8k_cot/samples.jsonl"</span><span class="p">)</span>
+<span class="n">path</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="s2">"outputs/jobs/qwen3-4b-base_qwen3_base_report_20261124-203451/tasks/evalkit_gsm8k_cot/samples.jsonl"</span><span class="p">)</span>
 <span class="n">strict</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">compile</span><span class="p">(</span><span class="sa">r</span><span class="s2">"The answer is \$?(\-?[0-9\.\,]+)"</span><span class="p">)</span>   <span class="c1"># new rule: optional "$"</span>
 <span class="n">values</span> <span class="o">=</span> <span class="p">[]</span>
 <span class="k">for</span> <span class="n">line</span> <span class="ow">in</span> <span class="n">path</span><span class="o">.</span><span class="n">read_text</span><span class="p">(</span><span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span><span class="p">)</span><span class="o">.</span><span class="n">splitlines</span><span class="p">():</span>

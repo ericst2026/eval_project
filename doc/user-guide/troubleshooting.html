@@ -2226,7 +2226,43 @@ Python traceback means a bug: please report it with the command you ran.</p>
 </tr>
 <tr>
 <td><code>cannot build task 'X'</code></td>
-<td>Its data is missing or incomplete. Run <code>python main.py check-data</code>.</td>
+<td>Its data is missing or incomplete. Run <code>python main.py check-data</code>; on a new machine also <code>python main.py check-env</code>.</td>
+</tr>
+<tr id="extra_items">
+<td><code>TypeError: _TypedDictMeta.__new__() got an unexpected keyword argument 'extra_items'</code> in <code>lm_eval/result_schema.py</code> (<code>_TaskMetrics</code>)</td>
+<td><code>typing_extensions</code> older than 4.13 in this environment. Fixed 2026-12-21: lm_eval imports anyway
+(<a href="../development/LM_EVAL_CHANGES.html#4-lm_eval-imports-with-typing_extensions-older-than-413">local change 4</a>).
+The old version means the packages were not installed from <code>requirements/base.txt</code>: run
+<a href="installation.html#checking-the-environment"><code>python main.py check-env</code></a>.</td>
+</tr>
+<tr id="numpy-warning">
+<td>Warning when datasets load, e.g. <code>A module that was compiled using NumPy 1.x cannot be run in NumPy 2.x</code> (the run continues)</td>
+<td>A compiled package (pyarrow, pandas, or an extra such as <code>numexpr</code> / <code>bottleneck</code> that pandas loads when
+present) was built for another numpy. Not seen with the pinned versions. <code>python main.py check-env</code> imports the
+numeric stack and names the package; reinstall the pins (fresh venv) or uninstall the extra package.</td>
+</tr>
+<tr id="ruler">
+<td><code>cannot build task 'ruler_vt': IndexError: list index out of range</code></td>
+<td>Not reproducible with the tested versions: <code>ruler_vt</code> builds with the Qwen2.5, Qwen3 and Qwen3.5 tokenizers at
+1K to 8K (2026-12-21). In some <code>datasets</code> versions <code>Dataset.from_list([])</code> raises exactly this error, so a
+version difference or no samples generated is likely. Run <code>python main.py check-env</code>; the message now names the
+file and line where it failed, and <code>python main.py -v run ...</code> prints the full traceback.</td>
+</tr>
+<tr id="answer-budget-larger-than-max_length">
+<td><code>task asks for up to 32768 new tokens, but the profile's max_length leaves only 32767 tokens</code> (AIME)</td>
+<td>Fixed 2026-12-21. A 32K window cannot hold AIME's 32,768-token answer budget plus a prompt, and raising
+<code>max_length</code> beyond the server's <code>max_model_len</code> is impossible. Before anything is sent, evalkit now measures
+the prompts and generates with the largest budget that fits (<code>max_length</code> minus the longest prompt, e.g. 32,767 - 183
+= 32,584), logs a warning, records it as <code>answer_budget_capped</code> in the task's results and lists it under
+<em>Limitations</em> in the run report. Only when the budget is the larger part: a long prompt with a small budget is still
+left-truncated by lm-eval. For the full budget, raise <code>max_length</code> where the server allows it (e.g. 65536).</td>
+</tr>
+<tr id="sandbox">
+<td><code>sandbox self-test FAILED</code>: timeouts, wrong results, or <code>PermissionError</code> when program files are created or deleted</td>
+<td>Usually the machine: antivirus scanning each new process and file (slow starts, files still in use when deleted), a
+busy CPU, a venv whose packages the programs did not see, or a conda / Microsoft Store Python. Fixed 2026-12-21: deletes
+are retried, venv packages are passed to the programs, and the message shows each failing check's time and stderr. See
+<a href="code-execution.html#on-a-new-machine-venv-antivirus-timeouts">Code execution: on a new machine</a>.</td>
 </tr>
 <tr>
 <td><code>400 Bad Request</code> from <code>/v1/completions</code> on HumanEval (<code>body.stop ... at most 4 items</code>)</td>

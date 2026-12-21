@@ -58,10 +58,16 @@ class ModelProfile:
     timeout_s: int = 300
     retry: RetryPolicy = field(default_factory=RetryPolicy)
     max_length: int = 4096
+    # Fallback answer budget: used only by generation tasks whose YAML has generation_kwargs
+    # but no max_gen_toks (a task without generation_kwargs gets lm-eval's 256 instead).
     max_gen_toks: int = 256
+    # The model's default decoding (step 3a of evalkit.generation): overrides the same keys
+    # of every GREEDY generation task; tasks that sample by design keep their sampling.
+    # Put sampling knobs and penalties here, not until / max_gen_toks (task-specific).
     gen_kwargs: dict[str, Any] = field(default_factory=dict)
     # Model-specific settings for some tasks: {glob on task or suite entry: gen_kwargs},
-    # e.g. {"aime*": {max_gen_toks: 32768}}. Applied after the suite's settings.
+    # e.g. {"aime*": {max_gen_toks: 32768}}. Applied LAST, after the suite's settings
+    # (step 3c), so they beat the benchmark protocol: keep them in a separate profile.
     task_gen_kwargs: dict[str, dict[str, Any]] = field(default_factory=dict)
     apply_chat_template: bool = False
     system_instruction: str | None = None
@@ -75,7 +81,9 @@ class ModelProfile:
     # (evalkit.thinking). think_end_token closes the reasoning part of an answer.
     thinking: bool | None = None
     think_end_token: str = "</think>"
-    # Extra JSON fields for chat requests (MT-Bench, SimpleQA, judges).
+    # Extra JSON fields for chat requests (MT-Bench, SimpleQA, judges), added LAST: a
+    # temperature or max_tokens here would override those evaluations' fixed protocol.
+    # Not used by lm-eval tasks (their decoding: gen_kwargs / task_gen_kwargs).
     chat_extra_body: dict[str, Any] = field(default_factory=dict)
     # Image tasks (vision-language models): at most this many images are sent per question
     # (lm-eval's max_images; extra images are dropped). 0 = the model takes no images: image

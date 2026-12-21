@@ -30,7 +30,7 @@ dependencies = [
     "dill",
     "word2number",
     "more_itertools",
-    "typing_extensions",
+    "typing_extensions>=4.13",  # evalkit: PEP 728 extra_items (lm_eval/result_schema.py)
     "tqdm>=4.59.0"
 ]
 

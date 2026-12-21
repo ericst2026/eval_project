@@ -12,6 +12,13 @@ and neutral generation defaults.
   exactly what the task, profile and suite say (the same as the vLLM profiles,
   which send neutral penalties explicitly). The dropped values are logged.
 
+Generation parameters reach ``generate_until`` already combined (task YAML, then
+profile / suite / task_gen_kwargs, see evalkit.generation). lm-eval's
+``normalize_gen_kwargs`` then prefers ``max_gen_toks`` over ``max_tokens`` (the API
+backends do the opposite) and uses ``do_sample`` to choose greedy or sampling:
+configs should therefore name the limit ``max_gen_toks`` and set a temperature
+(evalkit derives ``do_sample`` from it).
+
 Everything else is lm-eval's. Kept separate from lm_models.py so that importing
 the API models never imports torch.
 """

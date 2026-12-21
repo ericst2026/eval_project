@@ -66,3 +66,14 @@ def test_regroup_refuses_running_job(tmp_path):
     storage.save_job(_manifest("running"))
     with pytest.raises(StorageError, match="running"):
         storage.regroup("j1")
+
+
+def test_job_id_starts_with_model_and_suite():
+    import re
+
+    from evalkit.runner.job import job_time_label, new_job_id
+
+    job_id = new_job_id("qwen3.5-4b", "qwen3 base/report")
+    assert re.fullmatch(r"qwen3\.5-4b_qwen3-base-report_\d{8}-\d{6}", job_id)
+    assert job_time_label(job_id) == job_id[-15:]
+    assert job_time_label("20261123-180739_qwen3.5-4b_core") == "20261123-180739"  # old ids

@@ -65,3 +65,23 @@ def test_partial_job_stores_everything_and_resumes(tmp_storage):
             assert reports.build_error_report(job, task, out).is_file()
     finally:
         server.stop()
+
+
+@pytest.mark.skipif(not _port_free(8765), reason="port 8765 busy")
+def test_answer_budget_larger_than_the_window_is_shortened_and_recorded(tmp_storage):
+    """aime24 asks for 32,768 new tokens; the mock profile's max_length is 4,096."""
+    server = MockServer(port=8765).start()
+    try:
+        request = RunRequest(model="mock", suite="math", tasks=["aime24"], subset=SubsetSpec("first", 2),
+                             bootstrap_iters=0, storage="tmp")
+        job_id = run_job(request)
+        assert tmp_storage.load_job(job_id)["status"] == "finished"
+        context = tmp_storage.load_task_results(job_id)["aime24"]["context"]
+        capped = context["answer_budget_capped"]
+        assert capped["task_limit"] == 32768 and 0 < capped["used"] < 4096
+        assert context["generation"]["max_tokens"] == capped["used"]
+        # resume: the same budget is found again, nothing is re-run
+        request.resume = job_id
+        assert run_job(request) == job_id
+    finally:
+        server.stop()

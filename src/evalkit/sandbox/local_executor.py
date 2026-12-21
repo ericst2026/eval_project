@@ -21,6 +21,7 @@ Result per program: ``{"id", "status": passed|failed|timeout, "exit_code",
 
 from __future__ import annotations
 
+import logging
 import os
 import shutil
 import subprocess
@@ -34,6 +35,7 @@ from typing import Any
 
 from evalkit.sandbox.settings import SandboxSettings
 
+log = logging.getLogger(__name__)
 CHILD_HARNESS = Path(__file__).with_name("child_harness.py")
 IS_WINDOWS = os.name == "nt"
 # Windows: the BASE interpreter, not the venv one: the venv python.exe is a launcher
@@ -43,6 +45,40 @@ IS_WINDOWS = os.name == "nt"
 # packages, so test code that imports numpy (HumanEval+/MBPP+) would fail.
 PYTHON = (getattr(sys, "_base_executable", None) or sys.executable) if IS_WINDOWS else sys.executable
 STDERR_TAIL = 1000
+# Windows retries for deleting a program's folder: right after a program ends, antivirus
+# scanners (Microsoft Defender) often still hold the new program.py open ("WinError 32").
+DELETE_RETRIES = (0.05, 0.1, 0.25, 0.5, 1.0, 2.0)
+
+
+def venv_site_dirs() -> list[str]:
+    """The running venv's site-packages folders when the program runs on the BASE interpreter.
+
+    Windows starts programs with the base interpreter (see PYTHON). Without these folders
+    it sees the base installation's packages instead of the venv's: test code importing
+    numpy (HumanEval+ / MBPP+) fails when only the venv has numpy, or runs another version.
+    """
+    import site
+
+    if PYTHON == sys.executable or sys.prefix == sys.base_prefix:
+        return []
+    dirs = [p for p in site.getsitepackages([sys.prefix]) if Path(p).name.lower() == "site-packages"]
+    cfg = Path(sys.prefix) / "pyvenv.cfg"
+    text = cfg.read_text(encoding="utf-8", errors="replace").lower() if cfg.is_file() else ""
+    if "include-system-site-packages = true" in text:  # venv --system-site-packages: base packages after
+        dirs += [p for p in site.getsitepackages([sys.base_prefix]) if Path(p).name.lower() == "site-packages"]
+    return [p for p in dirs if Path(p).is_dir()]
+
+
+def remove_tree(path: Path) -> bool:
+    """Delete a folder, retrying briefly while Windows still reports it in use. True if gone."""
+    for pause in (*DELETE_RETRIES, None):
+        shutil.rmtree(path, ignore_errors=True)
+        if not path.exists():
+            return True
+        if pause is None:
+            return False
+        time.sleep(pause)
+    return False
 if not IS_WINDOWS:
     import resource  # imported here, never in a forked child (see _execute)
     import signal
@@ -65,14 +101,16 @@ def _run_one(item: dict[str, str], settings: SandboxSettings, scratch: Path) -> 
     try:
         status, code, stderr = _execute(program, workdir, settings)
     finally:
-        shutil.rmtree(workdir, ignore_errors=True)
+        if not remove_tree(workdir):
+            log.warning("could not delete %s yet (still in use, e.g. by a virus scanner); retried when "
+                        "scoring ends", workdir)
     return {"id": item["id"], "status": status, "exit_code": code, "stderr_tail": stderr[-STDERR_TAIL:],
             "seconds": round(time.monotonic() - started, 3)}
 
 
 def _execute(program: Path, workdir: Path, settings: SandboxSettings) -> tuple[str, int | None, str]:
     memory = settings.program_memory_mb * 1024 * 1024
-    command = [PYTHON, "-I", "-X", "utf8", str(CHILD_HARNESS), str(program)]
+    command = [PYTHON, "-I", "-X", "utf8", str(CHILD_HARNESS), str(program), *venv_site_dirs()]
     env = _minimal_env()
     if IS_WINDOWS:
         from evalkit.sandbox.win_job import JobObject
