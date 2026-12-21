@@ -2893,7 +2893,9 @@ The model comes first (since 2026-12-21) so a listing of <code>outputs/jobs/</co
 within one profile and suite, ids still sort by start time. Jobs created earlier had
 <code>&lt;time&gt;_&lt;profile&gt;_&lt;suite&gt;</code> ids (e.g. <code>20261126-142838_qwen3.5-4b-thinking_qwen35_card_sized</code>,
 used in the examples on these pages); the jobs still on disk were renamed on 2026-12-21 (folder, <code>job.json</code> and
-every stored reference; list in <code>outputs/jobs_renamed_2026-12-21.json</code>). Nothing parses the order of the parts. User-facing description:
+every stored reference; list in <code>outputs/jobs_renamed_2026-12-21.json</code>). Other copies are renamed with
+<code>python main.py jobs --rename [--apply]</code> (<code>storage/rename.py</code>: <code>plan_rename()</code> finds the jobs and
+references, <code>apply_rename()</code> replaces them byte-preserving and renames the folders last). Nothing parses the order of the parts. User-facing description:
 <a href="../../user-guide/results.html#job-names">Job names</a>.
 <code>job_time_label(job_id)</code> finds the time in either form (history report column labels).
 Two jobs of the same profile and suite started in the same second would collide (nothing

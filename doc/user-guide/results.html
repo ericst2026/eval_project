@@ -2413,9 +2413,42 @@ in <code>outputs/jobs/</code> were renamed (folder, <code>job.json</code>, every
 <li>Ids of jobs that no longer exist (deleted earlier) still appear in older reports and in examples on some pages of this
   documentation, in the old form.</li>
 <li><strong>Copies on other machines</strong> (for example <code>outputs/</code> copied to a second computer before 2026-12-21) still
-  have the old names. They work as they are; for the same names on both machines, copy <code>outputs/jobs/</code> and
-  <code>outputs/reports/</code> from here again. Scripts or tools outside evalkit that open jobs by name need the new names.</li>
+  have the old names. They work as they are; to rename them there too, run <code>python main.py jobs --rename</code>
+  on that machine (<a href="#renaming-old-jobs">Renaming old jobs</a>). Scripts or tools outside evalkit that open jobs by name
+  need the new names.</li>
 </ul>
+<h3 id="renaming-old-jobs">Renaming old jobs<a class="headerlink" href="#renaming-old-jobs" title="Permanent link">&para;</a></h3>
+<p>Any copy of <code>outputs/</code> (another computer, the offline environment, a backup) can be brought to the new names
+with evalkit itself, offline. First see what would change, then rename:</p>
+<div class="highlight"><pre><span></span><code>python main.py jobs --rename                  # dry run: lists old -&gt; new and the references found
+python main.py jobs --rename --apply          # rename every job that still has an old id
+python main.py jobs --rename 20261123-180739_qwen3.5-4b_core --apply   # only the jobs named
+</code></pre></div>
+<p>Example (dry run):</p>
+<div class="highlight"><pre><span></span><code>20261123-180739_qwen3.5-4b_core  -&gt;  qwen3.5-4b_core_20261123-180739
+381 reference(s) in 139 text file(s) (jobs and D:\cosmos\eval_project\outputs\reports); 1 report file(s) renamed
+dry run: nothing changed. Run again with --apply to rename.
+</code></pre></div>
+<p>What <code>--apply</code> does, per job:</p>
+<ol>
+<li>replaces the old id in every text file of the job (<code>job.json</code>, <code>result.json</code>, summaries,
+  <code>samples.jsonl</code>, the request log) and of <code>outputs/reports/</code>, byte for byte otherwise (line endings stay);</li>
+<li>renames report files whose names contain the old id (e.g. <code>run_&lt;old id&gt;.md</code>);</li>
+<li>renames the job folder, <strong>last</strong>: if something stops the command half-way, run it again; it finds the same
+  jobs and finishes them.</li>
+</ol>
+<p>The old -&gt; new list is added to <code>outputs/jobs_renamed_&lt;date&gt;.json</code>. Binary files (the request cache
+<code>work/request_cache_rank0.db</code>) contain no job ids and are not touched; reports that mention jobs which no longer
+exist are left as they are. Skipped, with the reason printed:</p>
+<ul>
+<li>jobs with status <code>running</code>: an evaluation may still be writing to them. Finish or stop it first; a job that was
+  killed and will not be resumed can be renamed with <code>--include-running</code>;</li>
+<li>a job whose new name already exists, or whose <code>job.json</code> names another id;</li>
+<li>jobs that already have the new form (running the command twice is harmless).</li>
+</ul>
+<p>On Windows a folder cannot be renamed while a program has one of its files open (an editor, a dashboard reading
+<code>outputs/jobs/</code>): the command reports it; close the program and run it again. Code: <code>src/evalkit/storage/rename.py</code>;
+test: <code>tests/test_rename_jobs.py</code>.</p>
 <h2 id="benchmarks-with-subtasks">Benchmarks with subtasks<a class="headerlink" href="#benchmarks-with-subtasks" title="Permanent link">&para;</a></h2>
 <p>A suite entry such as <code>mmlu</code> (57 subjects), <code>bbh_cot_fewshot</code> (27) or
 <code>minerva_math</code> (7) is one folder; its subtasks are folders inside it. Whenever a
