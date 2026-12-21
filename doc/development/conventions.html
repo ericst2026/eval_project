@@ -1855,6 +1855,16 @@
   
 </li>        
           <li class="md-nav__item">
+  <a href="#the-nested-lm-evaluation-harness-repository" class="md-nav__link">
+    <span class="md-ellipsis">
+
+        The nested lm-evaluation-harness repository
+
+    </span>
+  </a>
+
+</li>
+          <li class="md-nav__item">
   <a href="#commit-identity" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2520,6 +2530,16 @@
   
 </li>        
           <li class="md-nav__item">
+  <a href="#the-nested-lm-evaluation-harness-repository" class="md-nav__link">
+    <span class="md-ellipsis">
+
+        The nested lm-evaluation-harness repository
+
+    </span>
+  </a>
+
+</li>
+          <li class="md-nav__item">
   <a href="#commit-identity" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2685,6 +2705,25 @@ git push
 </table>
 <p>All of these are in <code>.gitignore</code>. 134 build leftovers that had been uploaded to <code>main</code> were untracked on <code>dev</code>
 (commit <code>bc94e7e9</code>; the files stay on disk).</p>
+<h3 id="the-nested-lm-evaluation-harness-repository">The nested lm-evaluation-harness repository<a class="headerlink" href="#the-nested-lm-evaluation-harness-repository" title="Permanent link">&para;</a></h3>
+<p><code>lm-evaluation-harness/</code> still contains the <code>.git</code> folder of its original clone from
+<a href="https://github.com/EleutherAI/lm-evaluation-harness">EleutherAI</a> (branch <code>evalkit/main</code> at the v0.4.13 commit
+<code>ddd67220</code>, see <code>src/lm_eval_pin.json</code>). It has no commits of its own. It is kept on purpose: it is the
+upstream baseline, so</p>
+<div class="highlight"><pre><span></span><code>git -C lm-evaluation-harness status        # which harness files evalkit changed
+git -C lm-evaluation-harness diff          # exactly what changed (the local changes in LM_EVAL_CHANGES.html)
+</code></pre></div>
+<ul>
+<li><strong>All harness files are versioned in <code>eval_project</code></strong> as ordinary files (not a git submodule): every local
+  change, including the ones the nested repository shows as modified, is committed and pushed with the project. Never
+  commit in the nested repository and never push it (its <code>origin</code> is EleutherAI's repository).</li>
+<li>Git never stores a <code>.git</code> folder, so the nested one is not on GitHub; it travels only with a copy of the folder.</li>
+<li><strong>VS Code</strong> lists every <code>.git</code> it finds as a repository, so Source Control showed two: <code>eval_project</code> and
+  <code>lm-evaluation-harness</code>. Since 2026-12-21 the workspace settings (<code>.vscode/settings.json</code>:
+  <code>git.ignoredRepositories</code>, <code>git.repositoryScanIgnoredFolders</code>) hide the nested one. After reloading the window
+  (<em>Developer: Reload Window</em>), Source Control shows only <code>eval_project</code>.</li>
+<li>Upgrading lm-eval (<a href="upgrading-lm-eval.html">Upgrading lm-eval</a>) starts from this diff.</li>
+</ul>
 <h3 id="commit-identity">Commit identity<a class="headerlink" href="#commit-identity" title="Permanent link">&para;</a></h3>
 <p>Set for this repository only (<code>git config</code>, not <code>--global</code>): name <code>ericst2026</code>, email
 <code>324286245+ericst2026@users.noreply.github.com</code>, GitHub's private noreply address for the account. The repository is public,
