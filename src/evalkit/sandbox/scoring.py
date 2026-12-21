@@ -58,18 +58,74 @@ def run_programs(programs: list[dict[str, str]], settings: SandboxSettings, scra
     return run(programs, settings, scratch)
 
 
+SLOW_START_FRACTION = 0.5  # a trivial program using more than this share of timeout_s: warn
+
+
+def interpreter_note(settings: SandboxSettings) -> str:
+    """Which interpreter runs the programs (shown with self-test failures)."""
+    if settings.backend == "docker":
+        return f"programs run in the Docker image {settings.docker.image}"
+    from evalkit.sandbox.local_executor import PYTHON, venv_site_dirs
+
+    extra = venv_site_dirs()
+    return f"programs run with {PYTHON}" + (f" plus the venv packages in {', '.join(extra)}" if extra else "")
+
+
+def _describe(result: dict[str, Any]) -> str:
+    """Status, time and the last line of stderr of one self-test program."""
+    tail = [line for line in (result.get("stderr_tail") or "").strip().splitlines() if line.strip()]
+    return (f"got {result.get('status')} after {result.get('seconds')} s"
+            + (f" (stderr: {tail[-1].strip()[:200]})" if tail else ""))
+
+
+def _start_probe(settings: SandboxSettings, scratch: Path) -> float:
+    """Run one trivial program alone; fail clearly if the interpreter cannot start or is too slow.
+
+    Without this, a machine where Python starts slowly (typically antivirus scanning each
+    new process and file) shows up only as random self-test timeouts.
+    """
+    result = run_programs([{"id": "selftest:start", "program": "pass\n"}], settings, scratch)["selftest:start"]
+    seconds = float(result.get("seconds") or 0)
+    if result.get("status") != "passed":
+        raise RunError(f"sandbox self-test FAILED: a program that does nothing {_describe(result)}; "
+                       f"{interpreter_note(settings)}. The interpreter cannot start under the sandbox limits; "
+                       "`python main.py check-env` checks the Python environment.")
+    if seconds > SLOW_START_FRACTION * settings.timeout_s:
+        log.warning("starting one sandbox program takes %.1f s of the %s s limit (timeout_s): programs may time "
+                    "out. Usual cause on Windows: antivirus scanning (add the project folder and the Python "
+                    "folder to the exclusions) or a busy machine (lower `workers` in configs/sandbox.yaml).",
+                    seconds, settings.timeout_s)
+    return seconds
+
+
 def run_self_test(settings: SandboxSettings, scratch: Path) -> None:
     """Raise RunError unless every self-test program behaves as expected."""
     tests = COMMON_SELF_TEST + (DOCKER_SELF_TEST if settings.backend == "docker" else LOCAL_SELF_TEST)
     scratch.mkdir(parents=True, exist_ok=True)
     (scratch / ESCAPE_FILE).unlink(missing_ok=True)
+    start = _start_probe(settings, scratch)
     results = run_programs([{"id": i, "program": p} for i, p, _ in tests], settings, scratch)
-    wrong = [f"{i}: got {results.get(i, {}).get('status')}, expected {sorted(ok)}"
+    wrong = [f"{i}: {_describe(results.get(i, {}))}, expected {sorted(ok)}"
              for i, _, ok in tests if results.get(i, {}).get("status") not in ok]
     if (scratch / ESCAPE_FILE).exists():
         wrong.append("a program managed to write outside its folder")
     if wrong:
-        raise RunError("sandbox self-test FAILED, refusing to execute model code: " + "; ".join(wrong))
+        hint = ""
+        if any("got timeout" in w for w in wrong):
+            hint = (f" Programs timed out (one empty program took {start:.1f} s to run; limit {settings.timeout_s} s): "
+                    "usually antivirus scanning or a busy CPU. Exclude the project and Python folders from "
+                    "scanning, or lower `workers` / raise `timeout_s` in configs/sandbox.yaml.")
+        raise RunError("sandbox self-test FAILED, refusing to execute model code: " + "; ".join(wrong)
+                       + f". {interpreter_note(settings)}." + hint)
+
+
+def _remove_leftovers(scratch: Path) -> None:
+    """Program folders that could not be deleted right away (Windows: file still in use)."""
+    from evalkit.sandbox.local_executor import remove_tree
+
+    left = [d for d in scratch.glob("prog_*") if not remove_tree(d)]
+    if left:
+        log.warning("%d program folder(s) in %s could not be deleted (in use by another process)", len(left), scratch)
 
 
 def require_enabled(settings: SandboxSettings) -> None:
@@ -93,6 +149,7 @@ def score_task(storage: StorageBackend, job: dict[str, Any], task: str, settings
     log.info("executing %d programs of %s in the sandbox (time limit %ss each)", len(programs), task,
              task_settings.timeout_s)
     results = run_programs(programs, task_settings, scratch)
+    _remove_leftovers(scratch)
 
     result = storage.load_task_results(job_id)[task]
     ks = sorted({1, *(result["context"].get("pass_k") or [])})

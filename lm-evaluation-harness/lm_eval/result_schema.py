@@ -6,6 +6,25 @@ from typing_extensions import NotRequired, TypedDict
 T = TypeVar("T", bound=int | float | bool | tuple)
 
 
+# evalkit: `extra_items` (PEP 728) needs typing_extensions >= 4.13. With an older one
+# (common in pre-filled environments such as Anaconda) the classes below raised
+# "TypeError: ... unexpected keyword argument 'extra_items'" and lm_eval could not be
+# imported at all. They are type hints only, so without PEP 728 support they stay
+# plain TypedDicts. See doc/development/LM_EVAL_CHANGES.html (local change 4).
+try:
+
+    class _ExtraItemsProbe(TypedDict, extra_items=int):  # type: ignore[call-arg]
+        pass
+
+    _EXTRA_ITEMS_SUPPORTED = True
+except TypeError:
+    _EXTRA_ITEMS_SUPPORTED = False
+
+
+def _extra_items(value: Any) -> dict[str, Any]:
+    return {"extra_items": value} if _EXTRA_ITEMS_SUPPORTED else {}
+
+
 """Full evaluation results returned by ``simple_evaluate()`` and ``evaluate()``.
 
 All keys are optional (``total=False``) because several are conditionally present:
@@ -107,7 +126,7 @@ EvalResults = TypedDict(
 )
 
 
-class _TaskMetrics(TypedDict, Generic[T], extra_items=T):
+class _TaskMetrics(TypedDict, Generic[T], **_extra_items(T)):
     """Per-task metric dict passed through evaluation and display.
 
     Fixed keys are ``name``, ``alias`` and ``sample_len``.  The remaining keys are
@@ -160,7 +179,7 @@ class _EvalConfig(TypedDict, total=False):
     fewshot_seed: int
 
 
-class SampleResult(TypedDict, extra_items=float):
+class SampleResult(TypedDict, **_extra_items(float)):
     """Per-document result written to ``samples_*.jsonl`` when ``log_samples=True``.
 
     There is one entry per filter (e.g. ``"none"``, ``"strict-match"``).

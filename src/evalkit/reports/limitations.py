@@ -20,6 +20,12 @@ def job_limitations(job: JobData) -> list[str]:
         notes.append(f"The job status is '{manifest['status']}': results may be incomplete.")
     notes += _task_status_notes(manifest)
     notes += _subset_notes(job)
+    capped = {t: c for t in job.tasks if (c := job.results[t]["context"].get("answer_budget_capped"))}
+    if capped:
+        listing = "; ".join(f"`{t}` {c['task_limit']:,} -> {c['used']:,}" for t, c in capped.items())
+        notes.append(f"Answer budget shortened to fit max_length ({listing} new tokens): the task asks for more "
+                     "than the context window leaves next to its prompts. Long answers may be cut off, so "
+                     "scores can be lower than with the full budget.")
     small = [t for t in job.tasks if (job.primary_row(t) or {}).get("n_evaluated", 0) < SMALL_SAMPLE]
     if small:
         notes.append(f"{len(small)} task(s) have fewer than {SMALL_SAMPLE} evaluated documents, so their "

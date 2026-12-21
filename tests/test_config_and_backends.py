@@ -190,8 +190,13 @@ def test_output_limit_must_fit_context_window():
 
     lm = build_lm(profile, Path(tempfile.mkdtemp()))
     request = Instance("generate_until", {}, ("prompt", {"until": ["\n"], "max_gen_toks": 200}), 0)
-    with pytest.raises(ValueError, match="Raise max_length"):
+    # Since 2026-12-21: refused BEFORE anything is sent, with the budget that fits (the runner
+    # then retries with it, see test_runner_e2e); max_length 100 -> lm-eval keeps 99 tokens.
+    from evalkit.backends.lm_models import AnswerBudgetTooLarge
+
+    with pytest.raises(AnswerBudgetTooLarge) as info:
         lm.generate_until([request])
+    assert info.value.requested == 200 and info.value.fitting == 99 - info.value.longest_prompt > 0
 
 
 def test_sampling_task_with_forced_greedy_profile_is_refused():

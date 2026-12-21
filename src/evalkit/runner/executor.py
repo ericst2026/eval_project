@@ -229,6 +229,17 @@ def _open_job(storage: StorageBackend, request: RunRequest, profile: ModelProfil
     return job
 
 
+def _answer_budget_error(exc: BaseException | None) -> Any:
+    """The AnswerBudgetTooLarge behind ``exc`` (lm-eval may wrap it), or None."""
+    from evalkit.backends.lm_models import AnswerBudgetTooLarge
+
+    while exc is not None:
+        if isinstance(exc, AnswerBudgetTooLarge):
+            return exc
+        exc = exc.__cause__ or exc.__context__
+    return None
+
+
 def _run_task(task: PlannedTask, job: dict, request: RunRequest, profile: ModelProfile, lm: Any,
               task_manager: Any, storage: StorageBackend, count_tokens: Any, revisions: dict) -> None:
     from lm_eval import simple_evaluate
@@ -245,14 +256,17 @@ def _run_task(task: PlannedTask, job: dict, request: RunRequest, profile: ModelP
     started = now_iso()
     set_task_status(storage, job, task.name, "running", n_docs=subset["n_selected"])
     log.info("running %s (%d of %d docs)", task.name, subset["n_selected"], task.n_total)
-    try:
-        lm_results = simple_evaluate(
+    gen_kwargs = profile_gen_kwargs_for(task, profile)
+    answer_budget = None
+
+    def evaluate(gen: dict[str, Any]) -> dict:
+        return simple_evaluate(
             model=lm, tasks=[task.name], task_manager=task_manager,
             samples={task.name: subset["indices"]} if subset["indices"] is not None else None,
             num_fewshot=task.num_fewshot,
             apply_chat_template=profile.apply_chat_template,
             system_instruction=profile.system_instruction,
-            gen_kwargs=profile_gen_kwargs_for(task, profile) or None,
+            gen_kwargs=gen or None,
             bootstrap_iters=request.bootstrap_iters,
             use_cache=request_cache_path(storage.work_dir(job_id)),
             log_samples=True, predict_only=exec_pending,
@@ -262,6 +276,24 @@ def _run_task(task: PlannedTask, job: dict, request: RunRequest, profile: ModelP
             confirm_run_unsafe_code=exec_pending,
             **{**SEEDS, "torch_random_seed": request.sampling_seed},  # in-process sampling (backend hf)
         )
+
+    try:
+        try:
+            lm_results = evaluate(gen_kwargs)
+        except Exception as exc:
+            too_large = _answer_budget_error(exc)
+            if too_large is None or too_large.fitting < 1:
+                raise
+            # Nothing was sent yet: run again with the largest answer budget that fits.
+            answer_budget = {"task_limit": too_large.requested, "used": too_large.fitting,
+                             "longest_prompt_tokens": too_large.longest_prompt,
+                             "max_length": profile.max_length}
+            log.warning("%s asks for up to %d new tokens, but its longest prompt (%d tokens) leaves room for only "
+                        "%d within max_length %d: generating with max_gen_toks %d (recorded with the results). "
+                        "Where the server's max_model_len allows more, raise max_length in the model profile.",
+                        task.name, too_large.requested, too_large.longest_prompt, too_large.fitting,
+                        profile.max_length, too_large.fitting)
+            lm_results = evaluate({**gen_kwargs, too_large.key: too_large.fitting})
     except Exception as exc:
         job["status"] = "failed"
         set_task_status(storage, job, task.name, "failed", error=f"{type(exc).__name__}: {exc}"[:500])
@@ -285,6 +317,8 @@ def _run_task(task: PlannedTask, job: dict, request: RunRequest, profile: ModelP
     config = (lm_results.get("configs") or {}).get(task.name, {})
     context["generation"] = effective_generation(config.get("output_type"), config.get("generation_kwargs"),
                                                  None, profile.max_gen_toks)
+    if answer_budget:
+        context["answer_budget_capped"] = answer_budget
     context["num_fewshot_used"] = (lm_results.get("n-shot") or {}).get(task.name)
     context["thinking"] = profile.thinking
     if profile.thinking:

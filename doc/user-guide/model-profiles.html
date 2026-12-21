@@ -2463,7 +2463,10 @@
 <tr>
 <td><code>max_gen_toks</code></td>
 <td></td>
-<td>Default limit of generated tokens (tasks may set their own).</td>
+<td>Default limit of generated tokens (tasks may set their own). If a task's own limit does not fit next to its prompts
+in <code>max_length</code> (AIME asks for 32,768 new tokens), evalkit generates with the largest limit that fits
+(<code>max_length</code> minus the longest prompt) and records it: see
+<a href="troubleshooting.html#answer-budget-larger-than-max_length">Troubleshooting</a>.</td>
 </tr>
 <tr>
 <td><code>gen_kwargs</code></td>

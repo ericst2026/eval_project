@@ -5,6 +5,7 @@ Commands:
     jobs                       list jobs
     mock-server                fake vLLM server for tests
     check-data [--load]        audit local data against every lm-eval task
+    check-env                  compare installed packages with requirements/base.txt
     catalog [--suite NAME]     build outputs/catalog/BENCHMARK_CATALOG.md
     params --model M [--suite S]  per-task decoding parameters -> outputs/catalog/GENERATION_PARAMETERS.md
     dev registry               regenerate configs/datasets.yaml (needs internet)
@@ -27,6 +28,20 @@ from evalkit import paths
 from evalkit.errors import EvalkitError
 
 log = logging.getLogger("evalkit")
+
+
+def _cmd_check_env(args: argparse.Namespace) -> int:
+    from evalkit import env_check
+
+    findings = env_check.run_checks()
+    marks = {"ok": "ok   ", "warn": "WARN ", "error": "ERROR"}
+    for f in findings:
+        print(f"{marks[f.level]} {f.topic:18s} {f.message}")
+    errors = [f for f in findings if f.level == "error"]
+    if any(f.topic in ("packages", "typing_extensions", "imports") and f.level != "ok" for f in findings):
+        print("\nInstall the tested versions (from the project folder):\n  " + env_check.fix_command())
+    print(f"\n{len(errors)} error(s), {sum(f.level == 'warn' for f in findings)} warning(s)")
+    return 1 if errors else 0
 
 
 def _cmd_check_data(args: argparse.Namespace) -> int:
@@ -221,7 +236,9 @@ def _cmd_sandbox(args: argparse.Namespace) -> int:
             print(f"image {settings.docker.image:17s}: {docker_sandbox.image_exists(settings.docker.image)}")
         # The self-test runs only our own trusted test programs, so it is
         # allowed even while execution of MODEL code is disabled.
-        with tempfile.TemporaryDirectory(prefix="evalkit-sandbox-") as scratch:
+        print(f"interpreter            : {scoring.interpreter_note(settings)}")
+        # ignore_cleanup_errors: a virus scanner may still hold a just-written file (WinError 32)
+        with tempfile.TemporaryDirectory(prefix="evalkit-sandbox-", ignore_cleanup_errors=True) as scratch:
             scoring.run_self_test(settings, Path(scratch))
         print("self-test              : passed (pass/fail, network, writes, processes, exit, timeout)")
     else:
@@ -281,6 +298,9 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--family", action="append", help="limit to a task family folder (repeatable)")
     p.add_argument("--out", type=Path, default=paths.OUTPUT_DIR / "data_check.json")
     p.set_defaults(func=_cmd_check_data)
+
+    p = sub.add_parser("check-env", help="compare this Python environment with requirements/base.txt")
+    p.set_defaults(func=_cmd_check_env)
 
     p = sub.add_parser("run", help="run (or resume) an evaluation job")
     p.add_argument("--model", required=True, help="model profile name (configs/models/<name>.yaml)")
@@ -425,7 +445,11 @@ def main(argv: list[str] | None = None) -> int:
     try:
         return args.func(args)
     except EvalkitError as exc:
-        # Expected problems: show the actionable message, not a traceback.
+        # Expected problems: show the actionable message; the traceback only with -v.
+        if args.verbose:
+            import traceback
+
+            traceback.print_exc()
         print(f"error: {exc}", file=sys.stderr)
         return 1
 

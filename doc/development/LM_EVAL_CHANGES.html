@@ -2108,6 +2108,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#4-lm_eval-imports-with-typing_extensions-older-than-413" class="md-nav__link">
+    <span class="md-ellipsis">
+
+        4. lm_eval imports with typing_extensions older than 4.13
+
+    </span>
+  </a>
+
+</li>
+
+        <li class="md-nav__item">
   <a href="#runtime-wrappers-no-file-in-the-harness-is-changed" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2306,6 +2317,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#4-lm_eval-imports-with-typing_extensions-older-than-413" class="md-nav__link">
+    <span class="md-ellipsis">
+
+        4. lm_eval imports with typing_extensions older than 4.13
+
+    </span>
+  </a>
+
+</li>
+
+        <li class="md-nav__item">
   <a href="#runtime-wrappers-no-file-in-the-harness-is-changed" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2461,6 +2483,43 @@ pattern but is not used by any suite, so it is unchanged.</p>
 <p>Not changed: <code>importlib.metadata.version("vllm")</code> in <code>lm_eval/models/vllm_causallms.py</code> asks about the
 <code>vllm</code> package (only used by lm-eval's in-process vLLM model, not by evalkit). lm-eval finds its models and tasks by
 importing its own modules, not through package entry points, so nothing else depends on an installation.</p>
+<hr />
+<h2 id="4-lm_eval-imports-with-typing_extensions-older-than-413">4. <code>lm_eval</code> imports with <code>typing_extensions</code> older than 4.13<a class="headerlink" href="#4-lm_eval-imports-with-typing_extensions-older-than-413" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Files</td>
+<td><code>lm_eval/result_schema.py</code>, <code>pyproject.toml</code> (of the harness)</td>
+</tr>
+<tr>
+<td>Date</td>
+<td>2026-12-21</td>
+</tr>
+<tr>
+<td>Reason</td>
+<td><code>result_schema.py</code> declares <code>_TaskMetrics</code> and <code>SampleResult</code> with the PEP 728 keyword
+<code>extra_items</code>, which <code>typing_extensions</code> supports only from 4.13. On a new machine whose Python already had an
+older <code>typing_extensions</code> (common in pre-filled environments such as Anaconda), <code>import lm_eval</code> failed with
+<code>TypeError: _TypedDictMeta.__new__() got an unexpected keyword argument 'extra_items'</code>. lm-eval's
+<code>pyproject.toml</code> listed <code>typing_extensions</code> without a version, so pip kept the old one.</td>
+</tr>
+</tbody>
+</table>
+<p>Diff summary:</p>
+<ul>
+<li><code>lm_eval/result_schema.py</code>: a probe class checks once whether <code>extra_items</code> is supported
+  (<code>_EXTRA_ITEMS_SUPPORTED</code>); the two classes pass it through <code>**_extra_items(T)</code>. With PEP 728 support they are
+  exactly as before; without it they are plain <code>TypedDict</code>s. They are type hints only, so nothing changes at run time.</li>
+<li><code>pyproject.toml</code>: <code>typing_extensions&gt;=4.13</code>, so an install of the harness upgrades an older version.</li>
+</ul>
+<p>The tested version stays the one in <code>requirements/base.txt</code> (4.16.0); <code>python main.py check-env</code> warns about an
+older one. Test: <code>tests/test_new_machine.py::test_lm_eval_imports_with_typing_extensions_older_than_4_13</code>.</p>
 <hr />
 <h2 id="runtime-wrappers-no-file-in-the-harness-is-changed">Runtime wrappers (no file in the harness is changed)<a class="headerlink" href="#runtime-wrappers-no-file-in-the-harness-is-changed" title="Permanent link">&para;</a></h2>
 <p>Listed so an upgrade checks they still apply.</p>

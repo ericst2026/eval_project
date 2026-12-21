@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import fnmatch
 import logging
+import os
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Any
 
@@ -114,8 +115,9 @@ def _plan_one(name: str, entry: str, num_fewshot: int | None, task_manager: Task
                 "`python main.py check-data` lists every task whose data is missing."
             ) from exc
         raise RunError(
-            f"cannot build task '{name}': {type(exc).__name__}: {exc}. "
-            "Run `python main.py check-data` to see which data is missing."
+            f"cannot build task '{name}': {type(exc).__name__}: {exc}{_where(exc)}. "
+            "Run `python main.py check-data` to see which data is missing, and `python main.py check-env` "
+            "to compare the installed packages with requirements/base.txt."
         ) from exc
     cfg = task.config
     dataset = (cfg.dataset_path or "(generated)") + (f" / {cfg.dataset_name}" if cfg.dataset_name else "")
@@ -133,6 +135,17 @@ def _plan_one(name: str, entry: str, num_fewshot: int | None, task_manager: Task
                        prefills_reply=bool(getattr(cfg, "gen_prefix", None)),
                        chat_code=bool((cfg.metadata or {}).get("chat_code")),
                        images=cfg.doc_to_image is not None)
+
+
+def _where(exc: BaseException) -> str:
+    """`` (at file:line in function)`` of the innermost frame, so a bare IndexError says where it happened."""
+    import traceback
+
+    frames = traceback.extract_tb(exc.__traceback__)
+    if not frames:
+        return ""
+    last = frames[-1]
+    return f" (at {os.path.basename(last.filename)}:{last.lineno} in {last.name}; `python main.py -v run ...` shows the traceback)"
 
 
 def _is_missing_local_data(exc: BaseException) -> bool:

@@ -2571,6 +2571,33 @@ python<span class="w"> </span>main.py<span class="w"> </span>sandbox<span class=
 python<span class="w"> </span>-m<span class="w"> </span>pytest<span class="w"> </span>-q<span class="w"> </span>-m<span class="w"> </span><span class="s2">"not docker"</span><span class="w">   </span><span class="c1"># full test suite (~2 min)</span>
 </code></pre></div>
 <p><code>check-data</code> should report about 1,189 runnable tasks (lm-eval tasks with local data plus our own in <code>tasks/</code>) and no problems.</p>
+<h3 id="checking-the-environment">Checking the environment<a class="headerlink" href="#checking-the-environment" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code>python<span class="w"> </span>main.py<span class="w"> </span>check-env<span class="w">         </span><span class="c1"># this Python vs. the tested versions (~20 s)</span>
+</code></pre></div>
+<p>Run it first on a <strong>new machine or a new Python environment</strong>. Most problems there come from packages that
+were not installed from <code>wheels/</code> with <code>requirements/base.txt</code> (a pre-filled Anaconda environment, a Python that
+already had packages, <code>pip install</code> from the internet without the pins). They show up far from their cause: a
+<code>TypeError</code> about <code>extra_items</code>, NumPy warnings while datasets load, task-building errors. <code>check-env</code> reports
+(exit code 1 if anything is an error):</p>
+<ul>
+<li><strong>python</strong>: version (wheels are built for 3.12), and whether it is a venv, conda or the Microsoft Store Python
+  (the last two are not recommended: conda's numeric builds clash with the wheels; the Store Python redirects file writes,
+  which upsets the code sandbox).</li>
+<li><strong>packages</strong>: every package missing or with another version than <code>requirements/base.txt</code> (and
+  <code>requirements/hf-local.txt</code> as warnings when torch is installed); compiled extras that pandas loads when present
+  (<code>numexpr</code>, <code>bottleneck</code>, ...).</li>
+<li><strong>typing_extensions</strong>: PEP 728 support (see <a href="../development/LM_EVAL_CHANGES.html#4-lm_eval-imports-with-typing_extensions-older-than-413">local change 4</a>).</li>
+<li><strong>imports</strong>: numpy, pyarrow, pandas, datasets, scipy, scikit-learn, transformers and tokenizers are imported in a
+  fresh process; any warning is shown. "A module that was compiled using NumPy 1.x cannot be run in NumPy 2.x" names a
+  package built for another numpy.</li>
+<li><strong>lm_eval</strong>: the vendored copy is the one imported (not another installed <code>lm_eval</code>).</li>
+<li><strong>sandbox</strong>: the interpreter that runs model code, and whether it can import numpy (HumanEval+ / MBPP+).</li>
+<li><strong>folders</strong>: <code>data/</code> and <code>wheels/</code> are present. They are <strong>not in git</strong>; a clone from GitHub has
+  neither: copy them from the old machine.</li>
+</ul>
+<p>When packages differ, it prints the fix (the install command of step 2):
+<code>python -m pip install --no-index --find-links wheels/win_amd64 --find-links wheels/common -r requirements/base.txt</code>.
+Install into a <strong>fresh venv</strong> rather than repairing a conda environment.</p>
 <h2 id="4-read-the-documentation-offline">4. Read the documentation offline<a class="headerlink" href="#4-read-the-documentation-offline" title="Permanent link">&para;</a></h2>
 <p>Open <code>doc/index.html</code> in a browser. No web server is needed. The documentation is
 static HTML: to change a page, edit its <code>.html</code> file (the Markdown sources were removed on
