@@ -2747,7 +2747,7 @@ model name.</p>
 <tr>
 <td>Default output length</td>
 <td><code>max_gen_toks</code></td>
-<td>Used only when the task and overrides set no limit</td>
+<td>Used only when the task and overrides set no limit (a task without any <code>generation_kwargs</code> gets lm-eval's 256 instead)</td>
 <td>lm-eval API model</td>
 </tr>
 <tr>
@@ -2771,7 +2771,7 @@ model name.</p>
 <tr>
 <td>Per-task settings</td>
 <td><code>task_gen_kwargs</code></td>
-<td>Globs on leaf task or suite entry, applied after the suite. Order matters: put <code>"*"</code> first and specific globs after it (the thinking profile gives <code>"evalkit_q35_hmmt*"</code> 81,920 tokens after <code>"*": {max_gen_toks: 32768}</code>). Keep benchmark protocols in the suite, model tuning here.</td>
+<td>Globs on leaf task or suite entry, applied after the suite. Order matters: put <code>"*"</code> first and specific globs after it (the thinking profile gives <code>"evalkit_q35_hmmt*"</code> 81,920 tokens after <code>"*": {max_gen_toks: 32768}</code>). Keep benchmark protocols in the suite, model tuning here (<a href="../../user-guide/generation-parameters.html#where-the-parameters-come-from">the full order</a>).</td>
 <td><code>task_overrides()</code></td>
 </tr>
 <tr>
@@ -2783,7 +2783,7 @@ model name.</p>
 <tr>
 <td>Server-specific extras</td>
 <td><code>chat_template_args</code>, <code>chat_extra_body</code></td>
-<td>Template arguments (thinking is set via <code>thinking:</code>); extra JSON for chat requests of MT-Bench/SimpleQA/judges</td>
+<td>Template arguments (thinking is set via <code>thinking:</code>); extra JSON for chat requests of MT-Bench/SimpleQA/judges, added last (no <code>temperature</code> / <code>max_tokens</code> there)</td>
 <td><code>lm_models.py</code>, <code>chat_client.py</code></td>
 </tr>
 <tr>

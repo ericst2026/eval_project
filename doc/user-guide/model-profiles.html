@@ -2463,7 +2463,7 @@
 <tr>
 <td><code>max_gen_toks</code></td>
 <td></td>
-<td>Default limit of generated tokens (tasks may set their own). If a task's own limit does not fit next to its prompts
+<td>Fallback limit of generated tokens: used only by generation tasks whose <code>generation_kwargs</code> set no <code>max_gen_toks</code> (a task without any <code>generation_kwargs</code> gets lm-eval's 256). To change a task's limit, use the suite entry or <code>task_gen_kwargs</code>. If a task's own limit does not fit next to its prompts
 in <code>max_length</code> (AIME asks for 32,768 new tokens), evalkit generates with the largest limit that fits
 (<code>max_length</code> minus the longest prompt) and records it: see
 <a href="troubleshooting.html#answer-budget-larger-than-max_length">Troubleshooting</a>.</td>
@@ -2471,7 +2471,7 @@ in <code>max_length</code> (AIME asks for 32,768 new tokens), evalkit generates 
 <tr>
 <td><code>gen_kwargs</code></td>
 <td></td>
-<td>Generation settings applied to all GEN tasks, e.g. <code>{temperature: 0.0}</code>.</td>
+<td>The model's default decoding, e.g. <code>{temperature: 0.0, top_p: 1.0, ...}</code>. It overrides the same keys of every <strong>greedy</strong> generation task; tasks designed to sample keep their own temperature / top_p / top_k / min_p. A suite entry's <code>gen_kwargs</code> and <code>task_gen_kwargs</code> win over it. Keep <code>until</code> and <code>max_gen_toks</code> out of it. See <a href="generation-parameters.html#where-the-parameters-come-from">Where the parameters come from</a>.</td>
 </tr>
 <tr>
 <td><code>apply_chat_template</code></td>
@@ -2486,7 +2486,7 @@ in <code>max_length</code> (AIME asks for 32,768 new tokens), evalkit generates 
 <tr>
 <td><code>task_gen_kwargs</code></td>
 <td></td>
-<td>Model-specific generation settings for some tasks: <code>{glob: gen_kwargs}</code>, e.g. <code>{"aime*": {max_gen_toks: 32768}}</code>. Applied after suite settings; see <a href="generation-parameters.html#per-task-settings-protocol-first-then-the-model">Per-task settings</a>.</td>
+<td>Model-specific generation settings for some tasks: <code>{glob: gen_kwargs}</code>, e.g. <code>{"aime*": {max_gen_toks: 32768}}</code>. Applied <strong>last</strong>, after the suite's settings, so they beat the benchmark protocol (keep them in a separate profile). Every matching glob applies, in file order. See <a href="generation-parameters.html#per-task-settings-protocol-first-then-the-model">Per-task settings</a> and <a href="generation-parameters.html#where-the-parameters-come-from">the order</a>.</td>
 </tr>
 <tr>
 <td><code>thinking</code></td>
@@ -2506,7 +2506,7 @@ in <code>max_length</code> (AIME asks for 32,768 new tokens), evalkit generates 
 <tr>
 <td><code>chat_extra_body</code></td>
 <td></td>
-<td>Other extra JSON fields for chat requests (MT-Bench, SimpleQA, judges).</td>
+<td>Other extra JSON fields for chat requests (MT-Bench, SimpleQA, judges), added <strong>last</strong>: do not put <code>temperature</code> or <code>max_tokens</code> here, they would override those evaluations' fixed protocol. Not used by lm-eval tasks.</td>
 </tr>
 <tr>
 <td><code>max_images</code></td>

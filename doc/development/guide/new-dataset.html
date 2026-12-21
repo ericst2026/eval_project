@@ -2910,8 +2910,8 @@ the vendored lm-eval tasks: copy a YAML into <code>tasks/</code> under a new nam
   (<code>generation.check_repeats_sample()</code>).</li>
 <li><code>gen_prefix</code> (task writes the start of the reply) is refused in thinking mode.</li>
 <li><code>doc_to_image</code> marks the task as an image task (needs a profile with <code>max_images</code>).</li>
-<li>Model profiles override <code>generation_kwargs</code> per task (<code>task_gen_kwargs</code>), so short task
-  limits are not a problem for thinking models.</li>
+<li>The task's <code>generation_kwargs</code> are step 2 of the generation order: the profile's <code>gen_kwargs</code> (greedy tasks only), the suite entry's <code>gen_kwargs</code> and the profile's <code>task_gen_kwargs</code> override them key by key, so short task limits are not a problem for thinking models (<a href="../../user-guide/generation-parameters.html#where-the-parameters-come-from">the full order</a>).</li>
+<li>Write the task's own protocol here: <code>until</code> (replaced, never merged, by an override), the answer budget as <code>max_gen_toks</code> (not <code>max_tokens</code>: the API and <code>hf</code> backends rank the two differently), and for a sampling task <code>do_sample: true</code> <strong>together with</strong> a <code>temperature</code> (the <code>hf</code> backend decodes greedily without <code>do_sample</code>; the API backends ignore <code>do_sample</code>).</li>
 </ul>
 <h3 id="b3-utilspy">B3. <code>utils.py</code><a class="headerlink" href="#b3-utilspy" title="Permanent link">&para;</a></h3>
 <p>Put Python next to the YAML and refer to it with <code>!function utils.&lt;name&gt;</code>. lm-eval imports
