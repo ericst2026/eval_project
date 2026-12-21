@@ -2886,12 +2886,17 @@ folder is used. Jobs from before 2026-11-24 are flat; <code>python main.py jobs
 entries, so everything is flat): <code>work/request_cache_rank0.db</code> 11 MB,
 <code>work/requests.jsonl</code> 5,468 lines, <code>work/sandbox/</code> empty after scoring.</p>
 <h3 id="job-id">Job id<a class="headerlink" href="#job-id" title="Permanent link">&para;</a></h3>
-<p><code>runner/job.py</code> <code>new_job_id(model, suite)</code>: local time <code>YYYYMMDD-HHMMSS</code>, <code>_</code>,
-then <code>&lt;profile&gt;_&lt;suite&gt;</code> with every run of characters outside <code>[A-Za-z0-9._-]</code>
-replaced by <code>-</code>. Example: <code>20261126-142838_qwen3.5-4b-thinking_qwen35_card_sized</code>.
-Ids sort by start time; two jobs of the same profile and suite started in the
-same second would collide (nothing checks for it). <code>FileStorage.list_jobs</code>
-sorts by <code>created_at</code> (UTC ISO string), newest first.</p>
+<p><code>runner/job.py</code> <code>new_job_id(model, suite)</code>: <code>&lt;profile&gt;_&lt;suite&gt;</code> with every run of
+characters outside <code>[A-Za-z0-9._-]</code> replaced by <code>-</code>, then <code>_</code> and the local start time
+<code>YYYYMMDD-HHMMSS</code>. Example: <code>qwen3.5-4b-thinking_qwen35_card_sized_20261221-142838</code>.
+The model comes first (since 2026-12-21) so a listing of <code>outputs/jobs/</code> groups each model's jobs;
+within one profile and suite, ids still sort by start time. Jobs created earlier keep the old
+<code>&lt;time&gt;_&lt;profile&gt;_&lt;suite&gt;</code> ids (e.g. <code>20261126-142838_qwen3.5-4b-thinking_qwen35_card_sized</code>,
+used in the examples on these pages); nothing parses the order of the parts.
+<code>job_time_label(job_id)</code> finds the time in either form (history report column labels).
+Two jobs of the same profile and suite started in the same second would collide (nothing
+checks for it). <code>FileStorage.list_jobs</code> sorts by <code>created_at</code> (UTC ISO string), newest
+first, so listings are chronological whatever the names.</p>
 <h2 id="jobjson-the-manifest"><code>job.json</code> (the manifest)<a class="headerlink" href="#jobjson-the-manifest" title="Permanent link">&para;</a></h2>
 <p>Created by <code>new_manifest</code> (<code>runner/job.py</code>), completed in <code>_open_job</code>
 (<code>runner/executor.py</code>), updated by every <code>set_task_status</code> call.</p>

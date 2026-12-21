@@ -43,11 +43,25 @@ def now_iso() -> str:
     return datetime.now(timezone.utc).isoformat(timespec="seconds")
 
 
+JOB_STAMP = re.compile(r"\d{8}-\d{6}")  # the local start time in a job id
+
+
 def new_job_id(model: str, suite: str) -> str:
-    """Readable, sortable, unique-enough id: ``20261120-153000_mock_core``."""
+    """Readable, unique-enough id: ``<model>_<suite>_<YYYYMMDD-HHMMSS>``, e.g. ``mock_core_20261120-153000``.
+
+    Model first (since 2026-12-21), so a folder listing groups each model's jobs; within a
+    model and suite, names still sort by time. Jobs created before that keep the old
+    ``<time>_<model>_<suite>`` names. Listings sort by the manifest's ``created_at``, not by name.
+    """
     stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
     safe = re.sub(r"[^A-Za-z0-9._-]+", "-", f"{model}_{suite}")
-    return f"{stamp}_{safe}"
+    return f"{safe}_{stamp}"
+
+
+def job_time_label(job_id: str) -> str:
+    """The ``YYYYMMDD-HHMMSS`` start time inside a job id (old and new format); the id if none."""
+    found = JOB_STAMP.findall(job_id)
+    return found[-1] if found else job_id
 
 
 def versions() -> dict[str, Any]:

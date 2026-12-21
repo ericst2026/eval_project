@@ -2353,6 +2353,11 @@ plain JSON, readable in any editor.</p>
     ├── requests.jsonl            one line per request: latency, replica, error
     └── sandbox/                  scratch space for code execution
 </code></pre></div>
+<p>A job id is <code>&lt;model profile&gt;_&lt;suite&gt;_&lt;YYYYMMDD-HHMMSS&gt;</code> (local start time), e.g.
+<code>qwen3.5-4b_core_20261221-143000</code>, so <code>outputs/jobs/</code> lists each model's jobs together.
+Jobs created before 2026-12-21 keep their old ids, which start with the time
+(<code>20261123-180739_qwen3.5-4b_core</code>); both work everywhere (<code>--resume</code>, reports).
+<code>python main.py jobs</code> lists all jobs newest first.</p>
 <h2 id="benchmarks-with-subtasks">Benchmarks with subtasks<a class="headerlink" href="#benchmarks-with-subtasks" title="Permanent link">&para;</a></h2>
 <p>A suite entry such as <code>mmlu</code> (57 subjects), <code>bbh_cot_fewshot</code> (27) or
 <code>minerva_math</code> (7) is one folder; its subtasks are folders inside it. Whenever a
@@ -2491,7 +2496,7 @@ the reports is computed from these, without re-running the model.</p>
 <div class="highlight"><pre><span></span><code><span class="kn">from</span><span class="w"> </span><span class="nn">evalkit.storage</span><span class="w"> </span><span class="kn">import</span> <span class="n">get_storage</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">evalkit.reports</span><span class="w"> </span><span class="kn">import</span> <span class="n">JobData</span>
 
-<span class="n">job</span> <span class="o">=</span> <span class="n">JobData</span><span class="p">(</span><span class="n">get_storage</span><span class="p">(),</span> <span class="s2">"20261120-163223_mock_smoke"</span><span class="p">)</span>
+<span class="n">job</span> <span class="o">=</span> <span class="n">JobData</span><span class="p">(</span><span class="n">get_storage</span><span class="p">(),</span> <span class="s2">"mock_smoke_20261120-163223"</span><span class="p">)</span>
 <span class="k">for</span> <span class="n">task</span> <span class="ow">in</span> <span class="n">job</span><span class="o">.</span><span class="n">tasks</span><span class="p">:</span>
     <span class="n">row</span> <span class="o">=</span> <span class="n">job</span><span class="o">.</span><span class="n">primary_row</span><span class="p">(</span><span class="n">task</span><span class="p">)</span>
     <span class="nb">print</span><span class="p">(</span><span class="n">task</span><span class="p">,</span> <span class="n">row</span><span class="p">[</span><span class="s2">"metric"</span><span class="p">],</span> <span class="n">row</span><span class="p">[</span><span class="s2">"value"</span><span class="p">],</span> <span class="n">row</span><span class="p">[</span><span class="s2">"ci95_low"</span><span class="p">],</span> <span class="n">row</span><span class="p">[</span><span class="s2">"ci95_high"</span><span class="p">])</span>

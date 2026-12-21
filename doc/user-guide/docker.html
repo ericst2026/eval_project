@@ -3764,8 +3764,8 @@ docker rm q35-run1               # after it finished: remove the stopped contain
 <code>job.json</code>. Continue it with <code>--resume &lt;job id&gt;</code>: finished benchmarks are skipped.</p>
 <h3 id="time-zone-and-file-ownership">Time zone and file ownership<a class="headerlink" href="#time-zone-and-file-ownership" title="Permanent link">&para;</a></h3>
 <ul>
-<li><strong>Job ids and timestamps</strong> use the container's clock. <code>.env</code> sets <code>TZ=Asia/Seoul</code> (this machine's time zone, UTC+9), so job
-  ids match those made on the host. Change it on machines in other time zones.</li>
+<li><strong>Job ids and timestamps</strong> use the container's clock. <code>.env</code> sets <code>TZ=Asia/Seoul</code> (this machine's time zone, UTC+9), so the start
+  time in job ids matches those made on the host. Change it on machines in other time zones.</li>
 <li><strong>File ownership (Linux hosts):</strong> the container runs as <code>EVALKIT_UID:EVALKIT_GID</code> from <code>.env</code> (default 1000:1000). Set them
   to your own ids (<code>id -u</code>, <code>id -g</code>) so the files in <code>outputs/</code> belong to you, or use <code>evalkit-docker.sh</code>, which does that
   automatically. Docker Desktop on Windows ignores them.</li>

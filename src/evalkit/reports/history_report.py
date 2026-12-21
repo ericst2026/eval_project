@@ -16,6 +16,7 @@ from evalkit.reports.aggregate import entry_scores
 from evalkit.reports.compare import compare_metric, direction, holm_adjust, setting_differences
 from evalkit.reports.job_data import JobData
 from evalkit.reports.markdown import fmt_diff, fmt_value, save_report, table, warning
+from evalkit.runner.job import job_time_label
 from evalkit.storage import StorageBackend
 
 
@@ -101,7 +102,7 @@ def _trend_table(jobs: list[JobData]) -> str:
             mark = "*" if job.is_partial else ""
             label = f"{s['entry']} ({s['metric']})"
             entries.setdefault(label, {})[job.job_id] = fmt_value(s["value"], s["metric"]) + mark
-    headers = ["Entry"] + [j.job_id[:15] for j in jobs]
+    headers = ["Entry"] + [job_time_label(j.job_id) for j in jobs]
     rows = [[f"`{e}`"] + [values.get(j.job_id, "-") for j in jobs] for e, values in entries.items()]
     return "## Scores over time\n\n" + table(headers, rows)
 
@@ -127,7 +128,7 @@ def _trend_chart(jobs: list[JobData], out_dir: Path, name: str) -> str:
     fig, ax = plt.subplots(figsize=(9, 4.5))
     for entry, (xs, ys, errs) in series.items():
         ax.errorbar(xs, ys, yerr=errs, marker="o", capsize=3, label=entry)
-    ax.set_xticks(range(len(jobs)), [j.job_id[:15] for j in jobs], rotation=30, ha="right", fontsize=8)
+    ax.set_xticks(range(len(jobs)), [job_time_label(j.job_id) for j in jobs], rotation=30, ha="right", fontsize=8)
     ax.set_ylabel("score (%) with 95% CI")
     ax.legend(fontsize=8, ncol=2)
     ax.grid(alpha=0.3)
