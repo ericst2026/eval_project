@@ -2759,6 +2759,10 @@ statistics, reports and sandboxed code execution. The short overview is
 <td><code>check-data</code>: local data vs every lm-eval task.</td>
 </tr>
 <tr>
+<td><code>env_check.py</code></td>
+<td><code>check-env</code>: this Python vs <code>requirements/base.txt</code> (+ <code>hf-local.txt</code>), typing_extensions, numpy-ABI warnings on import, vendored lm_eval, sandbox interpreter, <code>data/</code> + <code>wheels/</code>.</td>
+</tr>
+<tr>
 <td><code>bundle/</code></td>
 <td>Offline bundle: <code>contents.py</code>, <code>build.py</code>, <code>verify.py</code> (SHA-256 manifest).</td>
 </tr>
@@ -3017,8 +3021,11 @@ statistics, reports and sandboxed code execution. The short overview is
       predict_only=EXEC, confirm_run_unsafe_code=EXEC, seeds from SEEDS)</code>.
       lm-eval builds the task again, renders prompts, sends requests through
       the model class (<code>amodel_call()</code> in <code>backends/lm_models.py</code>), applies filters
-      and metrics. An exception marks the task <code>failed</code> and raises <code>RunError</code>
-      with the <code>--resume</code> command.</li>
+      and metrics. If the model class raises <code>AnswerBudgetTooLarge</code> (the task's token limit
+      does not fit next to its prompts, e.g. AIME on a 32K window; nothing was sent yet),
+      <code>simple_evaluate</code> runs once more with <code>max_gen_toks</code> = the budget that fits, and the
+      context gets <code>answer_budget_capped</code>. Any other exception marks the task <code>failed</code> and
+      raises <code>RunError</code> with the <code>--resume</code> command.</li>
 <li><strong>Records.</strong> <code>records.load_request_log(work/requests.jsonl)</code> +
       <code>build_records()</code> merge lm-eval's logged samples into one record per
       document; <code>storage.save_samples()</code> writes <code>samples.jsonl</code>. Unfinished

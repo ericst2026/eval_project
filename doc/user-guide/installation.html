@@ -558,6 +558,17 @@
     </li>
       
         <li class="md-nav__item">
+  <a href="#moving-to-a-new-machine" class="md-nav__link">
+    <span class="md-ellipsis">
+
+        Moving to a new machine
+
+    </span>
+  </a>
+
+</li>
+
+        <li class="md-nav__item">
   <a href="#where-things-are-written" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2484,6 +2495,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#moving-to-a-new-machine" class="md-nav__link">
+    <span class="md-ellipsis">
+
+        Moving to a new machine
+
+    </span>
+  </a>
+
+</li>
+
+        <li class="md-nav__item">
   <a href="#where-things-are-written" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2566,6 +2588,7 @@ commands, or want to <code>import evalkit</code> from your own scripts without a
 <h2 id="3-check-the-installation">3. Check the installation<a class="headerlink" href="#3-check-the-installation" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code>python<span class="w"> </span>main.py<span class="w"> </span>--help<span class="w">            </span><span class="c1"># all commands</span>
 python<span class="w"> </span>main.py<span class="w"> </span>bundle<span class="w"> </span>verify<span class="w">     </span><span class="c1"># every file matches the bundle manifest</span>
+python<span class="w"> </span>main.py<span class="w"> </span>check-env<span class="w">         </span><span class="c1"># packages vs. the tested versions (~20 s)</span>
 python<span class="w"> </span>main.py<span class="w"> </span>check-data<span class="w">        </span><span class="c1"># are the datasets complete? (~1 min)</span>
 python<span class="w"> </span>main.py<span class="w"> </span>sandbox<span class="w"> </span>check<span class="w">     </span><span class="c1"># code execution self-test (~15 s)</span>
 python<span class="w"> </span>-m<span class="w"> </span>pytest<span class="w"> </span>-q<span class="w"> </span>-m<span class="w"> </span><span class="s2">"not docker"</span><span class="w">   </span><span class="c1"># full test suite (~2 min)</span>
@@ -2749,6 +2772,75 @@ python<span class="w"> </span>-m<span class="w"> </span>pytest<span class="w"> <
 <li><code>OPENBLAS_NUM_THREADS</code> and <code>MKL_NUM_THREADS</code> are set to 1, and the Docker error message gives the Linux
   commands.</li>
 </ul>
+<h2 id="moving-to-a-new-machine">Moving to a new machine<a class="headerlink" href="#moving-to-a-new-machine" title="Permanent link">&para;</a></h2>
+<p>The GitHub repository holds the code, configuration and documentation only. <strong>Not in git</strong> (too large, or
+machine-specific): <code>data/</code> (datasets, tokenizers, models), <code>wheels/</code> (the package bundle) and <code>outputs/</code> (jobs,
+reports, Docker image file). A fresh clone therefore cannot run anything until they are copied over, and a Python
+environment set up "by hand" usually ends up with other package versions than the tested ones. Steps:</p>
+<ol>
+<li><strong>Code.</strong> Clone the repository and switch to the work branch
+  (<a href="../development/conventions.html#on-a-new-machine">Version control: on a new machine</a>), or copy the offline bundle.</li>
+<li><strong>Folders not in git.</strong> Copy from the old machine: <code>data/</code> and <code>wheels/</code> (required), <code>outputs/jobs/</code>
+  and <code>outputs/reports/</code> (earlier results, for comparisons and <code>--resume</code>), <code>outputs/docker/evalkit-images.tar</code>
+  (only for Docker).</li>
+<li><strong>Python.</strong> Python 3.12 from python.org (the wheels are built for 3.12). Not the Microsoft Store Python and not a
+  conda environment (see the table below).</li>
+<li><strong>A fresh venv, packages only from <code>wheels/</code>.</strong> Step <a href="#2-create-the-virtual-environment-and-install">2</a>
+  above: <code>pip install --no-index ... -r requirements/base.txt</code>. Never <code>pip install</code> packages one by one from the
+  internet: pip then picks other versions (or keeps old ones already installed).</li>
+<li><strong>Check.</strong>
+<div class="highlight"><pre><span></span><code>python main.py check-env        # packages, numpy, lm_eval, sandbox interpreter, data/ + wheels/
+python main.py sandbox check    # code execution self-test
+python main.py check-data       # datasets complete?
+python -m pytest -q -m "not docker"
+</code></pre></div>
+
+  <code>check-env</code> must end with <code>0 error(s)</code>; it prints the install command to repair differences
+  (<a href="#checking-the-environment">Checking the environment</a>).</li>
+</ol>
+<h3 id="problems-seen-after-a-move-2026-12-21">Problems seen after a move (2026-12-21)<a class="headerlink" href="#problems-seen-after-a-move-2026-12-21" title="Permanent link">&para;</a></h3>
+<p>Reported after the project was moved to another computer with a newly set-up Python. All but the RULER error were
+reproduced and fixed on 2026-12-21 (commit <code>d002ebd8</code>); details in
+<a href="troubleshooting.html">Troubleshooting</a>.</p>
+<table>
+<thead>
+<tr>
+<th>Symptom</th>
+<th>Cause</th>
+<th>What evalkit does now</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>extra_items</code> not recognised in <code>lm_eval/result_schema.py</code> (<code>_TaskMetrics</code>)</td>
+<td><code>typing_extensions</code> older than 4.13 (no PEP 728)</td>
+<td>lm_eval imports anyway (<a href="../development/LM_EVAL_CHANGES.html#4-lm_eval-imports-with-typing_extensions-older-than-413">local change 4</a>); lm-eval requires <code>&gt;= 4.13</code>; <code>check-env</code> warns. <a href="troubleshooting.html#extra_items">More</a></td>
+</tr>
+<tr>
+<td>NumPy warning while datasets load (the run continues)</td>
+<td>a compiled package built for another numpy (mixed installs, conda)</td>
+<td>not seen with the pinned versions; <code>check-env</code> imports the numeric stack and names the package. <a href="troubleshooting.html#numpy-warning">More</a></td>
+</tr>
+<tr>
+<td><code>cannot build task 'ruler_vt': IndexError: list index out of range</code></td>
+<td>not reproduced with the tested versions (likely a <code>datasets</code> version difference)</td>
+<td>the error names the file and line; <code>-v</code> prints the traceback. <a href="troubleshooting.html#ruler">More</a></td>
+</tr>
+<tr>
+<td>AIME: <code>task asks for up to 32768 new tokens, but ... max_length</code></td>
+<td>a 32K window cannot hold a 32,768-token answer budget plus the prompt</td>
+<td>generates with <code>max_length</code> minus the longest prompt, recorded and shown under Limitations. <a href="troubleshooting.html#answer-budget-larger-than-max_length">More</a></td>
+</tr>
+<tr>
+<td>sandbox self-test fails or times out; <code>PermissionError</code> creating or deleting program files</td>
+<td>antivirus holding new files / slowing process starts; venv packages not visible to programs; conda or Store Python</td>
+<td>deletes retried, venv packages passed to programs, start probe, every failing check shows time and stderr. <a href="code-execution.html#on-a-new-machine-venv-antivirus-timeouts">More</a></td>
+</tr>
+</tbody>
+</table>
+<p><strong>What to send when something still fails on the new machine:</strong> the output of <code>python main.py check-env</code>
+and <code>python main.py sandbox check</code>, and the failing command run with <code>-v</code>
+(<code>python main.py -v run ...</code>, prints the full traceback).</p>
 <h2 id="where-things-are-written">Where things are written<a class="headerlink" href="#where-things-are-written" title="Permanent link">&para;</a></h2>
 <p>evalkit reads datasets <strong>directly from <code>data/</code></strong> and keeps no cache: each
 dataset is converted in memory when a task is built (the <code>datasets</code> library's
