@@ -2097,6 +2097,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#3-lm_eval-runs-from-source-without-pip-install" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. lm_eval runs from source, without pip install
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#runtime-wrappers-no-file-in-the-harness-is-changed" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2284,6 +2295,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#3-lm_eval-runs-from-source-without-pip-install" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. lm_eval runs from source, without pip install
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#runtime-wrappers-no-file-in-the-harness-is-changed" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -2401,6 +2423,44 @@ audit; verified with the network blocked (5,928 SQuAD documents loaded from the 
 <p>The fail-fast self-test is not lost: evalkit runs it inside the code-execution
 sandbox before scoring EXEC tasks. <code>humaneval_infilling/utils.py</code> has the same
 pattern but is not used by any suite, so it is unchanged.</p>
+<hr />
+<h2 id="3-lm_eval-runs-from-source-without-pip-install">3. <code>lm_eval</code> runs from source, without <code>pip install</code><a class="headerlink" href="#3-lm_eval-runs-from-source-without-pip-install" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Files</td>
+<td><code>lm_eval/__init__.py</code>, <code>lm_eval/loggers/utils.py</code></td>
+</tr>
+<tr>
+<td>Date</td>
+<td>2026-12-21</td>
+</tr>
+<tr>
+<td>Reason</td>
+<td>evalkit loads the vendored harness straight from <code>lm-evaluation-harness/</code> (it puts that folder first on
+<code>sys.path</code>, see <code>src/evalkit/__init__.py</code>), so <code>lm_eval</code> need not be pip-installed. But
+<code>lm_eval/__init__.py</code> read its version with <code>importlib.metadata.version("lm_eval")</code>, which raises
+<code>PackageNotFoundError</code> for a package that is not installed: <code>import lm_eval</code> failed.</td>
+</tr>
+</tbody>
+</table>
+<p>Diff summary:</p>
+<ul>
+<li><code>lm_eval/__init__.py</code>: <code>__version__</code> still comes from the installed package metadata when there is one;
+  otherwise from <code>[project] version</code> in the harness's own <code>pyproject.toml</code> (new helper <code>_local_version()</code>,
+  <code>"unknown"</code> if that file is missing).</li>
+<li><code>lm_eval/loggers/utils.py</code> (<code>add_env_info</code>): the recorded <code>lm_eval_version</code> is <code>lm_eval.__version__</code>
+  instead of a second metadata lookup; the now unused <code>from importlib.metadata import version</code> is removed.</li>
+</ul>
+<p>Not changed: <code>importlib.metadata.version("vllm")</code> in <code>lm_eval/models/vllm_causallms.py</code> asks about the
+<code>vllm</code> package (only used by lm-eval's in-process vLLM model, not by evalkit). lm-eval finds its models and tasks by
+importing its own modules, not through package entry points, so nothing else depends on an installation.</p>
 <hr />
 <h2 id="runtime-wrappers-no-file-in-the-harness-is-changed">Runtime wrappers (no file in the harness is changed)<a class="headerlink" href="#runtime-wrappers-no-file-in-the-harness-is-changed" title="Permanent link">&para;</a></h2>
 <p>Listed so an upgrade checks they still apply.</p>

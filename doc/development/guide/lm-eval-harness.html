@@ -3035,10 +3035,13 @@
 <p>evalkit does not reimplement evaluation. Task definitions, prompts, few-shot
 selection, request types, filters, metrics and the HTTP client for the model
 server all come from <strong>lm-evaluation-harness</strong> ("lm-eval"). A vendored copy
-lives in <code>lm-evaluation-harness/</code> and is installed in editable mode
-(<code>pip install -e lm-evaluation-harness</code>), so <code>import lm_eval</code> loads
-<code>lm-evaluation-harness/lm_eval/</code> and an edit there takes effect in the next
-Python process.</p>
+lives in <code>lm-evaluation-harness/</code>. Importing evalkit puts that folder <strong>first</strong> on <code>sys.path</code>
+(<code>src/evalkit/__init__.py</code>), so <code>import lm_eval</code> always loads <code>lm-evaluation-harness/lm_eval/</code>, whether or
+not lm_eval is pip-installed, and an lm_eval installed elsewhere in the environment is never picked up by mistake. An edit there
+takes effect in the next Python process. Without an installation, <code>lm_eval.__version__</code> comes from the harness's
+<code>pyproject.toml</code> (<a href="../LM_EVAL_CHANGES.html#3-lm_eval-runs-from-source-without-pip-install">local change 3</a>).
+Code that imports <code>lm_eval</code> <em>before</em> evalkit gets a warning if it loaded another copy; the tests add both
+folders through <code>pythonpath</code> in <code>pyproject.toml</code>.</p>
 <table>
 <thead>
 <tr>

@@ -2351,8 +2351,8 @@ exists, with its file, and approximate line numbers where that helps
 (<code>executor.py, ~line 48</code> means "around line 48 of that file"; lines drift as code
 changes, the function names do not).</p>
 <p>evalkit is an offline LLM evaluation platform. It wraps a vendored copy of
-<strong>lm-evaluation-harness v0.4.13</strong> (folder <code>lm-evaluation-harness/</code>, installed
-editable, pinned commit in <code>src/lm_eval_pin.json</code>). lm-eval owns task
+<strong>lm-evaluation-harness v0.4.13</strong> (folder <code>lm-evaluation-harness/</code>, used from source:
+importing evalkit puts it first on <code>sys.path</code>, no install needed; pinned commit in <code>src/lm_eval_pin.json</code>). lm-eval owns task
 definitions, prompts, few-shot, request types and metrics; evalkit adds offline
 data access, model profiles, resumable per-task jobs, plain-file storage,
 statistics, reports and sandboxed code execution. The short overview is
@@ -2613,7 +2613,7 @@ statistics, reports and sandboxed code execution. The short overview is
 </tr>
 <tr>
 <td><code>lm-evaluation-harness/</code></td>
-<td>Vendored lm-eval v0.4.13 (editable install). Built-in tasks in <code>lm_eval/tasks/</code>, model classes in <code>lm_eval/models/</code>. Local edits are listed in <a href="../LM_EVAL_CHANGES.html">Changes to lm-eval</a>.</td>
+<td>Vendored lm-eval v0.4.13, used from source (no install needed, see <a href="../LM_EVAL_CHANGES.html#3-lm_eval-runs-from-source-without-pip-install">local change 3</a>). Built-in tasks in <code>lm_eval/tasks/</code>, model classes in <code>lm_eval/models/</code>. Local edits are listed in <a href="../LM_EVAL_CHANGES.html">Changes to lm-eval</a>.</td>
 </tr>
 <tr>
 <td><code>tasks/</code></td>

@@ -2559,6 +2559,10 @@ python -m pip install --no-index --find-links wheels/common --find-links wheels/
 </code></pre></div>
 <p>Both lm-eval and evalkit are installed <strong>editable</strong> (<code>-e</code>), so changes you
 make to their source take effect immediately.</p>
+<p><strong>This step is optional since 2026-12-21.</strong> <code>python main.py</code> and the tests also run with only the dependencies
+installed: evalkit puts <code>src/</code> and the project's <code>lm-evaluation-harness/</code> folder first on Python's search path, so the
+local copies are always the ones used, installed or not. Install them editable if you want the <code>evalkit</code> and <code>lm-eval</code>
+commands, or want to <code>import evalkit</code> from your own scripts without adding <code>src/</code> to the path.</p>
 <h2 id="3-check-the-installation">3. Check the installation<a class="headerlink" href="#3-check-the-installation" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code>python<span class="w"> </span>main.py<span class="w"> </span>--help<span class="w">            </span><span class="c1"># all commands</span>
 python<span class="w"> </span>main.py<span class="w"> </span>bundle<span class="w"> </span>verify<span class="w">     </span><span class="c1"># every file matches the bundle manifest</span>

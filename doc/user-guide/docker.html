@@ -3173,7 +3173,7 @@ documentation applies: replace <code>python main.py</code> with <code>docker com
 <li><strong>Dependencies.</strong> <code>requirements/</code> is copied and installed with <code>pip --no-index</code> from <code>wheels/manylinux_x86_64</code> and
    <code>wheels/common</code>. The wheel folders are <strong>bind-mounted for this step only</strong> (<code>RUN --mount=type=bind</code>), so the ~330 MB of
    wheels never end up in the image. This layer is rebuilt only when the requirements or those wheels change.</li>
-<li><strong>lm-eval and evalkit</strong>, installed <strong>editable</strong> (<code>pip install -e</code>), exactly like a normal installation. This matters:
+<li><strong>lm-eval and evalkit</strong>, installed <strong>editable</strong> (<code>pip install -e</code>). Outside Docker this step is optional (evalkit uses the vendored lm-eval from source); in the image it puts the <code>evalkit</code> and <code>lm-eval</code> commands on <code>PATH</code>. Either way this matters:
    evalkit finds its project folder (<code>configs/</code>, <code>tasks/</code>, <code>data/</code>, <code>outputs/</code>) from the location of its source files
    (<code>PROJECT_ROOT</code> in <code>src/evalkit/paths.py</code>), so the code must stay in <code>/app/src</code>.</li>
 <li><strong>Configuration, tasks, tests and documentation</strong> are copied in, so the image also works without any mounts.</li>
